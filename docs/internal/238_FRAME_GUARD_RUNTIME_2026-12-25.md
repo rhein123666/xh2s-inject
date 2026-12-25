@@ -159,6 +159,8 @@
 | `run_phase.sh` / `free_kb.py`（在 `g3_184/`） | 门控 + 单次运行脚本 |
 | `analyze_enable.py` / `analysis_A.txt` | 逐槽分析（画布 sha/包围盒/差分、槽 32 位字） |
 | `run_A/` | 完整产物：`stdout.log` 9,731,740 B、`board-state.json` 89,460,766 B、6 个 `dump-*.bin`、`display-ff990000/`、`display-ff9a0000/`、`timing.txt`、`precondition.txt` |
-| `run_B/`、`run_B_lead.log` | run B 补跑产物（见附录） |
+| `run_B/`、`run_B_lead.log` | run B 产物（`at_ms=0` 夹具，夹具被覆盖） |
+| `patch_frame_enable_C.toml`（sha `bd9e18db…`）、`run_C/`、`run_C_lead.log` | run C（夹具推迟到 2000 ms）——放行方向证据 |
+| `analysis_B.txt`、`analysis_C.txt` | B/C 的逐槽分析（同 `analyze_enable.py`，参数 `B` / `C`） |
 
 未修改/未覆盖：`card_v51/card_out_v51_*` 任何卡目录、`g3_184/` 既有 run 与 TOML、既有 docs、`CONTINUOUS_TASKS.md`、仓库。
