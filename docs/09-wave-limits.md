@@ -24,8 +24,8 @@
 | **L3** | **给 vg 桥加几何守卫**：读 `0x4fb6990` 的宽高，若不是 1062×281 就透传不画 | 桥写死几何，而固件几何是动态的（见 §3） | G1 逐条反汇编 + G2 差异只在声明区间 | **已完成**（候选卡，见 §3 末） |
 | L4 | 补测 `Vector` / `Histogram` 模式 + 极端帧（全黑/全白/零帧/超大尺寸/rc=2） | 这些模式已编进交付二进制，**零覆盖** | host 对拍 + 模拟器（需内存窗口） | 中 |
 | L2 | 对拍器与 G1 脚本入库 | 已完成（`host_parity.py`） | clone 后 `--selftest` 28/28 | 小 |
-| L5 | G2 闸门接纳 v5 profile（`replaces=null`） | 现闸门仍强制 v4 的 `replaces` 摘要 | `verify_frame_card.py --profile-json` 全 PASS | 小 |
-| L6 | frame 桥门控缺口补 `cbz`（同 vg 桥） | 结构照抄 vg 桥即可 | 反汇编闭合 + G1 | 小 |
+| L5 | G2 闸门按 profile 判 `replaces` | 5 个 profile 加 `replaces_mode`，闸门双向核对（跨度内必须 sha256、跨度外必须 null），矛盾 → FAIL rc=2 | 4 张卡 33/0；故意错的 profile 必 FAIL | **已完成** |
+| L6 | frame 桥门控缺口补 `cbz`（同 vg 桥） | 实测已是 `ldr w8,[0x1B000134]; cmp #1; b.ne → 恢复块`，且在取锁 `ldxr` 之前 | 结论：**不需要改**（换 `cbz` 在 `w8≥2` 时变 fail-open，更差） | **已判定** |
 | L7 | 单帧耗时**静态上界**估算（指令数 × 假设 CPI） | 模拟器 tick 不等于耗时，只能给上界 | 估算区间 + 明确标 `INFERRED` | 小 |
 | L8 | 对外文档订正（已完成 12 处，见 CHANGELOG） | 纯文字 | 与源码逐项对照 | 小 |
 | L1 | 仓库核源码与交付卡对齐（v3 → v4） | **已完成**：`+0x1708`、10 测试、实编 6,862 B | sha 与卡内一致 | 小 |
