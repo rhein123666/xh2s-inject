@@ -1,0 +1,25 @@
+# 构建产物
+target/
+*.o
+*.elf
+*.map
+
+# 注入载荷二进制（不随仓库分发，见 firmware/README.md）
+*.bin
+!docs/**/*.bin
+
+# 卡镜像与固件包（永不入库）
+*.DAT
+ffboot*
+marble_init*
+card_out*/
+card_v*/
+
+# 模拟器运行产物
+dump-*.bin
+run_*/
+*.log
+
+# 本地环境
+.env
+*.local
