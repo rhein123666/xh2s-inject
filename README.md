@@ -164,7 +164,8 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 │   ├── 06-history.md          # 时间线 + 本项目犯过的错与订正
 │   ├── 07-glossary.md         # 术语表（XP5/OSD/H_vg/replaces/门禁…）
 │   ├── 08-faq.md              # 常见问题（能用吗 / 会砖吗 / 为什么只支持 7.30）
-│   └── internal/              # 原始研究日志归档（9 份，含失败记录，见其 README）
+│   ├── 09-wave-limits.md      # 波形线还剩什么：8 件离线可做 + 7 件必须等真机
+│   └── internal/              # 原始研究日志归档（11 份，含失败记录，见其 README）
 ├── src/
 │   ├── payloads/              # 可公开的小载荷源码（no_std AArch64）
 │   │   ├── control_dump.rs    # 48 B：只读 OSD control 字（探针）
