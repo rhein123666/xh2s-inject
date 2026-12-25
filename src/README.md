@@ -12,11 +12,14 @@
 | `payloads/hook_magic.rs` | 104 B | **闭环验证**：写 `0xDEADBEEF` 到结果槽 + 读两个 control 字 + 模拟被替换的 `mov w0,#3000`。用于证明"钩子 → 载荷 → 写回"整链成立 |
 | `payloads/link.ld` | — | 扁平二进制链接脚本（`.text.payload` 段，无 GOT/PLT） |
 
+## 波形核
+
+波形核源码已入库：[`wave_core/`](wave_core/) —— 7,114 B、`no_std`、0 FP/SIMD、0 重定位，含构建命令、二进制布局与四条硬约束。
+
 ## 未入库的部分
 
 | 组件 | 大小 | 为什么暂不入库 |
 |---|---|---|
-| `wave_core`（波形核） | 7,114 B 二进制 / ~39.5 KB Rust | 正在做源码整理与 ABI 文档化，下一版补 |
 | vg 桥 / frame 桥 / overlay 桥 | 308 / 452 / 284 B | 由生成器按布局参数产出（含 20 对 `movz/movk` 常量重映射），先公开布局表与规则，避免手改字节 |
 | 卡构建器与门禁脚本 | — | 体积大且与本地路径耦合，见 `tools/README.md` |
 

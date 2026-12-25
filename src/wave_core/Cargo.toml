@@ -1,0 +1,20 @@
+[package]
+name = "wave-core-nostd"
+version = "0.1.0"
+edition = "2021"
+# 纯整数波形核心：#![no_std]，零外部依赖，零 alloc。
+# 算法思想取自 EMU 侧 display.rs（docs/87 公开系数 + 独立整数实现）。
+
+[lib]
+name = "wave_core_nostd"
+crate-type = ["rlib"]
+
+# 示例 AArch64 payload binary：仅在显式 --features payload 时构建，
+# 这样 host 侧 cargo test 不会与 std test harness 的 panic_handler 冲突。
+[[bin]]
+name = "payload_entry"
+path = "src/payload_entry.rs"
+required-features = ["payload"]
+
+[features]
+payload = []

@@ -17,6 +17,8 @@
 >
 > 研究型项目：在 **Fujifilm X-H2S（固件 Ver.7.30）** 上，通过 **SD 卡 RAM-only 注入**（不刷机、不改内部 flash），在取景画面上叠加自绘 UI（首项为实时**亮度波形图 Waveform Monitor**）。
 > 交付形态：SD 卡上的 `ffboot.bin` + `marble_init.bin` + payload 补丁，开机时进 RAM，钩住原厂 OSD 提交回调，画完再交回原厂显示链。
+
+**阅读顺序**：`WARNING.md`（能不能用）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（到哪一步）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
 > **当前状态：模拟器（fujimod / Unicorn）侧验证通过；真机一次未上机 —— 未测。**
 > 本项目**不**宣称「已能在真机显示波形」。
@@ -158,11 +160,20 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 │   ├── 03-architecture.md     # 显示链逆向、hook 选择、内存布局、cache 语义
 │   ├── 04-roadmap.md          # F0–F11 功能与 v0.3→v1.0 版本路线
 │   ├── 05-real-device-sop.md  # 真机上机 SOP（探针卡优先、改名反证、判停表）
-│   └── 06-history.md          # 时间线 + 本项目犯过的错与订正
-├── src/payloads/              # 可公开的小载荷源码（no_std AArch64）
-│   ├── control_dump.rs        # 48 B：只读 OSD control 字（探针）
-│   ├── hook_magic.rs          # 104 B：magic 写回（L4/L5 闭环验证）
-│   └── link.ld                # 扁平二进制链接脚本
+│   ├── 06-history.md          # 时间线 + 本项目犯过的错与订正
+│   ├── 07-glossary.md         # 术语表（XP5/OSD/H_vg/replaces/门禁…）
+│   ├── 08-faq.md              # 常见问题（能用吗 / 会砖吗 / 为什么只支持 7.30）
+│   └── internal/              # 原始研究日志归档（9 份，含失败记录，见其 README）
+├── src/
+│   ├── payloads/              # 可公开的小载荷源码（no_std AArch64）
+│   │   ├── control_dump.rs    # 48 B：只读 OSD control 字（探针）
+│   │   ├── hook_magic.rs      # 104 B：magic 写回（L4/L5 闭环验证）
+│   │   └── link.ld            # 扁平二进制链接脚本
+│   └── wave_core/             # 波形核源码：7,114 B no_std，0 FP/SIMD、0 重定位
+│       ├── src/lib.rs         # 直方图/密度着色/Y 插值/IRE 刻度/标签
+│       ├── src/payload_entry.rs
+│       ├── Cargo.toml · link.ld
+│       └── tools/disasm_check.py   # 指令集/重定位自检
 ├── tools/README.md            # 门禁脚本清单与用法（大脚本不入库）
 └── firmware/README.md         # 为什么本仓库不含任何固件/ROM/卡镜像
 ```

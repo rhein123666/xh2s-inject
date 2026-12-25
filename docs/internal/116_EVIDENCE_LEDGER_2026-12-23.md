@@ -1,0 +1,269 @@
+# 116 · X-H2S 波形主线证据总表（唯一真源速查，2026-12-23）
+
+> **资产状态订正（2026-12-23）**：M5 保留的是旧 328 B bridge 的模拟器运行记录，不代表现行 payload。现行 bridge 为 304 B / 76 指令、SHA `421c8a09873731661d0447fbfd51d0143ba9aa7d368b75e705a15b3877685129`，六项静态审计 PASS（`E:/AIWorkspace/cache/tmp/wave_bridge/verify_report_payloads_v3.md`）；尚无 v3 模拟器或真机运行记录。
+> **旧研究结论订正（2026-12-23）**：docs/65 把 SHA `87c566c1…b13f731b` 误标为 v7.49；实际是 X-H2S 7.30。该样本的波形 UI 字符串零命中仅限扫描范围，不能证明固件内部不存在可复用实现（docs/110、126）。docs/67 对 `code_shadow_tests` 的“运行时可改正在执行代码”外推已撤回；遵守 docs/38、100、104 的 TB 缓存限制。两项均不构成真机能力证据。
+
+> 用途：跨会话/跨子线收敛时，先读这一张表，避免重复调研与"把推断当实测"。
+> 分级：**VERIFIED**＝亲读镜像字节/反汇编/实测输出；**VERIFIED-RUN**＝fujimod 模拟器实测；**CODE**＝源码语义；**INFERRED**＝推断；**未测**＝无证据；**已证伪**＝被后续证据推翻。
+> **总边界：X-H2S 真机全程未测（无真机）。本表任何一行都不构成"真机已能显示波形"。**
+
+## 1. 里程碑（真实可达，全部限 host/静态/模拟器）
+
+| # | 里程碑 | 分级 | 出处 |
+|---|---|---|---|
+| M1 | 波形算法在 host overlay 成熟（63 测试全绿，IRE/采样/密度按成熟规范重建） | VERIFIED | docs/50–57、87 |
+| M2 | OSD 提交链静态闭合：`0x1740bd0`→`0x1752788`→`0x1754e1c`，影子 `0x29b9320+bank*0x10f0`，MMIO `0xff990050..68` | VERIFIED | docs/90、92 |
+| M3 | 波形核编成 no_std AArch64：`wave_core.bin` 7114 B，0 FP/SIMD，0 重定位，与 display.rs 36 组合逐 bin parity | VERIFIED | docs/93 |
+| M4 | 挂钩执行闭环 L4/L5：模拟器注入等价字节后 magic `0xDEADBEEF` 写回 | VERIFIED-RUN（EMULATOR ONLY） | docs/99、102 |
+| M5 | `H_vg=0x179f0e8` 挂钩 + **旧版** `wave_vg_bridge.bin` 328 B 在模拟器执行，`rc=0`（渲染返回成功；不证明 ABI 保存正确） | VERIFIED-RUN（EMULATOR ONLY；历史字节） | docs/102 §3.4 |
+| M6 | 模拟器 control 字：41 份 board-state.json → bank1 `0xff9a0068=0x1` → `format=0` | VERIFIED（EMULATOR SNAPSHOT） | docs/96 §3.1 |
+| M7 | 整机上下文：ThreadX Cortex-A5x-SMP；`lcdevf/vglib/lenscom` 任务；cache 结论（运行期像素必刷 D-cache） | VERIFIED(静态) | docs/94 |
+| M8 | 全部核心地址、BL 编码、original_hex、内存预算、payload 属性审计 PASS；14 处文档错误已抓出并订正中 | VERIFIED | docs/108 |
+| M9 | 证据分级与过度宣称审计：无真机越界宣称，抓 28 处未作废旧结论、9 处自相矛盾 | VERIFIED | docs/109 |
+| M10 | 理解程度量化 48.65%≈49%；SD 启动链打通方案（card-handoff 注册）已出 | CODE/INFERRED | docs/110、113 |
+| M11 | 现行 bridge 304 B / 76 指令、entry-first 保存序列、ABI/栈/存储/ELF 六项检查通过 | VERIFIED（静态；未模拟器/真机运行） | `E:/AIWorkspace/cache/tmp/wave_bridge/verify_report_payloads_v3.md` |
+
+## 2. 关键地址（VERIFIED 静态，docs/108 逐条复核）
+
+| 地址 | 含义 | 备注 |
+|---|---|---|
+| `0x1705344` | H0，AF 链 BL 落点（BL `0x95e3eb2f`→`0x9000000`） | 模拟器已证；SD 直接引导未测 |
+| `0x1754e1c` | `FUN_01754e1c` OSD 提交 | 仅 2 个直接 BL 调用者 `0x1759864/0x175987c` |
+| `0x1752788` | `FUN_01752788` 缓冲地址生产者（动态 35-bit 物理地址） | 提交前 |
+| `0x17525a0` | `FUN_017525a0` ready 握手（写 0 后忙等 bit0，非 VSYNC IRQ） | 仅 3 处调用，非逐帧 |
+| `0x175cacc` | H1，提交回调返回后下一条（stock `0x17fffff4`） | **分支目标 `b #0x175caa0`**（4 B 对齐修正，E1） |
+| `0x179f0e8` | H_vg，`ldr x1,[x19,#0xd0]`（BL `0x95e183c6`→`0x9000000`） | 仅替换 x1，0 序言模拟 |
+| `0x179f0ec` | 返回点 → BL `0x18a2fd4` `vgImageSubData` | 消费点 |
+| `0x18a2fd4` / `0x18a32d0` | `vgImageSubData` / `vgDrawImage` | 导出表核对 |
+| `0x29b9320` | OSD 影子基址（`+bank*0x10f0`） | control 影子 `0x29b9c74` |
+| `0x1f953b8` | OpenVG 全局 VG 上下文对象（**非 surface 句柄**，2026-12-24 依据 docs/107 §0.2 订正） | 与 OSD 影子映射**静态不可闭合**（B1） |
+| `0x12694d0` | 注入的 RGBA 画布（1062×281×4 = 1,193,688 B） | stock 全零 |
+| `0xf4a000` | `wave_core.bin` 落点（4.59 MiB 零空隙） | 需 `replaces`=零字节 sha256 |
+| `0x9000000` | payload 落点（近端，BL 可达） | 超出 stock 镜像故无需 `replaces` |
+| `0x1b000100` | 结果/探针槽位 | 语义随 payload 而变，见 `check_dump.py --layout` |
+| `0x5de38` / `0x5b888` | 固件 MMIO 读 helper / cache 刷新区 | 兜底路径 |
+| `0xff990060` / `0xff9a0068` | bank0/bank1 OSD0 control | 真机值**未测** |
+
+## 3. 必须继续标「未测」的清单（U1–U11）
+
+1. 真机任何结论（含 control 字、format、magic、可见性）。
+2. `boot` 直接加载 SD 卡 patched `ffboot.bin`（C1；模拟器默认走 catalog `start.kind=setup`）。
+3. `xh2s-730-sd-card-start` overlay 可用性（C2；须先注册 card-handoff，方案 docs/113 A）。
+4. 真机 control 字与 4 选 format（B2）。
+5. RGBA 画布是否真被 OpenVG 消费（C4）。
+6. OpenVG surface → OSD 平面映射（B1）。
+7. `vgCreateImage(...,4)` 枚举与 stride 单位（B3）。
+8. 画布尺寸/逐帧触发频率（B6）。
+9. 真机 MMU/页表对 `0xff990060` 读权限、D-cache 一致性、CRC/watchdog。
+10. 严格 VSYNC 与 enable 标志。
+11. 7.30→7.31 地址重定位（差 19,073,738 B，**不可平移**）。
+
+## 4. 已证伪 / 禁止重试
+
+- 运行时 `--patch` 改代码段（Unicorn TB 缓存阻断，docs/38/42/50/100）。
+- `loader_image` + `run_to_rec=False` 绕开 boot ROM（`open.rs:684-688` 硬拒 XP5，docs/113 C）。
+- 公式X ARMv7 机器码直搬 XP5（docs/72/88）。
+- GFX100 II 汇合点线性映射 X-H2S（docs/65 §10）。
+- `0x1b000000` 落点（超 256 MiB）。
+- 旧 292 B `wave_vg_bridge.bin`（64 位写清零 rc 槽 + 漏刷 D-cache）。
+- `check_dump.py` 把 `+4` 一律当 ctrl0（已修为布局感知，`--layout`）。
+- 文档误记 `b #0x175ca9c`（应为 `b #0x175caa0`）。
+- iampaulc MN103S 反编译产物（处理器配置错，docs/65 §8）。
+
+## 5. 工具与产物索引（E 盘）
+
+| 用途 | 路径 |
+|---|---|
+| 波形核 | `E:/AIWorkspace/cache/tmp/wave_core_nostd/wave_core.bin`（7114 B） |
+| 波形桥 | `E:/AIWorkspace/cache/tmp/wave_bridge/wave_vg_bridge.bin`（304 B / 76 指令；SHA `421c8a09…85129`） |
+| 探针 | `E:/AIWorkspace/cache/tmp/aarch64_payload/control_dump.bin`（48 B） |
+| 打包 | `E:/AIWorkspace/cache/tmp/wave_bridge/pack_step4.py` |
+| 分类 | `E:/AIWorkspace/cache/tmp/wave_bridge/check_dump.py`（布局感知） |
+| 格式 | `E:/AIWorkspace/cache/tmp/wave_bridge/wave_pixel_formats.py` / `_v2.py`（真机 format 门禁） |
+| 审计 | docs/108（地址）、109（证据）、110（理解度） |
+| 规程 | docs/115（真机照做 SOP） |
+
+## 6. 收口判据（真机可见波形）
+
+magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧出现波形像素**。前三级目前最多到模拟器 VERIFIED-RUN；第四级**未测**。
+
+## 7. 延伸官方证据（2026-12-23）
+
+| 命题 | 等级 | 出处 |
+|---|---|---|
+| X-H2S 固件 Ver.7.10 加入 F-Log2 C；手册列出 HDMI 输出项与 ISO 1250–12800 | 官方 VERIFIED | docs/123；官方 NFG Ver.7.10 第 3/191 页 |
+| Ver.7.10 曾修复录制到 5:35:30 可能冻结；社区 5:31 个案的同一性与分卷因果未证实 | 官方 VERIFIED（官方问题存在/修复）+ 未证实（社区个案因果） | docs/123 §3 |
+| Ver.7.00 修复眼睛检测后误对焦脸框内其他主体；Ver.7.10 有通用 AF 韧性调整；无动物特定后续修复记录 | 官方 VERIFIED（更新记录范围） | docs/123 §2 |
+## 8. F12 曝光数据源审计（2026-12-23）
+
+- 结论：已检查的 docs/22、29、92、95、108–110 与现存 Ghidra 切片中，未找到曝光参数字段地址/结构体或到 OSD/HUD 的消费链；结论限于这些材料范围，不外推全固件不存在。来源：docs/124。
+- F12 的“曝光参数结构体”仍是未证假设；`APERTURE_STATE`/`APERTURE_TARGET` 为 lens-com 消息 family，不是相机 ISO/光圈/快门/EV 字段。
+- 下一步为 7.30 OS/APP/lazy 范围内的有界字符串→xref→accessor/consumer 审计；不可把字符串命中、模拟器数据或 UI 注册名当作真实字段来源。
+
+## 9. F12/F0 7.30 字符串与 xref 审计（2026-12-23）
+
+- 报告：docs/126。基于 hash 固定的 7.30 OS、APP、lazy streams，找到许多 exposure 相关字符串，但主要是 KEY/MODE/UI_MENUCOM 名称；少量 iris 数值日志仍未连到实际曝光状态读取或 HUD。未闭合「字段读取→格式化→OSD/HUD」链，F12 数据源继续标为未定位。
+- xref 证据边界订正：`b1_refs.py`、`afui_regscan.py` 实际扫描同目录 patched 展平镜像 `E:/AIWorkspace/2026-12-17-15-48-25/af-inject/sdboot/af-focus-wave-v1/ffboot.bin`（SHA256 `20efc63ff6f03a32d4c64da550d46cc955b10413e4efe19f1f8bb9d98fe153c8`）。README/docs/61 记录其以 7.30 DAT（SHA `87c566c1…b13f731b`）和 `ram-patches.json` 生成；stock ffboot SHA `8e70038d…663d1a32`，唯一差异为 `0x1705344–47` 的已记录 AF hook patch。`load_address=0`（docs/88 的 `xh2s-730.plan`），故 offset=VA；将该 4 字节还原后完整 OS 区与 7.30 解码流逐字节一致，APP/lazy 映射区也完全一致。扫描器指令子集/窗口有限，引用仍须人工反汇编确认；不能据此断言 getter 或实时曝光字段。详细边界见 docs/126。
+- F12/F0 结论保持：7.30 OS/APP/lazy 关键词字符串扫到了大量 KEY/MODE/UI_MENUCOM 名称，但未闭合实时数值读取→格式化→OSD/HUD 消费链；没有证据证明固件不存在这些字段。
+- 样本订正：当前 `legacy-working/富士固件/FWUP0027-730catalog.DAT` 与同目录 `FWUP0027.DAT` 都是 110,302,568 B、SHA `87c566c1…b13f731b`、raw `0x208=0x30`；现存后者不能按文件名当 docs/18 中 SHA `098270…`、raw `0x31` 的 7.31。报告所有结论只针对当前经 hash 校验的 7.30 样本。
+- 下一步逐条复核有限扫描器列出的候选 xref 和所属函数，随后追踪实时状态 accessor、显示格式化与 OSD consumer。重复命名的 `FWUP0027.DAT` 资产错配仍应标注；两版地址不能混用。
+
+## v4 轮次结论并入（2026-12-25 追加）
+
+> 追加说明：本章仅追加，不改写 §1–§9 任何既有条目。作用域缩写：`host`＝宿主静态/脚本；`host-run`＝宿主脚本实测退出码/日志；`emu`＝fujimod 模拟器；`CARD`＝SD 卡镜像静态字节；`DEV`＝真机 X-H2S。分级沿用本表第 7 行定义；宿主脚本实测标 `VERIFIED-RUN / host`，模拟器实测标 `VERIFIED-RUN / emu`，两者不可混同。
+> **总边界不变：X-H2S 真机全程未测（无真机），G4 = NOT_RUN；本章任何一行都不构成「真机已能显示波形」。**
+
+### A. 已证实（VERIFIED / VERIFIED-RUN）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| v4 core 实测 **6,862 B（`0x1ACE`）**，sha256 `0c4f9226…46d3e9`；`.text` 6,504 B + 8 B 零填充 + `.rodata` 350 B = 6,862 B 逐字节一致；**0 FP/SIMD**（1,628 条指令 Capstone 计数 0）、**0 重定位**（`SHT_REL/RELA` 均空）、0 未定义符号 | VERIFIED | CARD/host | docs/148 §0、150 §1/§3(1.0,1.3,3.1,3.5) |
+| v4 core ELF：`e_machine=183`、**`e_entry=0x5E1A000`**；`wave_render_rgba=0x5e1b708` ⇒ 偏移 **O=0x1708**（size 584）；`0xf4a000+0x1708=0xf4b708` | VERIFIED | host | docs/148 §0、150 §3(1.0) |
+| VG 桥 v4（订正重编后）**308 B / 77 指令** / 0 FP+SIMD / 0 重定位，sha256 `c0d03d9f…4e2706`；`@0xB4=0xd2800d25`、`@0xB8=0xf2a00805` ⇒ **x5=0x400069**；`@0xBC/0xC0` ⇒ **x16=0xf4b708**；落点 `[0x9000000,0x9000134)` | VERIFIED | CARD/host | docs/146 §2.1、148 §0、150 §3(1.1,1.4) |
+| frame 桥 v4 **452 B / 113 指令** / 0 FP+SIMD / 0 重定位，sha256 `90d24e58…c7c18f`；`@0xF8=0x52800d25`、`@0xFC=0x72a00805` ⇒ w5=0x400069；`@0x100/0x104` ⇒ x16=0xf4b708；≤`0x1cc`；落点 `[0x9001000,0x90011c4)` | VERIFIED | CARD/host | docs/146 §2.2、150 §3(1.2,4.1) |
+| Hook1 `0x179f0e8`：stock `0xf9406a61` → **`0x95e183c6`**（LE `c6 83 e1 95`），imm26=`0x1e183c6` 反解 0x9000000，正解同值，stock/manifest 双确认 | VERIFIED | CARD | docs/150 §3(2.1)、146 §2、154 §2 |
+| Hook2 `0x179ef78`：stock `0xb940ca60` → **`0x95e18822`**（LE `22 88 e1 95`），反解 0x9001000，正解同值，双确认 | VERIFIED | CARD | docs/146 §2.3、150 §3(2.2)、154 §2 |
+| 整卡 `ffboot.bin` 150,999,492 B（144.004 MiB）、sha256 `405e754f…d9e27`、crc32 `0xb5b18c77`；`marble_init.bin` 141,824 B、sha256 `ff84e4b9…fa80fd`，`0x1fa10`=长度、`0x1fa18`=crc32 自洽 | VERIFIED | CARD | docs/146 §1、150 §3(4.4) |
+| 整卡相对 stock：前缀 98,672,640 B 内差异 6,251 B 全部落已声明区、越界 0；10 条 word 补丁 old==stock 且 new==card；tail 52,326,852 B 非零 729 B 全在两载荷窗口；7 区间两两不重叠（core、scratch、RGBA、VG、frame、两结果槽） | VERIFIED | CARD | docs/150 §3(4.1–4.3) |
+| 三重静态核验全绿：独立字节审计 **16 PASS / 0 FAIL / 0 SKIP**（exit=0）；只读复跑 `verify_bridge_binding.py` **9 PASS / 0 FAIL**；桥核绑定门 `--selftest` **8/8 MATCH**（P1/P2 过，N0/N1/N2a/N2b/N3/N4 全按预期 FAIL） | VERIFIED-RUN / host | host | docs/150 §1/§2、148 §5 |
+| v4 core 落卡形态 = 6,862 B 实码 + 252 B 零字节 = **7,114 B**（`0xf4a000..0xf4bbca`），sha256 `3193df46…85e739`（前 6862 B == raw，后 252 B 全零）；`stock[0xf4a000,0xf4bbca)` 7,114 B 全零、sha256 `8505875a…18cf83` | VERIFIED | CARD | docs/146 §3、150 §3(3.2,3.3)、160 §1 |
+| **`replaces` = `sha256(bytes(7114))` = `8505875a…18cf83`**（被覆盖的 7,114 B 全零区哈希），**≠** core 自身指纹 `0c4f9226…46d3e9`（6862 B 实码）也 ≠ `3193df46…85e739`（7114 B 填充版）；三者易混，`sha256(bytes(7114))` 现算一致、`padded == raw + bytes(252)` 为 True | VERIFIED | host | docs/160 §1、153 §6 |
+| 余量精确算术：`0xf4a000+6862=0xf4bace`，距 scratch `0xf4bbd0` 实际余 **258 B（`0x102`）**；但 replaces 区末端 `0xf4bbca` 距 scratch 仅 **6 B**（core 增 7 B 即覆写 scratch 首字节且无静态报错） | VERIFIED | host | docs/148 §3、150 §3(3.4)、154 §1、156 §1 |
+| core 预算闸 `verify_core_budget.py` 实跑：真实 core **PASS（L=6862 / P=7114 / headroom=252 / phys margin=6 B，exit=0**，WARN B2、B4）；selftest 4/4 PASS；L=7115 → B1+B2 双 FAIL exit=1；`--strict-align` 升 B4 为硬门后 exit=1；`--expect-sha256` 假摘要 → B3 FAIL exit=1 | VERIFIED-RUN / host | host | docs/156 §3/§4 |
+| G2（v4 卡，v4 profile）：**34 PASS / 0 FAIL / 0 SKIP，exit=0**。docs/146 用未改源码 `verify_frame_card.py:verify()` 内核 + 内存注入 v4 profile 常量（`g2_v4_out.txt`）；docs/149 用原版 CLI 新参数 `--profile-json` 复跑，34 项逐条一致 | VERIFIED / host-run | CARD | docs/146 §5、149 §1/§4 |
+| G2（原版 CLI 扩展后，docs/149）：v4 正向 **34/0/0 exit=0**；**v3 默认（不传新参数）34/0/0 exit=0**；6 负例（N0、A4(D1)、A8(D2)、N_SIZE_core、N_SIZE_frame、N_HOOK2_BL）全 FAIL exit=1；改动后闸门脚本 55,358 B、sha256 `d1efb264…e3fa7f`（改前 49,024 B / `a128c834…4872b47`，内存逆向撤 hunk 可逐字节复原，D1/D2 判据一行未动） | VERIFIED / host-run | host | docs/149 §1/§3/§4 |
+| G2（探针卡）：`verify_card.py --profile probe`（门禁源码零修改）**22 PASS / 0 FAIL / 0 SKIP，exit=0**；卡 `probe_card_final/card_out/ffboot.bin` 150,994,992 B、sha256 `12ea1798…bc5a75`，相对 stock 差异仅 `0x179f0e8..0x179f0eeb` 4 B | VERIFIED / host-run | CARD | docs/157 §0/§1/§3 |
+| 探针 payload `control_dump.bin` 48 B、sha256 `97856923…d3b1e`，12 条指令（10 功能 + `ret@0x28` + 对齐 `ret@0x2c`）；只 2 次 MMIO 读（`0xff990060`、`0xff9a0068`）+ 2 次 RAM 写（`0x1b000100`、`+4`）；不写 magic、不写任何像素/RGBA/scratch/surface | VERIFIED | CARD | docs/157 §2 |
+| 旧 G2 过程记录：原版 CLI 未扩展前直接跑 v4 卡得 25 PASS / 9 FAIL / 0 SKIP exit=1，9 项 FAIL 全因脚本写死 v3 常量（VG 304 B、frame @0x9000200、core 7114 B `bb91e98c…`、Hook2 目标 0x9000200、`frame_window_end=0x9001000`）；该记录保留为过程证据，结论已被上一行取代 | VERIFIED / host-run | host | docs/146 §6、149 §2 |
+| v3 基线（对照，未变）：core 7,114 B sha `bb91e98c…a2c9e8`、`wave_render_rgba@0x183c`、x5=0xe9、x16=0xf4b83c；v3 VG 桥 304 B / 76 指令 sha `421c8a09…85129`；`hframe/build/frame_bridge.bin` 448 B 仍为 v3 绑定（w5=0xe9、x16=0xf4b83c） | VERIFIED | host | docs/148 §0、140 §1.1 |
+| 预览与像素审计（**Python 参考模型，非 AArch64 二进制**）：参考画布 sha256 **`a1be0ba7…0fca3`** 与期望值 match=True；改动像素 **11,650**，面板内 11,650、**面板外 0**；**alpha 全 255**（298,422 px）；点云精确 **`(46,255,90)` 为 0 px**；点云 9,870 px（占面板内 10,043 的 98.3%）、231/231 列覆盖、bbox `(724,183)-(954,230)`；标签 ink 84 px、bbox `(726,184)-(766,190)` 41×7、glyph_match=True（F-Log2C）；ring 562 px（可见 455、精确 360）；scratch 179,177 words sha `82b2f13e…e8186` match=True | VERIFIED-RUN / host（Python 参考模型） | host | docs/152 §1/§3 |
+| AF core 静态核验：`af_core.bin` 6,696 B、sha256 `3dab99a6…b40ca2e2` == `af_core.elf` `.text`；ELF `entry=0xF4C000`、仅 `.text`(ALLOC/EXEC，6,696 B) + 符号/字符串表，**无 `.rodata/.data/.bss/.rela`**、`memsz==filesz`、0 UND 符号、22 符号项；全 `.text` 1,674 条指令、**0 条 ADRP**；`af_decide` 帧 5,568 B，全链最大栈 `_start(16)+af_decide(5,568)+step(32)` = **5,616 B**；`static` 出现 0 次、`link.ld` 无 `.bss` → **不依赖外部 `.bss`/零化静态区，只需 caller 提供 ≥5,616 B 连续栈** | VERIFIED / host + CODE | host | docs/158 §2.1–§2.5 |
+| `0x1705344` 调用图：位于函数 F=`[0x17051f4,0x170537c)`（392 B / 98 条，序言 `stp x29,x30,[sp,#-0x70]!`）的 `+0x150`（第 85–86 条，体中段）；直接指向 `0x1705344` 的 B/BL **0 处**、地址取用 0；指向 F 入口 2 处（`0x185f3a0` BL `0x97fa9795`、`0x185f454` BL `0x97fa9768`）；全镜像无 ADRP 到 page `0x1705000`；F 体内无 ADRP、仅保存 x29/x30/x19/x20（帧 112 B）、非叶（6 条 BL）；H0 处机器字 `0x79401660`=`ldrh w0,[x19,#0xa]` → `0x790077e0`=`strh w0,[sp,#0x3a]` → `bl 0x17eecb8`（事件字 `0x18f5`，记录 136 B）；体内对该值**只复制、不判断**，无 `cmp/cbz`、无表/字符串引用 | VERIFIED / host + CODE | host | docs/158 §1.1–§1.8 |
+| AF 组合布局（仅编码/算术层面）：`af_core` 重定位至 `0xC781E4..0xC79C0C`（6,696 B），与 wave v4 全部 11 个区段两两无重叠；`0x1705344→0xC781E4` BL=`0x97D5CBA8`（LE `a8 cb d5 97`）；AF `replaces`=`sha256(bytes(6696))`=`8a6de504…b191f2` | VERIFIED / host | host | docs/154 §1/§2/§4 |
+| G3 现状：08:27 A（EXIT=127，guest 9 ms）、08:40 B（EXIT=127，83 ms）、08:53/54（EXIT=1，hook 原字校验 `expects [61,6a,40,f9] but guest holds [00,00,00,00]`）、08:57 B（540.54 s 硬上限杀进程，guest 77 ms / 63.9M 指令，0 dump，A 次未跑）——连续 4 轮无有效闭环，已停止盲重试 | VERIFIED-RUN / emu | emu | docs/147 §0/§6 |
+| G3 release 前置：`target/release` 无 `fujimod-emulator.exe`（仅 lock/build/examples/incremental，481 个 build 子目录、无 deps）；FreePhysical 三次实测 1.92 / 1.99 / 2.00 GiB，**低于 2.5 GiB 闸门** → release 构建未启动、无 build.log/大小/sha；**G3 唯一一次配额仍 UNSPENT** | VERIFIED-RUN / host | host | docs/159 §1/§3/§5、155 §2 |
+| 184 MB 构建实测速率（`E:/AIWorkspace/wave_ascii/emu-wave/fujimod-emulator.exe`，183,819,550 B，无 `--patch` 空跑）：run1 63 s 到 guest 929.11 ms（**14.75 ms/s**，随后 X3511 停机）；run2 设 `FUJIMOD_SMAPH_CPU=1`+`FUJIMOD_DMP_CPU=1`，142 s 跑满 1951 ms（**13.74 ms/s**，`XP5 end: guest-time-limit`，EXIT=0，无 frontier）；较 1.46 GB debug 的 0.1425 ms/s 快 **≈96–103×** | VERIFIED-RUN / emu | emu | docs/159 §7.2–§7.3 |
+| dynarmic 缺失：debug 二进制加 `--cpu-backend dynarmic` 27 s 退出、guest 无推进，报 `cpu_backend=dynarmic requires the Cargo dynarmic feature…`；另 5 个现存二进制（emu-bin、emu-bin-af、emu-new、emu-bin-wave、emu-wave）全部同一报错；CLI 后端优先于 camera json 的 engine（`emulator-cli …:760-766`） | VERIFIED-RUN / emu + CODE | emu | docs/159 §7.1 |
+| debug+unicorn 基线（仅对该二进制+后端有效）：09:06 `at_ms=800` 运行 540.54 s 仅推进 guest 77.0 ms（`now` 70,000,000→77,000,000 ns），`timed_out_hard_cap=true`、exit=1、无 `FUJIMOD XP5 end`、dump 不存在 → **0.1425 ms/s**；180 s 仅能到 ≈26 ms guest（3.1%） | VERIFIED-RUN / emu | emu | docs/155 §3、147 §0 |
+| G3 v4 预备 TOML：`g3_v4_ready/patch_g3_v4_dual_800.toml` 5 块（core 7114 B@0xf4a000、vg 308 B@0x9000000、frame 452 B@0x9001000 均 at_ms=0；两钩 at_ms=800，4 B 全文照录），sha256 `9412b718…3e4e2f`，可 bit-exact 重放，**未执行**；`camera_vg_smoke.json` 现读 `engine=unicorn` | VERIFIED / host | host | docs/160 §0/§2、159 §6 |
+
+### B. CODE（由指令/源码语义直接定义）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| `replaces` 语义：packer（`crates/recovery/src/ram_patch.rs:128`）对 `[addr, addr+len(payload))` 逐字节算摘要；6862 B 实码 + `replaces=8505875a…`（7114）被拒（exit=1，`got 4b644109…`=sha256(zeros(6862))）⇒ 只有落卡 7,114 B（补 252 零）才能沿用旧 `replaces` | CODE（+ host-run 拒收记录） | host | docs/146 §3 |
+| 正确 `x5` 编码：`movz x5,#0x69`（`0xd2800d25`）+ `movk x5,#0x40,lsl #16`（`0xf2a00805`，LE `05 08 a0 f2`）→ `0x400069`；32 位 `w5` 为 `0x72a00805`（LE `05 08 a0 72`）；必须整 4 B 替换（byte0 `0x85→0x05` 且 byte1 `0x00→0x08`），只改 byte0 得 `0xf2a00005`=`movk x5,#0` ⇒ cfg=0x69，引入新错 | CODE | host | docs/148 §4 |
+| 若仍按 BL 挂 `0x1705344`：payload 必须 `mov w0,<值>` 后返回 `H0+4`（stock 语义 = `strh w0,[sp,#0x3a]` 那半字），并保存/恢复 x19,x20,x29,x30,sp；x19=x0 后续仍要用，w0 不可乱（x1..x18 之后被重设） | CODE | host | docs/158 §1.9 |
+| `af_core` 的 `_start`（`0xF4C000`）是烟雾版：`af_decide(NULL,0,NULL,NULL)`→返 `-1`→写 `0x1B000100 = 0xDEADBEEF^-1`→`b 0xF4C030`（死循环、永不返回），开头 `str x30,[sp,#-0x10]!` 不恢复 ⇒ 需另写保存/恢复现场、装配 `AfConfig`/输入并 `ret` 的适配层 | CODE | host | docs/158 §2.4/§2.6 |
+| `af_decide` 若从 `0x9000000` 桥直接 `BL`：偏移 `−0x8387E18` 超 ±128 MiB，须先 ADR/ADRP 装 x16 再 `BLR x16` | CODE | host | docs/154 §2 |
+| 桥 I-cache 失效循环（`ic ivau` 64 B 步进）实覆盖末址 `0xf4bbc0`：v4 末端 `0xf4bace ≤ 0xf4bbc0` 完全覆盖（full_cover=True）；v3 基线末端 `0xf4bbca` 超出 10 B（继承现状） | CODE | host | docs/148 §3 |
+| core 预算闸判据（`CORE_BUDGET_SPEC` §3）：B1 `L≤P`、B2 `P−L≥0 且 phys margin≥0`、B3 sha 比对为 HARD；B2w `phys margin≤32` 告警；**B4 `L%4==0` 降为 SOFT 告警**（因 P=7114、真实 core 6862 均 `%4=2`，末字节 `0x03`；设硬门会误杀良品，属有意规格偏离，`--strict-align` 可升 HARD）；B5 `e_entry=0x5E1A000` SOFT；Tx `L<1024` 告警 | CODE（host-run 复核） | host | docs/156 §2 |
+| `phys margin=6 B` 是布局事实，不随 core 大小变化；replaces 区一旦扩容须同步改 `--patch-region-len` 与该闸门常量；本闸只证打包长度算术不越界，不证装载后没踩 scratch，也不是 G2/G3/G4 的替代 | CODE | host | docs/156 §5 |
+| v4 源码独立静态审计（历史快照，编译前）：40 项 **PASS 24 / FAIL 2 / 待定 13 / 偏离 1**；FAIL-1 `LABEL_FONT_5X7: [u8;35]` vs 49 元素（编译阻断，源 docs/136:86 笔误）；FAIL-2 入口偏移不保持、两桥 x16 必须同步——二者均已被实编产物（6862 B、O=0x1708、两桥 308/452 B）证实为已修/已联动；低严重度注记 D2（规格内部冲突）、D4（烟雾写 `0xDEADBEEE`）、D5（`BORDER_COLOR` 未引用）、D6（untrusted 尺寸回绕）、D7（标签底覆盖上/左边框、单矩形渲染） | CODE（静态阅读快照） | host | docs/142 §1/§2.2/§3 |
+| 观感数值（源码逐条落实）：layout 4 rect `(723,182,233,50)`（右留 106、下留 49）、`0x400069` 解码 mode=1 Luma / matrix Rec709 / `>>20 = 4`；底色 `src*55/100`、点云 `[46,255,90]`、边框 `[150,130,70]`、标签底 `src*40/100`、字色 `[255,170,60]`、49 个点阵值逐字节一致；绘制顺序 dim_backdrop→边框→点云→标签底→字模；layout 4 为单矩形渲染 | CODE | host | docs/142 §2.1(A1–A15)、136 §2 |
+| v4 双桥结果槽语义：`0x1b000100+0`=vg magic、`+4`=rc；`0x1b000120+0`=frame magic、`+4/+8/+0c/+10`=rc/busy/frame counter/reject count；busy 停在 1 = 锁存未释放 | CODE | host | docs/160 §5 |
+| 探针轮判读：`control_dump` 读回 `+0`=ctrl0（`0xff990060` 读回值）、`+4`=ctrl1（`0xff9a0068`），`format=(ctrl>>16)&3`；format 2/3 禁按 RGBA 直写；`+8..+15` 为残留不参与判读 | CODE | host | docs/153 §2、157 §4 |
+| G3 判读纪律：`0x1b000100` 出现 `efbeadde` 仅称「vg 链路 PASS（EMULATOR ONLY）」；还须 `0x1b000120` 也 `efbeadde` 且 busy=0 才称「H_frame 链路 PASS（EMULATOR ONLY）」；**magic 命中 ≠ 可见波形** | CODE | emu | docs/160 §5 |
+
+### C. INFERRED（推断，未直接观测）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| H0 的 w0 来源链：上游「状态通知函数 `0x1898d60`/`0x1898e4c` 的 int16 形参 w1」→ 14 B 栈参数块 `+0xa`（`sxth`）→ `rec[0x3a]` → `0x17eecb8(0x88, rec)` 136 B 记录（事件字 `0x18f5`）；F 是「记录构造/分发器」，另带回调指针 x1（最终落 `0x1897da0`/`0x1897dc4`） | INFERRED | host | docs/158 §1.5 |
+| **G-1 未闭合**：`0x1705344` 只能定性为「被 2 个包装函数调用、把调用方 int16 形参搬进记录缓冲的普通函数体中段读写点」，弱证据、不足以作为 AF 注入点；「改了它焦点会动」仅有旧模拟器记录（CITED，未复跑） | INFERRED（弱证据） | host | docs/158 §1.9/§3 |
+| 记录 `0x18f5` 的下游消费者、其是否 AF 控制：未证；F 的 6 个被调常量仅抽样、未逐条穷举 | INFERRED/未测 | host | docs/158 §1.6/§3 |
+| 「184 MB 构建是 release」未证：只能说「184 MB 且快 96×」；emu-wave 为 12-21，比 debug（12-22）早一天，patch 地址在其上未验证；速率为无 patch 空跑，带 patch 略降；run1 证明不设 `FUJIMOD_SMAPH_CPU=1` 会在 929 ms 处因 X3511 停机（在 800 ms 之后，会使 VG 侧证据失效） | INFERRED | emu | docs/159 §7.5 |
+| T800 = 800 ms / 13.74 ms/s ≈ **58.2 s**（用 14.75 则 ≈54 s），在 `--wall-seconds 420` 内可达、余量约 7×，不属临界（由实测速率线性外推） | INFERRED（线性外推） | emu | docs/159 §7.4 |
+| G3 速率退化/停更根因：同里程碑指令数仅 1.035×（61.75M vs 63.91M）但慢约 6×、stdout 在 74 s 后静默 466 s，最可能为宿主/模拟器执行退化或单次 `step()`/`run_window` 未返回；精确挂起点未测；已排除 patch 内容/时机、dump 段数、watch-pcs、camera json 为 77 ms 停更主因 | INFERRED | emu | docs/147 §5 |
+| EXIT=127 非模拟器自身行为（main 仅返 0/1/2、全量 grep 无 `exit(127)`、SEH 会打印 `FUJIMOD CRASH:` 而日志无）→ 宿主包装器强行终止 | INFERRED | host | docs/151 §1、144 |
+| 180 s 上限下 dump 必为 16 B 全零是构造性的（180×0.1425≈26 ms guest，永远到不了 `0x179f0e8`）；docs/151 §3「180 s 硬停手」前提错误，已改为前置 B1（先出 release）＋B2（release 仍以 `--wall-seconds 420` 为硬上限，guest 进度 <100 ms 即判不可达、永久停手） | INFERRED/CODE | emu | docs/151 §6、155 §3 |
+| 观感判读：点云密度 98.3%、列覆盖 100%、亮度分布 G≥200:355 / G 100–199:5604 / G<100:3911 → 呈「宽动态大面积弱信号 + 少量高亮」；底色非平坦推测受 backdrop 计算与叠加顺序影响（未逐像素追证）；「好看/可读」需人眼在 PNG 确认 | INFERRED | host | docs/152 §3/§4 |
+| 点云精确 `(46,255,90)` 为 0 px 属预期：点以非 0/1 alpha 权重混合写入，palette 是混合基色而非最终像素值；全部 9,870 px 均为 backdrop↔palette 通道级混合；最近调色板点 `(830,184)` rgb(53,243,92)、linf=12 | INFERRED | host | docs/152 §3/§4 |
+| format 1 = `VG_sRGBA_8888`、stride 4248 为 host 静态推导（docs/111），真机未读回；真机 format 未知 | INFERRED | host/DEV | docs/153 §2 |
+| docs/160 §4「420 s 是赌 release ≥13×」的顾虑已被 184 MB 实测 ≈13.7 ms/s 缓解（见 A/C 上两行）；但 `--dump`/`--patch`/`--seconds`/`--wall-seconds` 拼写取自 debug 版 `--help`，release `--help` 未核对；G3 若开打须按 docs/159 §7.5 四条口径（profile 未证、版本漂移、必须设 SMAPH 变量、速率含 patch 会降） | INFERRED | emu | docs/160 §4、159 §7.5 |
+| 当前唯一前路 = 先上真机探针轮读 control 字 → 判 format（0/1 才可试 v4 raw/RGBA 路径，2/3 止步）→ 再上 v4 波形卡；G3 若最终不可达，v4 卡可信度边界维持「G1/G2 + 桥核绑定 + 独立字节审计，均 host 静态」 | INFERRED（决策） | DEV | docs/153 §0/§2、151 §4、155 §8 |
+| AF 组合卡：三挂钩仅编码层面可共存；G-1..G-6 为设计缺口（非打包问题）⇒ 组合卡不具备构建条件，T3 单钩 AF 验证卡未过之前不得构建 | INFERRED | host | docs/154 §2/§3/§5 |
+
+### D. 未测
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| **真机 X-H2S 全部未测（无真机）**：SD 引导、钩子是否执行、control 字读回、format、RGBA 写入、OSD 消费、肉眼可见波形；**G4 真机可见 = NOT_RUN** | 未测 | DEV | docs/146–150、152、153、157 文首硬声明 |
+| **G3 模拟器执行 = NOT_RUN**（对 v4 双钩卡与探针卡均未跑）；G3 唯一一次配额 UNSPENT；docs/147 4 轮盲重试已停，运行时闭环无任何证据 | 未测 | emu | docs/150 §4(4)、155、159 §5、160 |
+| `0x9000000`/`0x9001000` 是否可执行、`ldr 0xff990060`/`0xff9a0068` 是否触发异常、`0x1b000100:16` 读回通道在真机侧有无成功先例 | 未测 | DEV | docs/157 §5 |
+| 结果槽 `0x1b000100..108`、`0x1b000120..140` 的 stock 运行期 RAM 未用性；两桥写槽是否与运行期缓冲冲突 | 未测 | DEV/emu | docs/150 §4(1)、149 §5 |
+| `enable(+0x14)=0` 默认透传、节流策略、H_vg 与 H_frame 双桥并发互斥（含重入与栈/寄存器保存） | 未测 | runtime | docs/146 §7、150 §4(2) |
+| control 字 `0x400069` 的 layout=4 / Rec.709/Luma 语义、format 2/3 禁写、OpenVG surface→OSD 交接（B1）、C4 画布是否真被消费 | 未测 | DEV | docs/150 §4(3)、149 §5 |
+| 钩点 SP 是否 16 B 对齐、16 B 栈对齐、D/I-cache 一致性、watch-pc、异常路径、SP 保存 | 未测 | DEV/emu | docs/142 §2.2(B10)、148 §7、150 §4(4) |
+| v4 AArch64 二进制渲染行为/逐字节 parity：参考画布来自 Python 参考模型，不是 `wave_core.bin` 实测；二进制与模型一致性仅由 host_parity + 静态门承担（L2 VERIFIED-RUN = 0） | 未测 | host/emu | docs/152 §5、156 §5 |
+| 参考画布渲染的有状态 scratch（179,177 words）在复用场景下的幂等性 | 未测 | host | docs/152 §5 |
+| 探针卡/波形卡上机后的四级判据 a–d 任一级结果；hook 是否执行、能否读到 `0x1b000100` | 未测 | DEV/emu | docs/153 §4、157 §5 |
+| AF：G-1 调用者与触发时机（未设计）；G-2 `AfConfig`（68 B）来源；G-3 `AfOutput`（64 B）消费者；G-5 与 wave 时序耦合；G-6 回滚路径 | 未测/未设计 | host/DEV | docs/154 §3、158 §3 |
+| `0x17eecb8` 下游消费者、记录 `0x18f5` 真实语义、F 的 6 个被调常量穷举、`af_decide` 内部数组逐字节区间归属 | 未测 | host | docs/158 §3 |
+| 7.30→7.31 地址重定位：仍不可平移（差 19,073,738 B）；v4 未做 7.31 映射 | 未测 | host | docs/153 §1（沿用 §3 U11） |
+| 真机 MMU/页表对 `0xff990060` 读权限、D-cache 一致性、CRC/watchdog、严格 VSYNC 与 enable 标志 | 未测 | DEV | docs/153 §1/§4（沿用 U9/U10） |
+| 「改了 H0 焦点会动」的机理；旧记录 docs/41/47/51 本轮未复跑 | 未测 | emu | docs/158 §1.9 |
+
+### E. 已证伪（含旧结论作废原因）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| **旧预览桥 `x5` 编码错误**：`wave_core_v4/bridge_preview/wave_vg_bridge_v4_preview.bin`（308 B，sha256 `116e774a…c7985739`）`@0xB8=0xf2a00085` = `movk x5,#4,lsl #16` → 合成 `cfg=0x00040069`（log_profile=4 Formulax / layout=0），**不是**规格 `0x400069`。正确 `movk x5,#0x40,lsl #16`（`0xf2a00805`）；已标 `SUPERSEDED / INVALID CONFIG`（未删）并整字订正重编为 `v4_card/wave_vg_bridge_v4.bin`。作废原因：编码得到错误 config。（任务书写作「D 类」；本台账 A–F 字母中 D=未测，「已作废」按语义列本节 E） | 已证伪/作废 | CARD | docs/148 §4、146 §2.1、149 §4(N0) |
+| 作废产物：`v4_card/card_out/`（旧预览桥 + v3 frame bridge）、`v4_card/card_out_v4_final/`（manifest 文件名不匹配，字节同终卡）——均保留未删、不得使用；终卡为 `v4_card/card_out_v4_r2/` | 已证伪/作废 | CARD | docs/146 §7 |
+| 任务书 Hook2 `0x95e184a2`：反解为 `0x9000200`（v3 frame 目标），不是 `0x9001000`；v4 正确为 `0x95e18822`。旧版 CLI（docs/146）把 `0x95e184a2` 当期望值随之作废 | 已证伪 | CARD | docs/150 §2、146 §2.3、149 §2 |
+| 口算「6862 = `0x1AD6` → 末端 `0xf4bad6`、余量 250 B」错（`0x1AD6` 实为 6,870 B）；实为 `0x1ACE` → `0xf4bace`、余 258 B | 已证伪（勘误） | host | docs/148 §3 |
+| 「原版 CLI 无法接受 v4 卡」（25/9/0 exit=1）不是卡缺陷，而是闸门写死 v3 常量；已被 docs/149 `--profile-json` 扩展取代（34/0/0），旧 9 项 FAIL 记录仅留作过程证据 | 已作废（闸门过期常量） | host | docs/146 §6、149 §2 |
+| **「dynarmic 换个后端就行」**：现存 6 个 fujimod 二进制全部缺 dynarmic feature（命令行报错退出、guest 无推进），须重编译且受内存闸门阻塞 → 本轮不可行 | 已证伪 | emu | docs/159 §7.1 |
+| **「G3 需 ≈5,616 s ≈94 min、本机不可达」（docs/151 §6、docs/155）部分作废**：0.1425 ms/s 只是 1.46 GB debug + unicorn 后端的速率；184 MB 构建实测 13.74–14.75 ms/s（≈96×）、T800≈58 s 在 420 s 内可达。作废范围仅限「不可达」的推广；0.1425 数值对其原二进制仍成立 | 部分作废（已修正） | emu | docs/159 §6/§7.4/§7.5 |
+| docs/151 §3「180 s 硬停手、用 release 可跑」前提错误（无 release 版；180 s 数学上仅到 ≈26 ms guest、dump 必全零），已由 §6 两段式（前置 B1/B2）取代 | 已作废 | emu | docs/151 §6、155 §3 |
+| docs/153 §4(a) 把探针轮成功判据写成 `magic=0xDEADBEEF` 错：`control_dump.bin` 不写 magic（`check_dump.py` 亦注 `no magic`），判读以 §2 为准（`+0/+4` 非全零且语义应为 control 读回值） | 已证伪（文本） | DEV | docs/157 §4 |
+| docs/115 §1「48 B = 11 指令」错，实为 12 条（10 功能 + 2 个 ret）；读回长度 docs/153 §2 写 16 B、docs/115 写 8 B —— payload 只写 8 B，`+8..+15` 为残留，读 16 B 安全但不参与判读 | 已证伪（文本） | CARD | docs/157 §4、105:35 |
+| docs/136:86 `LABEL_FONT_5X7: [u8;35]` 为笔误：字面量实为 49 个 u8（7 字符×7 行），测例断言 35 同错；实现线照抄曾致编译阻断（docs/142 BUG-1），终产物 6862 B 表明已修为 49、体积估算 +14 B | 已证伪（规格笔误） | host | docs/142 §3 BUG-1、148 §0 |
+| 「`af_core.bin` 可直接放 `0xC781E4` 挂 H0」不成立（`_start` 为烟雾入口：死循环、不恢复现场） | 已证伪 | host | docs/158 §2.6 |
+| 「直接换 v4 bin 到 v3 桥（仅改 x5 或保留 x16=0xf4b83c）即可」被证伪：v4 O=0x1708 ≠ v3 0x183c，两桥 x16 必须同步（N1 实测 B2.3 FAIL）；docs/136:122「bridge 仅改 x5」不完整 | 已证伪 | CARD | docs/142 §1 FAIL-2、148 §5(N1) |
+| docs/136 §3.1 字面「`broadcast_ire` 编译期保留以便 A/B 切换」与 v4 实现冲突：v4 已删 `draw_broadcast_ire_scale` 及表，bit7 成纯 no-op，失去运行期 A/B；以 §3.3 路径 1 为准 | 已证伪（规格内部冲突） | host | docs/142 §3 D2 |
+| 体积静态估算 v4 ≈6,356–6,600 B（docs/140 §1.2、docs/142 C4 6.4–6.6 KB）→ 实测 **6,862 B**（估算偏低） | 已修正（估测作废） | host | docs/148 §0、140 §1.2 |
+| 入口偏移静态预估「`0x1450..0x15c0`（docs/142 C5）／`0x1450..0x1600`、约 `0x1561`（docs/140 §1.2）」→ 实测 **0x1708**（超出预估上界） | 已修正（估测作废） | host | docs/148 §0、142 §2.3(C5) |
+| G3「`at_ms=800` 补丁内容/时机、dump 段数、watch-pcs 或 camera json 导致 77 ms 停更」已证伪（payload `at_ms=0` 已成功打印 `FUJIMOD patch: 0x9000000 … at 0`；同 camera json 于 12-23 两次成功） | 已证伪 | emu | docs/147 §5 |
+| docs/154 §1 W2 行把 scratch 窗口 `[0xF4BBD0,0x1269468)` 长度写成 3,268,760 B，算术笔误；按端点与 docs/142/150/156 口径应为 **3,266,712 B**（=816,678 u32 = 1062×769×4） | 已证伪（算术笔误） | host | docs/154 §1 vs docs/150 §3(4.1) |
+
+### F. CITED（外部/社区，禁止外推）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 「dynarmic 是 JIT，同类 AArch64 负载通常快一个数量级以上」——外部/常识性陈述，本机未验证（feature 缺失，见 E）；docs/159 明确标为假设，**禁止外推为「换后端就能过 G3」** | CITED（假设，禁外推） | emu | docs/159 §6 |
+| 「改了 `0x1705344` 焦点会动」仅引旧模拟器运行记录 docs/41、docs/47、docs/51（本轮未复跑）；其机理（记录 `0x18f5` 下游是否 AF 控制）未证 | CITED（内部历史，未复跑） | emu | docs/158 §1.9 |
+| 注入通路可用（`--patch patch-hook-800.toml` 曾在模拟器得 `magic=0xDEADBEEF`，docs/99 §5 `run-diag3c`）为内部历史 VERIFIED-RUN，本轮未复跑，不代表 v4 卡 | CITED（内部历史，未复跑） | emu | docs/151 §1、147 §3 |
+| 7.30 固件与地址基线（Ver.7.10 等官方条目见 §7）之外，本轮未新增外部/社区来源；本章所有数值均出自 docs/136–160 的本机产物与实测日志 | CITED（无新增外部来源） | — | docs/136–160 |
+
+### G. 与既有条目冲突/易误读处（只登记，未改写上文）
+
+1. **§2 `0x1705344` 行「H0，AF 链 BL 落点…｜模拟器已证」**：v4 结论为该地址只是普通函数 `0x17051f4` 体中段的 `ldrh→strh` 搬运点，无任何 B/BL 直指该地址，G-1 未闭合；「AF 链 BL 落点」定性过强。旧模拟器记录只证「改后焦点会动」的现象（CITED、未复跑、机理未证）。
+2. **文首订正行「现行 bridge 为 304 B / 76 指令、SHA 421c8a09…」与 §1 M11 同**：该长度/sha 是 v3 基线；v4 候选桥为 308 B / 77 指令 `c0d03d9f…`（卡 `card_out_v4_r2`）。二者并存，建议主 agent 补标「v3 现行／v4 候选」及 v4 core 6862 B。
+3. **§1 M3「`wave_core.bin` 7114 B…逐 bin parity」**：7114 B 仅指 v3（`wave_core_nostd`）；v4 实测 6,862 B（落卡补零至 7114 B）。
+4. §2 `0x9000000` 行与 §5 产物索引只列 v3 路径，未含 v4 卡、frame 桥 `0x9001000` 与结果槽 `0x1b000120`：属缺项，不冲突。
+5. §3 U 清单 U1/U4/U5/U6/U9/U10/U11 与 §6 第四级仍为未测，与 v4 结论一致，无需改。
+
+### 附. 本轮材料索引（只读引用，作用域速查）
+
+| 文档 | 主题 | 最高证据等级 | 边界 |
+|---|---|---|---|
+| docs/136 | v4 观感规格（rect/config/字模/体积） | CODE（规格） | 含 `[u8;35]` 笔误，见 E；真机未测 |
+| docs/140 | v4 逐文件集成计划 | CODE + 静态 VERIFIED | 体积/入口预估已作废，见 E |
+| docs/142 | v4 源码独立静态审计 | CODE（静态阅读） | 编译前快照；FAIL-1/2 已被实编产物闭合 |
+| docs/146 | v4 双钩卡打包与 G2 | VERIFIED（CARD 静态） | G2 34/0/0 为内存注入 profile；G3/G4 NOT_RUN |
+| docs/147 | G3 at_ms=800 超时根因 | VERIFIED-RUN / emu | 4 轮停手；根因 INFERRED |
+| docs/148 | 桥核绑定门 + 旧预览桥 x5 发现 | VERIFIED / host-run | selftest 8/8；不替代 G3/G4 |
+| docs/149 | 原版 CLI v4 profile 扩展 | VERIFIED / host-run | 只做参数化，不内嵌绑定门 |
+| docs/150 | v4 卡独立字节审计 | VERIFIED（CARD） | 16 PASS；G3=NOT_RUN、G4=NOT_RUN |
+| docs/151 | G3 一次性策略 + §6 勘误 | CODE/INFERRED | §3 的 180 s 前提已作废 |
+| docs/152 | 参考画布预览与像素审计 | VERIFIED-RUN / host（Python 模型） | 非 AArch64 二进制、非真机 |
+| docs/153 | 真机 SOP v4 | 未测（全部步骤） | 探针轮→format 门→v4 卡；§4(a) magic 文本已证伪 |
+| docs/154 | wave v4 + AF 组合规划 | VERIFIED（host 算术） | 组合卡不具备构建条件；W2 长度笔误 |
+| docs/155 | G3 最多一次：BLOCKED | VERIFIED-RUN / host+emu | 配额 UNSPENT；94 min 结论部分作废 |
+| docs/156 | core 增长余量机器闸 | VERIFIED-RUN / host | 只证长度不越界 |
+| docs/157 | 探针卡最终交付 | VERIFIED（CARD）+ G2 22/0/0 | 待上机；不写 magic/像素 |
+| docs/158 | H0 调用图 + af_core 段表 | VERIFIED / host + CODE | G-1 未闭合；G-4 闭合（5,616 B 栈、无 bss） |
+| docs/159 | G3 release 前提 + 184 MB 加速 + dynarmic | VERIFIED-RUN / emu | profile 未证、版本漂移；EMULATOR ONLY |
+| docs/160 | G3 v4 TOML 预备 | VERIFIED / host | 未执行；release `--help` 未核对 |
+
