@@ -15,6 +15,8 @@
 
 ## 构建
 
+**推荐直接用 `bash build.sh`**（同目录，含全部 flag 与 PATH 处理）。手写命令等价于：
+
 ```bash
 rustup target add aarch64-unknown-none
 # host 单测（10 个 #[test]）
@@ -29,7 +31,14 @@ ld.lld -T link.ld --gc-sections wave_core.o payload_entry.o -o wave_core.elf
 llvm-objcopy -O binary wave_core.elf wave_core.bin
 ```
 
-**不要并行跑模拟器**：单实例模拟器可占数 GB 内存，与 `cargo` 同时跑会把宿主内存吃满，表现为"随机失败"。
+**可复现性已实测（2026-12-25）**：`rustc 1.100.1 (20ddd0171 2026-11-25)`，同源同 flag 重建得
+`wave_core.bin` **6,862 B**、sha256 `0c4f9226f96b8bb359506529cff3dc89e54d103c66e9c2187603b2e48746d3e9`
+—— 与交付卡内**逐字节一致**。⇒ 后续改核有可比基线。
+
+三个踩过的环境坑：
+1. `PATH` 用 POSIX 形式（`/e/...`）；写 `E:/...` 时 Git Bash 解析不到，表现为 `command not found`
+2. `ld.lld.exe` / `rust-objcopy.exe` 在 `rustlib/.../bin/gcc-ld` 子目录里，必须加进 `PATH`
+3. **不要并行跑模拟器**：单实例模拟器可占数 GB 内存，与 `cargo` 同时跑会把宿主内存吃满，表现为"随机失败"
 
 ## 硬约束（改了就会破坏注入契约）
 
@@ -93,6 +102,17 @@ python src/wave_core/tools/host_parity.py --compare <dump.rgba> --input <输入�
 **它证明什么**：host 参考模型与 `src/lib.rs` 的算法一致（常量、面板几何、密度 alpha、标签字模逐一对应）；`--compare` 输出 `PARITY PASS` 时，证明被比对的 dump 与该参考模型**逐字节一致**（算法一致性）。它也是 3.70% 残差定因时用到的同一份复算工具。
 
 **它不证明什么**：不证明真机可见。它不接触真机 OSD control 字、pixel format、stride、OpenVG→OSD 消费，也不证明核在模拟器或真机上被执行过；`--compare` 通过只说明"画布字节 == 参考字节"，"这些像素是否真被相机显示"仍只能由 G4 真机判据回答（`未测` / 真机 X-H2S）。`--format 0` 与 `2/3` 会被格式门直接拒绝，而不是猜测通过。
+
+## 已知缺陷（2026-12-25，`L4` 覆盖测试发现）
+
+**Parade 模式的 R 通道从未被采样。** `src/lib.rs:407/413` 把 `g` 写进 `rhist`，`:806-817` 的红段读的是 `hist(luma)` ⇒ 红段≠R，红/绿两段数据同源。
+
+**当前处置：只文档化，不改字节。** 理由：
+- 主交付功能是**亮度波形**，Parade 不是主线；
+- 改核会让 `wave_core.bin` 变化 ⇒ 已发的所有卡 sha 全部作废，要重走 G1/G2/G3；
+- 改法已在 `docs/internal/233` 写清（`r` 采样 + seg0 读 `rhist`），下一版连同性能优化一起做。
+
+**使用建议**：在 Parade 模式下，把红段当"亮度"看，不要当 R 通道。
 
 ## 当前状态
 
