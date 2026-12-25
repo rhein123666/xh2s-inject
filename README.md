@@ -18,7 +18,7 @@
 > 研究型项目：在 **Fujifilm X-H2S（固件 Ver.7.30）** 上，通过 **SD 卡 RAM-only 注入**（不刷机、不改内部 flash），在取景画面上叠加自绘 UI（首项为实时**亮度波形图 Waveform Monitor**）。
 > 交付形态：SD 卡上的 `ffboot.bin` + `marble_init.bin` + payload 补丁，开机时进 RAM，钩住原厂 OSD 提交回调，画完再交回原厂显示链。
 
-**阅读顺序**：`WARNING.md`（能不能用）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（到哪一步）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
+**阅读顺序**：`WARNING.md`（能不能用）→ [`STATUS.md`](STATUS.md)（活状态板，一眼看现在到哪）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（详细进度）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
 > **当前状态：模拟器（fujimod / Unicorn）侧验证通过；真机一次未上机 —— 未测。**
 > 本项目**不**宣称「已能在真机显示波形」。
@@ -151,6 +151,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 ```
 .
 ├── README.md                  # 本文件（中文主文档）
+├── STATUS.md                  # 活状态板：门禁/硬事实/卡产物/未闭合/下一步
 ├── README.en.md               # English summary
 ├── DISCLAIMER.md              # 法律与风险声明（必读）
 ├── CHANGELOG.md               # 版本与证据等级变更
