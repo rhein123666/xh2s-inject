@@ -1,5 +1,13 @@
 # X-H2S Inject (English summary)
 
+> ## DO NOT USE
+>
+> **Work in progress, never validated on real hardware. Installing this into a camera will most
+> likely brick it (no boot, service return), possibly irreversibly.**
+>
+> Reading docs, auditing the source and running the PC emulator is fine.
+> **Do not** copy any artifact onto an SD card. See **[WARNING.md](WARNING.md)**.
+
 > Repo name `xh2s-inject`: an injection **suite**, not a single feature.
 > First shipped feature is a live-view **waveform monitor**; the same injection framework is
 > meant to carry focus peaking, composition guides, letterbox, an AF decision core and
