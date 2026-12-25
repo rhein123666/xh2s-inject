@@ -1,6 +1,9 @@
-# X-H2S OSD Waveform · 给富士 X-H2S 加一块「机内波形监视器」
+# X-H2S Inject · 富士 X-H2S 机内功能注入套件
 
-> 研究型项目：在 **Fujifilm X-H2S（固件 Ver.7.30）** 上，通过 **SD 卡 RAM-only 注入**（不刷机、不改内部 flash），在取景画面上叠加一块实时**亮度波形图（Waveform Monitor）**。
+> 仓库名 `xh2s-inject`：一个**不再局限于单一功能**的注入套件。
+> 首个交付功能是**实时波形监视器**；后续同一套注入框架还会承载 peaking、构图辅助、遮幅、AF 决策核、反挤压等（见 §2）。
+>
+> 研究型项目：在 **Fujifilm X-H2S（固件 Ver.7.30）** 上，通过 **SD 卡 RAM-only 注入**（不刷机、不改内部 flash），在取景画面上叠加自绘 UI（首项为实时**亮度波形图 Waveform Monitor**）。
 > 交付形态：SD 卡上的 `ffboot.bin` + `marble_init.bin` + payload 补丁，开机时进 RAM，钩住原厂 OSD 提交回调，画完再交回原厂显示链。
 >
 > **当前状态：模拟器（fujimod / Unicorn）侧验证通过；真机一次未上机 —— 未测。**

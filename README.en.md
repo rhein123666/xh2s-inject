@@ -1,6 +1,11 @@
-# X-H2S OSD Waveform (English summary)
+# X-H2S Inject (English summary)
 
-> An **AI-generated** research project: adding an in-camera **waveform monitor** to the
+> Repo name `xh2s-inject`: an injection **suite**, not a single feature.
+> First shipped feature is a live-view **waveform monitor**; the same injection framework is
+> meant to carry focus peaking, composition guides, letterbox, an AF decision core and
+> desqueeze later (see `docs/04-roadmap.md`).
+>
+> An **AI-generated** research project: adding in-camera overlays to the
 > **Fujifilm X-H2S (firmware Ver.7.30)** via **SD-card RAM-only injection** — no firmware
 > flashing, no modification of internal flash.
 
