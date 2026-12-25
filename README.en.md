@@ -32,7 +32,7 @@ stock OSD submit callback
    └─ replaced with BL 0x9000000 ─► bridge (308 B)
         ├─ D-cache clean (canvas range)
         ├─ blr  ─► wave_core (7,114 B, no_std AArch64, 0 FP/SIMD, 0 relocs)
-        │            draws grid / density-coloured points / IRE scale / F-Log2C label
+        │            draws dim backdrop / 1 px amber border / density-coloured luma cloud / F-Log2C label
         ├─ write back magic / rc / counters to 0x1B000100
         └─ restore registers, ret to the original next instruction
    └─ stock OpenVG continues to upload x1's canvas to the OSD plane
@@ -42,7 +42,7 @@ stock OSD submit callback
 
 | Feature | State |
 |---|---|
-| Live-view **waveform monitor** (density colouring, Y interpolation, broadcast IRE, F-Log2C label) | Emulator loop closed; **real device untested** |
+| Live-view **waveform monitor** (dim backdrop, 1 px amber border, `#2EFF5A` cloud with Q8 density colouring, Y interpolation, envelope edge brightening, built-in 5x7 F-Log2C label; source also has Parade / vector / RGB-histogram modes; **v4 removed the broadcast IRE graticule and the grid**) | Emulator loop closed; **real device untested** |
 | **On-camera telemetry panel** (hook hits, render rc, format, ctrl, frame counter, version fingerprint) | Payload built (HUD 492 B + bridge 336 B); never run on hardware |
 | **Panel gating** (skip rendering via a flag word) | Two prototypes pass in emulator |
 | Planned: focus peaking, composition guides, letterbox, AF decision core, fake ISO / IRE reference, desqueeze | Design / prototype only |
@@ -64,7 +64,9 @@ Emulator-side highlights:
 - canvas `sha256 = a1be0ba7…0fca3`, RGB difference **0 / 298,422** vs. the host reference model
   (after adding a one-shot re-entry guard).
 - root cause of the earlier 3.70 % residual: the hook fires every frame and re-renders the same
-  canvas in place; `0.55^15` fades the backdrop to zero.
+  canvas in place; `0.55^15` fades the backdrop to zero. **(INFERRED — a fit: N=15 iteration equals
+  the dumped canvas byte-for-byte and `0.55^15 ≈ 1.27e-4` quantises the backdrop to 0; not a
+  call-trace observation.)**
 - render rate ≈ 39–40 Hz but **visual** refresh ≈ 1.7 Hz (the display only publishes ~5 frames
   in 3 s) — these are different quantities.
 

@@ -1,4 +1,5 @@
-//! Example bare-metal AArch64 payload binary linking `wave_core_nostd`.
+//! STATIC SOURCE (not compiled, not run, not real hardware).
+//! Example bare-metal AArch64 payload binary linking `wave_core_v4`.
 //! Built only with `--features payload` (or directly via rustc for
 //! `aarch64-unknown-none`); keeps `#[panic_handler]` out of the rlib so host
 //! `cargo test` never conflicts with std's test harness.
@@ -34,7 +35,7 @@ pub unsafe extern "C" fn memset(
 pub extern "C" fn _start() -> ! {
     // Safe smoke call (null frame -> status 1) to force the wave renderer into
     // the linked image without dereferencing uninitialized frame memory.
-    let rc = wave_core_nostd::wave_render_rgba(
+    let rc = wave_core_v4::wave_render_rgba(
         core::ptr::null_mut(),
         0,
         0,

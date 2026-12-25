@@ -9,7 +9,7 @@
 | 文件 | 产物 | 用途 |
 |---|---|---|
 | `payloads/control_dump.rs` | 48 B（12 条指令） | **探针**：只读 `0xff990060` / `0xff9a0068`，写到 `0x1B000100/+4`。真机第一轮就靠它拿 pixel format |
-| `payloads/hook_magic.rs` | 104 B | **闭环验证**：写 `0xDEADBEEF` 到结果槽 + 读两个 control 字 + 模拟被替换的 `mov w0,#3000`。用于证明"钩子 → 载荷 → 写回"整链成立 |
+| `payloads/hook_magic.rs` | 104 B | **闭环验证**：写 `0xDEADBEEF` 到结果槽 + 读两个 control 字 + 模拟被替换的 `mov w0,#3000`。用于证明"钩子 → 载荷 → 写回"整链成立。**注**：`mov w0,#3000` 是当年**被污染**的补丁值（`0x1705344` 的 stock 实为 `ldrh`，`0x79401660`），该补丁已从卡中清除；此载荷只对旧污染卡成立，留作历史证据 |
 | `payloads/link.ld` | — | 扁平二进制链接脚本（`.text.payload` 段，无 GOT/PLT） |
 
 ## 波形核

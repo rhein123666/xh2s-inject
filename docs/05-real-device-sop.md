@@ -50,7 +50,7 @@ payload：`control_dump.bin` **48 B @ `0x9000000`**，钩 `0x179f0e8`（stock `f
 | 卡 | `card_out_v51_plain`（v5.1 plain，308 B 桥 + 7,114 B 核） |
 | G2 | 33 PASS / 0 FAIL（`VERIFIED` / host） |
 | 布局 | core `0x6000000`、画布 `0x6100000`、scratch `0x6300000`、`replaces=null` |
-| 期望 | OSD 帧右下出现波形面板（网格 + 点云 + IRE + 标签） |
+| 期望 | OSD 帧右下出现波形面板（半透明暗底 + 1 px 琥珀边框 + 亮绿点云 + F-Log2C 标签；v4 源码已无网格、无 IRE 刻度） |
 
 ## 4. 四级判据（逐级确认，不许跳级）
 

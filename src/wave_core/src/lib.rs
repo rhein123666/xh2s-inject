@@ -1,10 +1,15 @@
-//! Pure-integer waveform core, extracted for `aarch64-unknown-none` bare metal.
+//! STATIC SOURCE (not compiled, not run, not real hardware).
+//! `wave_core` v4: pure-integer waveform core for `aarch64-unknown-none` bare metal.
 //! #![no_std], no alloc, no external crates, no floating point, no SIMD intrinsics.
 //!
-//! Algorithm ideas and public integer coefficients follow the host-side
-//! `display.rs` (docs/87 / docs/89); this is an independent clean-room
-//! re-implementation with explicit config injection and caller-owned scratch
-//! buffers instead of `std::env` / `OnceLock` / `Vec`.
+//! Derived from the `wave_core_nostd` v3 baseline (docs/93) with the deterministic
+//! visual tuning of docs/136: layout 4 panel `(723,182,233,50)` at 1062x281,
+//! `src*55/100` dim backdrop, `#2EFF5A` luma cloud, 1 px amber border,
+//! broadcast IRE graticule disabled (`config=0x400069`, bit7=0), and a built-in
+//! 35 B `F-Log2C` 5x7 bitmap label with zero external font resources.
+//!
+//! ABI is unchanged from v3: `x0=RGBA, x1=width, x2=height, x3=hist_scratch,
+//! x4=len, x5=config`; scratch formula `3*cells*256 + cells` u32 unchanged.
 //!
 //! All slice/array accesses are explicitly range-checked before unsafe unchecked
 //! access so that `libcore`'s panic-formatting machinery (which contains NEON
@@ -77,14 +82,6 @@ fn set_edge(s: &mut [(u8, u8)], i: usize, v: (u8, u8)) {
     }
 }
 
-#[inline(always)]
-fn get_ire_row(s: &[(usize, bool)], i: usize) -> (usize, bool) {
-    if i >= s.len() {
-        return (0, false);
-    }
-    unsafe { *s.get_unchecked(i) }
-}
-
 /// Matrix luma coefficients, denominator 256 (Q8).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u32)]
@@ -125,26 +122,9 @@ pub enum LogProfile {
     Formulax = 4,
 }
 
-impl LogProfile {
-    #[must_use]
-    pub const fn ire_scale_max(self) -> usize {
-        match self {
-            Self::Rec709 => 109,
-            _ => 100,
-        }
-    }
-
-    #[must_use]
-    pub const fn ire_table(self) -> &'static [(i32, u32)] {
-        match self {
-            Self::Rec709 => &[(3, 109), (2, 94), (1, 77), (0, 50), (-1, 23), (-2, 6), (-3, 0)],
-            Self::SLog3 => &[(3, 67), (2, 58), (1, 49), (0, 41), (-1, 32), (-2, 25), (-3, 18)],
-            Self::FLog2 => &[(3, 64), (2, 55), (1, 47), (0, 38), (-1, 31), (-2, 23), (-3, 17)],
-            Self::VLog => &[(3, 63), (2, 58), (1, 50), (0, 42), (-1, 34), (-2, 27), (-3, 21)],
-            Self::Formulax => &[(3, 100), (2, 75), (1, 50), (0, 25), (-1, 10), (-2, 5), (-3, 0)],
-        }
-    }
-}
+// v4: `LogProfile` is decoded from config bits 16..18 for ABI compatibility only;
+// the EV->IRE ladder tables are intentionally omitted because no v4 render path
+// uses them (docs/136 §3.1).
 
 /// Mutually exclusive waveform categories (GXUP0006 mode codes).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,13 +166,18 @@ pub struct Config {
 
 impl Config {
     /// Decode the scalar `config` argument of `wave_render_rgba` (non-overlapping):
-    /// - bits 0..3   : mode code (`WaveMode::from_code`, 0..5)
-    /// - bits 3..5   : color matrix code (`ColorMatrix::from_code`, 0..2)
+    /// - bits 0..2   : mode code (`WaveMode::from_code`, 0..5)
+    /// - bits 3..4   : color matrix code (`ColorMatrix::from_code`, 0..2)
     /// - bit 5       : scope_v2 (Q8 column weight + Y interp)
     /// - bit 6       : envelope edge brightening
-    /// - bit 7       : broadcast IRE graticule
-    /// - bits 16..19 : log profile code (0..4)
-    /// - bits 20..23 : panel layout (0..4)
+    /// - bit 7       : broadcast IRE graticule (decoded for ABI compatibility;
+    ///                 v4 has no IRE graticule draw path, so bit7 is a no-op)
+    /// - bits 16..18 : log profile code (0..4, decoded but unused in rendering)
+    /// - bits 20..23 : panel layout (0..4; docs/136 targets layout 4)
+    ///
+    /// docs/136 recommended scalar: `0x400069` =
+    /// `mode=1(Luma) | matrix=1(Rec709) | scope_v2 | envelope | layout4<<20`,
+    /// with bit7=0 and log_profile=0(Rec709).
     #[must_use]
     pub const fn from_bits(bits: u32) -> Self {
         Self {
@@ -265,13 +250,21 @@ pub const fn native_panel_extent(x: usize, y: usize) -> (usize, usize) {
     (w, h)
 }
 
+/// Panel rectangles. v4 replaces the layout 4 branch per docs/136 §2.1:
+/// `ow=w*22/100, oh=h*18/100, ox=w-w*10/100-ow, oy=h*65/100`
+/// -> `(723, 182, 233, 50)` on the 1062x281 canvas, right margin 106 px,
+/// bottom margin 49 px. All other layouts are retained for ABI compatibility.
 #[must_use]
 pub const fn waveform_panel_rect(layout: u32, w: usize, h: usize) -> (usize, usize, usize, usize) {
     match layout {
         1 => (w * 15 / 100, h / 2, w * 83 / 100, h - h / 2),
         2 => (w * 58 / 100, h * 7 / 100, w * 40 / 100, h * 40 / 100),
         3 => (w * 15 / 100, h * 7 / 100, w * 30 / 100, h * 40 / 100),
-        4 => (w * 76 / 100, h * 70 / 100, w * 22 / 100, h * 18 / 100),
+        4 => {
+            let ow = w * 22 / 100;
+            let oh = h * 18 / 100;
+            (w - w * 10 / 100 - ow, h * 65 / 100, ow, oh)
+        }
         _ => (w * 15 / 100, h * 7 / 100, w * 83 / 100, h * 75 / 100),
     }
 }
@@ -470,58 +463,6 @@ pub fn vector_alpha(cnt: u32) -> u8 {
     get_u8(&VECTOR_ALPHA_LUT, i)
 }
 
-/// Broadcast IRE ticks: 0/25/50/75/100 IRE <-> 10-bit codes 64/283/502/721/940.
-pub const BROADCAST_IRE_TABLE: [(u32, u32); 5] =
-    [(0, 64), (25, 283), (50, 502), (75, 721), (100, 940)];
-
-#[must_use]
-pub const fn broadcast_ire_table() -> &'static [(u32, u32)] {
-    &BROADCAST_IRE_TABLE
-}
-
-/// No-alloc `broadcast_ire_rows`: fills `out` with (ire, row) pairs, returns count.
-pub fn broadcast_ire_rows(top: usize, h: usize, out: &mut [(u32, usize); 5]) -> usize {
-    let span = h.saturating_sub(1);
-    let mut n = 0usize;
-    while n < 5 {
-        let (ire, code) = BROADCAST_IRE_TABLE[n];
-        let v = (code.saturating_sub(64)).min(876) as usize;
-        out[n] = (ire, top + span - v * span / 876);
-        n += 1;
-    }
-    n
-}
-
-pub const MAX_IRE_SCALE_ROWS: usize = 48;
-
-/// No-alloc `broadcast_ire_scale_rows`: (panel-local y, major) pairs, returns count.
-pub fn broadcast_ire_scale_rows(oh: usize, out: &mut [(usize, bool); MAX_IRE_SCALE_ROWS]) -> usize {
-    if oh == 0 {
-        return 0;
-    }
-    let span = oh - 1;
-    let mut row_buf = [(0u32, 0usize); 5];
-    let rows = broadcast_ire_rows(0, oh, &mut row_buf);
-    let mut n = 0usize;
-    let mut k = 0usize;
-    while k < rows {
-        out[n] = (row_buf[k].1, true);
-        n += 1;
-        k += 1;
-    }
-    let mut pct = 0u32;
-    while pct <= 100 {
-        if pct % 10 != 0 && pct % 25 != 0 && n < MAX_IRE_SCALE_ROWS {
-            let code = 64 + pct * 876 / 100;
-            let v = (code - 64).min(876) as usize;
-            out[n] = (span - v * span / 876, false);
-            n += 1;
-        }
-        pct += 2;
-    }
-    n
-}
-
 /// Integer chroma U/V coordinates for vectorscope.
 #[must_use]
 pub fn chroma_uv(matrix: ColorMatrix, r: u32, g: u32, b: u32) -> (usize, usize) {
@@ -598,6 +539,38 @@ fn blend_pixel(rgba: &mut [u8], w: usize, x: usize, y: usize, color: [u8; 3], a:
     set_u8(rgba, i + 2, (((255 - a) * get_u8(rgba, i + 2) as u32 + a * color[2] as u32) / 255) as u8);
 }
 
+/// v4 visual constants (docs/136 §2.2 / §2.3):
+/// - backdrop: `src*55/100` == rgba(0,0,0,0.45), alpha byte inherited from source
+/// - 1 px amber border: `[150,130,70]`, a=255
+/// - luma cloud: `#2EFF5A` = `[46,255,90]`, cap 210 / envelope edge 230
+/// - label panel `(723,182,96,12)`: `src*40/100` == rgba(0,0,0,0.6)
+/// - label ink: amber `[255,170,60]`, built-in 5x7 `F-Log2C` bitmap (49 B)
+pub const BACKDROP_KEEP_Q100: u32 = 55;
+pub const BORDER_COLOR: [u8; 3] = [150, 130, 70];
+pub const WAVE_LUMA_COLOR: [u8; 3] = [46, 255, 90];
+pub const LABEL_KEEP_Q100: u32 = 40;
+pub const LABEL_TEXT_COLOR: [u8; 3] = [255, 170, 60];
+pub const LABEL_W: usize = 96;
+pub const LABEL_H: usize = 12;
+pub const LABEL_INSET_X: usize = 3;
+pub const LABEL_INSET_Y: usize = 2;
+pub const LABEL_CHARS: usize = 7;
+pub const LABEL_FONT_W: usize = 5;
+pub const LABEL_FONT_H: usize = 7;
+pub const LABEL_FONT_STRIDE: usize = 6; // 5 columns + 1 px letter spacing
+
+/// 49 B 5x7 glyph table for `F-Log2C` (docs/136 §2.3): 7 chars x 7 rows, one
+/// byte per row (bit4 = leftmost column); no external font asset.
+pub const LABEL_FONT_5X7: [u8; 49] = [
+    31, 16, 16, 30, 16, 16, 16, // 'F'
+     0,  0,  0, 31,  0,  0,  0, // '-'
+    16, 16, 16, 16, 16, 16, 31, // 'L'
+     0,  0, 14, 17, 17, 17, 14, // 'o'
+     0, 14, 17, 17, 15,  1, 14, // 'g'
+    14, 17,  1,  2,  4,  8, 31, // '2'
+    14, 17, 16, 16, 16, 17, 14, // 'C'
+];
+
 #[inline]
 fn dim_backdrop(rgba: &mut [u8], w: usize, ox: usize, oy: usize, ow: usize, oh: usize) {
     let mut y = oy;
@@ -605,49 +578,72 @@ fn dim_backdrop(rgba: &mut [u8], w: usize, ox: usize, oy: usize, ow: usize, oh: 
         let mut x = ox;
         while x < ox + ow {
             let i = (y * w + x) * 4;
-            set_u8(rgba, i, ((get_u8(rgba, i) as u32 * 55 + 51 * 45) / 100) as u8);
-            set_u8(rgba, i + 1, ((get_u8(rgba, i + 1) as u32 * 55 + 50 * 45) / 100) as u8);
-            set_u8(rgba, i + 2, ((get_u8(rgba, i + 2) as u32 * 55 + 61 * 45) / 100) as u8);
+            set_u8(rgba, i, (get_u8(rgba, i) as u32 * BACKDROP_KEEP_Q100 / 100) as u8);
+            set_u8(rgba, i + 1, (get_u8(rgba, i + 1) as u32 * BACKDROP_KEEP_Q100 / 100) as u8);
+            set_u8(rgba, i + 2, (get_u8(rgba, i + 2) as u32 * BACKDROP_KEEP_Q100 / 100) as u8);
             x += 1;
         }
         y += 1;
     }
 }
 
-/// Paint broadcast IRE scale lines on a panel-local RGBA buffer.
-pub fn draw_broadcast_ire_scale(
-    rgba: &mut [u8],
-    w: usize,
-    h: usize,
-    ox: usize,
-    oy: usize,
-    ow: usize,
-    oh: usize,
-) {
-    if w == 0 || h == 0 || ow == 0 || oh == 0 || rgba.len() < w * h * 4 || oy + oh > h {
+/// Draw the `(ox,oy,96,12)` label panel on top of the waveform (last in paint
+/// order): `src*40/100` dark base plus amber `F-Log2C` at `(ox+3,oy+2)`.
+/// Pure integer indexing; reuses `blend_pixel` with a=255 for exact ink color.
+/// `i+3` alpha is kept from the source frame (VG_sRGBA_8888 straight alpha).
+#[inline(never)]
+fn draw_label(rgba: &mut [u8], w: usize, ox: usize, oy: usize, ow: usize, oh: usize) {
+    let lw = LABEL_W.min(ow);
+    let lh = LABEL_H.min(oh);
+    if w == 0 || lw == 0 || lh == 0 || ox >= w || ox + lw > w || rgba.len() < w * (oy + lh) * 4 {
         return;
     }
-    let mut rows = [(0usize, false); MAX_IRE_SCALE_ROWS];
-    let count = broadcast_ire_scale_rows(oh, &mut rows);
-    let mut k = 0usize;
-    while k < count {
-        let (y, major) = get_ire_row(&rows, k);
-        let (a, color) = if major {
-            (90u32, [150u8, 132u8, 76u8])
-        } else {
-            (38u32, [110u8, 104u8, 78u8])
-        };
+    let mut y = oy;
+    while y < oy + lh {
         let mut x = ox;
-        while x < (ox + ow).min(w) {
-            blend_pixel(rgba, w, x, oy + y, color, a);
+        while x < ox + lw {
+            let i = (y * w + x) * 4;
+            set_u8(rgba, i, (get_u8(rgba, i) as u32 * LABEL_KEEP_Q100 / 100) as u8);
+            set_u8(rgba, i + 1, (get_u8(rgba, i + 1) as u32 * LABEL_KEEP_Q100 / 100) as u8);
+            set_u8(rgba, i + 2, (get_u8(rgba, i + 2) as u32 * LABEL_KEEP_Q100 / 100) as u8);
             x += 1;
         }
-        k += 1;
+        y += 1;
+    }
+    let gx = ox + LABEL_INSET_X;
+    let gy = oy + LABEL_INSET_Y;
+    let glyph_w = LABEL_CHARS * LABEL_FONT_STRIDE - 1; // 41 px
+    if gx + glyph_w > ox + lw || gy + LABEL_FONT_H > oy + lh {
+        return;
+    }
+    let mut ci = 0usize;
+    while ci < LABEL_CHARS {
+        let mut r = 0usize;
+        while r < LABEL_FONT_H {
+            let bits = get_u8(&LABEL_FONT_5X7, ci * LABEL_FONT_H + r);
+            let mut c = 0usize;
+            while c < LABEL_FONT_W {
+                if ((bits >> (LABEL_FONT_W - 1 - c)) & 1) != 0 {
+                    blend_pixel(
+                        rgba,
+                        w,
+                        gx + ci * LABEL_FONT_STRIDE + c,
+                        gy + r,
+                        LABEL_TEXT_COLOR,
+                        255,
+                    );
+                }
+                c += 1;
+            }
+            r += 1;
+        }
+        ci += 1;
     }
 }
 
-/// Composite the sampled grid into RGBA: dark backdrop, waveform trace with
-/// Q8 density alpha and envelope edge brightening, optional broadcast IRE scale.
+/// Composite the sampled grid into RGBA: `src*55/100` dark backdrop, 1 px amber
+/// border, waveform cloud with Q8 density alpha and envelope edge brightening,
+/// then the `F-Log2C` label panel last. Broadcast IRE graticule removed in v4.
 pub fn render_wave_core(
     rgba: &mut [u8],
     w: usize,
@@ -725,9 +721,7 @@ pub fn render_wave_core(
                 }
                 index += 1;
             }
-            if cfg.broadcast_ire {
-                draw_broadcast_ire_scale(rgba, w, h, ox, oy, ow, oh);
-            }
+            draw_label(rgba, w, ox, oy, ow, oh);
             return 0;
         }
         WaveMode::Histogram => {
@@ -780,9 +774,7 @@ pub fn render_wave_core(
                 }
                 ch += 1;
             }
-            if cfg.broadcast_ire {
-                draw_broadcast_ire_scale(rgba, w, h, ox, oy, ow, oh);
-            }
+            draw_label(rgba, w, ox, oy, ow, oh);
             return 0;
         }
         _ => {}
@@ -824,7 +816,7 @@ pub fn render_wave_core(
             };
             (x % seg, c, hists[seg_idx])
         } else {
-            (x, [70u8, 245u8, 130u8], hist)
+            (x, WAVE_LUMA_COLOR, hist)
         };
         let edge = get_edge(edges, src_x);
         let mut l = 0usize;
@@ -842,19 +834,20 @@ pub fn render_wave_core(
         }
         x += 1;
     }
-    if cfg.broadcast_ire {
-        draw_broadcast_ire_scale(rgba, w, h, ox, oy, ow, oh);
-    }
+    draw_label(rgba, w, ox, oy, ow, oh);
     0
 }
 
 /// C ABI entry point for bare-metal / SD-card payload callers.
 ///
-/// `hist_scratch` must point to at least `3 * cells * 256 + cells` u32 words,
-/// where `cells = waveform_panel_rect(layout, width, height).2` (or `parade_seg`
-/// for parade modes; worst case layout 0 is `ow = width * 83 / 100`). Edges are
-/// packed as `(lo | hi << 8)` in the last `cells` words. `config` is decoded by
-/// `Config::from_bits`.
+/// ABI identical to v3 (docs/93): `hist_scratch` must point to at least
+/// `3 * cells * 256 + cells` u32 words, where `cells = waveform_panel_rect(
+/// layout, width, height).2` (or `parade_seg` for parade modes; worst case
+/// layout 0 is `ow = width * 83 / 100`). Edges are packed as `(lo | hi << 8)`
+/// in the last `cells` words. `config` is decoded by `Config::from_bits`;
+/// docs/136 target is `0x400069` (layout 4, Luma, Rec709, v2, envelope, bit7=0).
+/// With layout 4 on 1062x281: `ow=233`, `cells=233`, required scratch
+/// `3*233*256+233 = 179,177 u32 = 716,708 B` (< bridge reserved 3,266,712 B).
 ///
 /// Returns 0 on success, 1 for null/invalid frame, 2 for empty panel,
 /// 3 for insufficient scratch.
@@ -1051,14 +1044,31 @@ mod tests {
     }
 
     #[test]
-    fn broadcast_ire_table_and_rows_match_10bit_codes() {
-        assert_eq!(broadcast_ire_table(), &[(0, 64), (25, 283), (50, 502), (75, 721), (100, 940)]);
-        let mut rows = [(0u32, 0usize); 5];
-        assert_eq!(broadcast_ire_rows(0, 941, &mut rows), 5);
-        assert_eq!([rows[0].1, rows[1].1, rows[2].1, rows[3].1, rows[4].1], [940, 705, 470, 235, 0]);
-        let mut scale = [(0usize, false); MAX_IRE_SCALE_ROWS];
-        let n = broadcast_ire_scale_rows(941, &mut scale);
-        assert_eq!(n, 45, "5 major + 40 minor ticks (0..=100 step 2)");
+    fn layout4_rect_matches_doc136_and_config_0x400069_decodes() {
+        assert_eq!(waveform_panel_rect(4, 1062, 281), (723, 182, 233, 50));
+        let (ox, oy, ow, oh) = waveform_panel_rect(4, 1062, 281);
+        assert_eq!(1062 - (ox + ow), 106, "right margin");
+        assert_eq!(281 - (oy + oh), 49, "bottom margin");
+        let cfg = Config::from_bits(0x400069);
+        assert_eq!(cfg.mode, WaveMode::Luma);
+        assert_eq!(cfg.matrix, ColorMatrix::Rec709);
+        assert!(cfg.scope_v2 && cfg.envelope);
+        assert!(!cfg.broadcast_ire);
+        assert_eq!(cfg.log_profile, LogProfile::Rec709);
+        assert_eq!(cfg.layout, 4);
+        assert!(Config::from_bits(0x4000E9).broadcast_ire, "bit7 decodes but is a no-op in v4");
+    }
+
+    #[test]
+    fn label_font_is_49_bytes_and_f_log2c_first_row_is_solid() {
+        assert_eq!(LABEL_FONT_5X7.len(), 49);
+        assert_eq!(LABEL_FONT_5X7[0], 31, "'F' row 0: 5 bits set");
+        assert_eq!(LABEL_FONT_5X7[7 + 3], 31, "'-' row 3: 5 bits set");
+        assert_eq!(LABEL_CHARS * LABEL_FONT_STRIDE - 1, 41);
+        assert_eq!(WAVE_LUMA_COLOR, [46, 255, 90]);
+        assert_eq!(LABEL_TEXT_COLOR, [255, 170, 60]);
+        assert_eq!(BACKDROP_KEEP_Q100, 55);
+        assert_eq!(LABEL_KEEP_Q100, 40);
     }
 
     #[test]
@@ -1123,5 +1133,39 @@ mod tests {
         assert_eq!(rc, 0);
         assert_eq!(wave_render_rgba(rgba.as_mut_ptr(), w as u32, h as u32, scratch.as_mut_ptr(), 8, cfg), 3);
         assert_eq!(wave_render_rgba(core::ptr::null_mut(), w as u32, h as u32, scratch.as_mut_ptr(), scratch.len(), cfg), 1);
+    }
+
+    #[test]
+    fn wave_render_rgba_v4_doc136_key_pixels() {
+        // Uniform frame: Rec709 luma = (54*200+183*100+19*50)>>8 = 117,
+        // so waveform lands on a single row (oy+49-117*49/255 = 209) and
+        // rows 182..208 / 210..231 contain only backdrop + border + label.
+        let (w, h) = (1062usize, 281usize);
+        let mut rgba = vec![0u8; w * h * 4];
+        for chunk in rgba.chunks_exact_mut(4) {
+            chunk[0] = 200; chunk[1] = 100; chunk[2] = 50; chunk[3] = 255;
+        }
+        let ow = w * 22 / 100;
+        let mut scratch = vec![0u32; ow * 256 * 3 + ow];
+        let cfg = 0x400069u32;
+        let rc = wave_render_rgba(
+            rgba.as_mut_ptr(), w as u32, h as u32,
+            scratch.as_mut_ptr(), scratch.len(), cfg,
+        );
+        assert_eq!(rc, 0);
+        let px = |x: usize, y: usize| -> [u8; 3] {
+            let i = (y * w + x) * 4;
+            [rgba[i], rgba[i + 1], rgba[i + 2]]
+        };
+        // Amber 1 px border, outside the 96 px label strip.
+        assert_eq!(px(723 + LABEL_W, 182), [150, 130, 70]);
+        // 'F' glyph at (726,184): row 0 = 31 => first pixel lit, a=255.
+        assert_eq!(px(726, 184), [255, 170, 60]);
+        // Label dark base: src*55/100 then src*40/100 => [44,22,10].
+        assert_eq!(px(724, 183), [44, 22, 10]);
+        // Panel backdrop outside label: src*55/100 => [110,55,27].
+        assert_eq!(px(723 + LABEL_W + 1, 183), [110, 55, 27]);
+        // Outside panel untouched.
+        assert_eq!(px(722, 183), [200, 100, 50]);
     }
 }

@@ -56,7 +56,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
       │                                      │
       │                                      ├─ 刷 D-cache（画布区间）
       │                                      ├─ blr 到波形核 wave_core（7,114 B，no_std AArch64）
-      │                                      │      └─ 在 1062×281 RGBA 画布上画网格/点云/标签
+      │                                      │      └─ 在 1062×281 RGBA 画布上画暗底/边框/点云/标签
       │                                      ├─ 写回 magic / rc / 计数（结果槽 0x1B000100）
       │                                      └─ 恢复寄存器，ret 回原厂下一条指令
       └─ 原厂继续把 x1 指向的画布交给 OpenVG 上传
@@ -70,7 +70,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 
 | 功能 | 状态 | 说明 |
 |---|---|---|
-| **亮度波形监视器**（Waveform，叠加在取景 OSD 上） | 模拟器闭环、真机未测 | 密度着色 + Y 插值 + 广播 IRE 刻度 + F-Log2C 标签；面板右下留边、半透明深底、亮绿点云 |
+| **亮度波形监视器**（Waveform，叠加在取景 OSD 上） | 模拟器闭环、真机未测 | v4 实际绘制的元素：半透明深底（`src×55/100`）、1 px 琥珀边框、`#2EFF5A` 亮绿点云（Q8 密度着色 + Y 插值 + envelope 边缘提亮）、内置 5×7 `F-Log2C` 标签；源码另有 Parade / 矢量 / RGB 直方图模式。**v4 已移除广播 IRE 刻度与网格**；面板 `(723,182,233,50)` 右下留边 |
 | **机内自诊断遥测**（hook 命中数 / render rc / format / ctrl / 帧计数 / 版本指纹） | 设计 + 载荷已做（readout V2，492 B HUD + 336 B 桥） | 真机阶段没有它就只能盲试 |
 | **波形面板开关（门控）** | 模拟器双原型通过（A/C 两种） | 用标志位跳过渲染，避免污染画布 |
 
@@ -109,7 +109,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 1. hook 被命中，payload 真的执行 —— 结果槽 `0x1B000100 = 0xDEADBEEF`（`VERIFIED-RUN`）。
 2. 桥 → `blr` → 波形核整链跑通，核驻留未损。
 3. 画布与 host 参考模型**逐字节一致**：`sha256 = a1be0ba7…0fca3`，RGB 严格差异 `0/298,422`（加一次性守卫后，`VERIFIED-RUN`）。
-4. 重入定因：`H_vg` 每帧触发，同一画布被反复渲染 15 次后帧底按 `0.55^15` 消失 —— 这是此前 3.70% 残差的唯一来源（`docs/198`）。
+4. 重入定因：`H_vg` 每帧触发，同一画布被反复渲染 15 次后帧底按 `0.55^15` 消失 —— 这是此前 3.70% 残差的唯一来源（`docs/198`，`INFERRED` / 模拟器：拟合结论（N=15 与 dump 逐字节全等、`0.55^15` 量化到 0），非 call-trace 直接观测）。
 5. alpha 可强制：面板内 11,650 像素全 255、面板外 0，RGB 零差异（`VERIFIED-RUN`）。
 6. 门控可开关：A 原型 0 px / 793 px、C 原型 0 px / 808 px（`VERIFIED-RUN`）。
 
@@ -170,11 +170,11 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 │   │   ├── control_dump.rs    # 48 B：只读 OSD control 字（探针）
 │   │   ├── hook_magic.rs      # 104 B：magic 写回（L4/L5 闭环验证）
 │   │   └── link.ld            # 扁平二进制链接脚本
-│   └── wave_core/             # 波形核源码：7,114 B no_std，0 FP/SIMD、0 重定位
-│       ├── src/lib.rs         # 直方图/密度着色/Y 插值/IRE 刻度/标签
+│   └── wave_core/             # 波形核源码（v4）：7,114 B 卡内镜像（实编 6,862 B）no_std，0 FP/SIMD、0 重定位
+│       ├── src/lib.rs         # 暗底/边框/密度着色点云/Y 插值/直方图条/F-Log2C 标签（无 IRE 刻度、无网格）
 │       ├── src/payload_entry.rs
-│       ├── Cargo.toml · link.ld
-│       └── tools/disasm_check.py   # 指令集/重定位自检
+│       ├── Cargo.toml · Cargo.lock · link.ld
+│       └── tools/             # disasm_check.py（指令集/重定位自检）· host_parity.py（host 对拍器）
 ├── tools/README.md            # 门禁脚本清单与用法（大脚本不入库）
 └── firmware/README.md         # 为什么本仓库不含任何固件/ROM/卡镜像
 ```

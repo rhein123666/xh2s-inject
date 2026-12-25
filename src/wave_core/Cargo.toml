@@ -1,12 +1,12 @@
 [package]
-name = "wave-core-nostd"
-version = "0.1.0"
+name = "wave-core-v4"
+version = "0.4.0"
 edition = "2021"
-# 纯整数波形核心：#![no_std]，零外部依赖，零 alloc。
-# 算法思想取自 EMU 侧 display.rs（docs/87 公开系数 + 独立整数实现）。
+# wave_core v4 (docs/136): 纯整数波形核心，#![no_std]，零外部依赖，零 alloc。
+# 基于 wave_core_nostd v3 (docs/93)，参数按 docs/136 确定性落地；本轮静态源码未编译。
 
 [lib]
-name = "wave_core_nostd"
+name = "wave_core_v4"
 crate-type = ["rlib"]
 
 # 示例 AArch64 payload binary：仅在显式 --features payload 时构建，
