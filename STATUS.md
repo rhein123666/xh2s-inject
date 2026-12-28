@@ -28,6 +28,7 @@
 | readout 卡 HUD 读数（`0x1b000180` 九字） | `ffffffaa / 0 / 1 / ffffff55 / ffff0100 / deadbeef / ffffff63 / 0 / 0` ⇒ 反解得 ctrl0=0、ctrl1=1、f64=0、f68=1、magic 匹配；**与独立 control_dump 及 `0x6800000=1` 全部自洽**（`VERIFIED-RUN` / 模拟器） |
 | `0x4fb6990` 字段顺序 | **已判定 `(w, h, stride_px)`**（三条字节级互证 + capstone 170 条双解）。⇒ vg 守卫正确；frame 桥守卫**已修**：新桥 452 B sha `d1cb6f36…`，只验 `(1062,281)`、不查 stride，G1 10/10、G2 33/0/0，卡 `card_out_v51_frame_fixed/`（`ffboot` sha `5c0769aa…`） |
 | `0x4fb6990` **运行期值**（`EMULATOR ONLY`） | 钩子被调 **39 次**而该处**恒 `(0,0,0)`**（三卡一致 dump）⇒ 拒绝式几何守卫 = **永不渲染**：geom 卡 `0x1B000104=0xFFFFFFFF`、画布逐字节等于种子；counter 卡 render 0 / reject 39。**真机真值未测**。⇒ 交付卡弃用拒绝式守卫，改「只观测、恒渲染」（`docs/internal/235`、`docs/11-slot-map.md`） |
+| observe 档交付默认（`docs/239`） | 桥 396 B sha `4086fbfc…`、卡 `card_out_v51_observe` `ffboot` sha `e2613440…`，G1 独立 99 条/0 FP/SIMD、G2 34/0、5 向量全 PASS；恒渲染 + 读回三元组 `0x1B000250/252/254`、原始 8 B `0x258`、`0x240`/`0x244` 计数（`0x244` 语义＝几何为零次数）；G3/真机见 `docs/239` §7 |
 
 ## 3. 卡产物（host 侧自洽，真机未测）
 
