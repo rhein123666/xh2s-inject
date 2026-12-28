@@ -29,6 +29,7 @@
 | `0x4fb6990` 字段顺序 | **已判定 `(w, h, stride_px)`**（三条字节级互证 + capstone 170 条双解）。⇒ vg 守卫正确；frame 桥守卫**已修**：新桥 452 B sha `d1cb6f36…`，只验 `(1062,281)`、不查 stride，G1 10/10、G2 33/0/0，卡 `card_out_v51_frame_fixed/`（`ffboot` sha `5c0769aa…`） |
 | `0x4fb6990` **运行期值**（`EMULATOR ONLY`） | 钩子被调 **39 次**而该处**恒 `(0,0,0)`**（三卡一致 dump）⇒ 拒绝式几何守卫 = **永不渲染**：geom 卡 `0x1B000104=0xFFFFFFFF`、画布逐字节等于种子；counter 卡 render 0 / reject 39。**真机真值未测**。⇒ 交付卡弃用拒绝式守卫，改「只观测、恒渲染」（`docs/internal/235`、`docs/11-slot-map.md`） |
 | observe 档交付默认（`docs/239`） | 桥 396 B sha `4086fbfc…`、卡 `card_out_v51_observe` `ffboot` sha `e2613440…`，G1 独立 99 条/0 FP/SIMD、G2 34/0、5 向量全 PASS；恒渲染 + 读回三元组 `0x1B000250/252/254`、原始 8 B `0x258`、`0x240`/`0x244` 计数（`0x244` 语义＝几何为零次数）；G3/真机见 `docs/239` §7 |
+| `0x4fb6990` 静态写者（`docs/236`，2026-12-28） | 结论 **C（静态判不出）** `VERIFIED / 静态离线 STATIC`：全镜像唯一静态写 `[+0]/[+2]` 者是初始化期 `0x58a5380` `memset(0x4fb68e8,0,0x190)` 清零；`0x17a2d20` 只把 `[+0]` 抄到 `[+4]`；`FUN_0179eff8` 未把 w/h/stride 存进固定 ctx 偏移（经浮点实参交运行期回调），故 B 不可选、A 被证伪 ⇒ 真机非零发布者只能经运行期指针/DMA，真机 dump `0x4fb6990:8` 仍为必测第一项 |
 
 ## 3. 卡产物（host 侧自洽，真机未测）
 
@@ -85,3 +86,5 @@
 3. 其余离线尾巴：`Vector`/`Histogram` 补测、frame 桥 `cbz`、G2 接纳 v5 profile
 4. 对焦线（`docs/222` 盘点中）与 peaking/构图辅助预研可并行，但不得跳过 1–3
 5. 真机到手后：探针卡 → 拿 format 与 `0x4fb6990` 真值 → 才谈像素
+
+同步状态（2026-12-28）：远端 `origin/main` HEAD 仍为 `6851e00`，本地 `b612207` 有 2 个提交未推送（`2386d7c`、`b612207`）；无可用非交互 PAT、remote 无内嵌凭据，GitHub MCP 仅可只读确认远端 HEAD；补齐命令：在有凭据的终端执行 `git -C E:/AIWorkspace/github/xh2s-inject push origin main`（勿强推）。

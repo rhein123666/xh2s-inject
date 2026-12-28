@@ -76,7 +76,7 @@
 | `0x1B000244` | w | **随档位变义**：counter 档＝拒绝次数；observe 档＝**几何为零次数**（`docs/239`） | `VERIFIED` 静态 |
 | `0x1B000250` / `252` / `254` | h / h / h | observe 档：`0x4fb6990` 三元组 `(w,h,stride)` | `VERIFIED` 静态 |
 | `0x1B000258` | 8 B | observe 档：`0x4fb6990` 原始 8 B | `VERIFIED` 静态 |
-| `0x1B000260..0x26B` | — | 预留给「真机一次拿全」组合卡的 ctrl0/ctrl1/控制零计数（`CONTINUOUS_TASKS.md` 17:1x 设计，**未落地**） | `INFERRED` |
+| `0x1B000260..0x26B` | — | 预留给「真机一次拿全」组合卡（`CONTINUOUS_TASKS.md` 17:1x 设计）：`0x260`=w `0xff990060` ctrl0、`0x264`=w `0xff9a0068` ctrl1、`0x268`=w 控制字读到零计数；**实现中，尚未上卡/未测** | `INFERRED` |
 
 **两个必须记住的坑**：
 1. **magic 复用风险（`docs/238` 实测）**：vg 桥写 `0x1B000100 = 0xDEADBEEF`，frame 桥 accept 也写 `0x1B000120 = 0xDEADBEEF` —— **同值不同址**。dump 里出现两个 `deadbeef` 时**不能按值判断是哪个桥**，必须看地址；以后新增桥应避免继续复用 `0xDEADBEEF`。
