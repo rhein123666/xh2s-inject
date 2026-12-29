@@ -1,6 +1,10 @@
 # 02 · 进度：已证实 / 未闭合 / 已证伪
 
 > 所有条目带**证据等级**与**作用域**。作用域只有四种：`真机 X-H2S` / `模拟器 fujimod` / `host` / `社区他机`。
+
+> **2026-12-29 Fujifilm 破解网络情报增量（[260 号文档](internal/260_FUJIFILM_TRACKING_2026-12-29.md)，纯离线只读）**：4 条实质性新增——`SaltyFish0309/OpenGateXT5` v0.3.0（X-T5 Ver.4.32 RAM-only 3:2 Open Gate + Touch-AF 修复，SD Boot v1 源自 `justjake/fujimod`，方法学间接相关、不跟进产物）、`ocf-archive/fujifilm-x-h2s-firmware-tools`（X-H2S v7.49 Ghidra 12.2 研究工具，无直接可用成果）、Fujifilm 2026-12-14 官方修改固件警告（经 Fuji Rumors 转载，风险/门禁背景）、`openfugaku/openfugaku-tools#1526`（X-E5 1.12 SD boot + RAM patch 自述，弱相关）。已核对 docs/244 / fujimod.com/bodies/x-h2s/ / FujiMod 0.3.1 / 官方下载页；未覆盖 Reddit/X/Discord/中文论坛逐帖与官网原公告 URL。**外部项目对本项目的 X-H2S 均真机未测 / 不可直接平移。**
+
+> **2026-12-29 AF Fix1 门控全局字 `0x4940588` 写者有界静态追踪（[259 号文档](internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md)，STATIC ONLY / v7.30）**：Pass A/B/C 约 11 万条解码窗口、无全局 CFG；精确目标命中 1 条 LOAD `0x3327828 ldr w0,[x0,#0x2dc8]`（后 `cmp w0,#4`），**直接 str 写者 0 条、索引 store 候选 0 条**；Pass C 11 条仅 disp 数值巧合。新发现 P 派生精确地址形成并 spill（`0x3447ab0..0x3447abc`，`P+0x169a0` → `[sp,#0x58]`），经 `bl 0x34498b0` 进入事件 `0x17e6`，callee 仅复制指针值；7 处 P 派生访问全为读。**0 写者 ≠ 无写者**；AF 归属未证；唯一下一步追事件 `0x17e6`/`0x344958c` 下游指针消费；真机未测。
 > 「模拟器通过」**永不**等于「真机通过」。
 
 > **2026-12-29 frame 桥尾部静态核对与本机查看器（最新补充）**：[255 号文档](internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md) 显示 frame 桥 `0x9001000` 在 `rc==0` 后刷缓存并 `blr x16(0x18a2fd4)` 把画布作为源提交给 OS，**不写画布**，进一步排除「core 完成后恢复快照」；`g31-diag` 已逐字节证明 G3.1 是 3 s `guest-time-limit` 在末次 core 57.67% 处截断（二进制无缺陷），5 s/480 s 重跑 `run_g3_v5core_c` 进行中，结果未出前 G3 仍记 FAIL。本机查看器 `http://127.0.0.1:49773` 已上线并修正默认 5 s/480 s。`VERIFIED` / `STATIC ONLY` + `HOST OVERLAY` + `EMULATOR ONLY`；真机未测。

@@ -4,6 +4,18 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.20-fujifilm-tracking-20261229 — 2026-12-29（Fujifilm 破解网络情报增量跟踪，离线只读）
+
+- **新增证据**：同步 [`docs/internal/260_FUJIFILM_TRACKING_2026-12-29.md`](docs/internal/260_FUJIFILM_TRACKING_2026-12-29.md)，两份 `116` 追加 4 条外部情报表行，`docs/internal/README.md` 49→50 份，`STATUS.md`/`docs/02-progress.md` 同步。纯离线只读检索；未启动模拟器、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **4 条实质性新增（均标「真机未测 / 不可直接平移」）**：① [`SaltyFish0309/OpenGateXT5`](https://github.com/SaltyFish0309/OpenGateXT5) + [`v0.3.0`](https://github.com/SaltyFish0309/OpenGateXT5/releases/tag/v0.3.0)（created 12-25、pushed 12-28、updated 12-29，PUBLIC REPO，X-T5 Ver.4.32 RAM-only 3:2 Open Gate + Touch-AF 修复，SD Boot v1 源自 `justjake/fujimod`，GPL-3.0、2 star；仅方法学间接相关，不跟进产物）；② [`ocf-archive/fujifilm-x-h2s-firmware-tools`](https://github.com/ocf-archive/fujifilm-x-h2s-firmware-tools)（原 `iampaulc`，created 12-01、pushed 12-02、updated 12-21，X-H2S v7.49 Ghidra 12.2 工具，1 star、无 license，第三方称不可安装到相机，与 7.30 无直接可用成果）；③ [Fuji Rumors 2026-12-14](https://www.fujirumors.com/fujifilm-warns-against-modified-firmware-permanent-damage-possible/) 转载 Fujifilm 官方修改固件警告（永久损坏、保修失效），属风险/门禁背景；④ [`openfugaku/openfugaku-tools#1526`](https://github.com/openfugaku/openfugaku-tools/issues/1526)（X-E5 1.12 SD boot + RAM patch 真机确认自述，弱相关）。
+- **去重与边界**：已核对 docs/244、fujimod.com/bodies/x-h2s/（静态 9/9、Emulator 4/15、Camera 4/5、FujiMod 2/82，AUTOFOCUS 等 `Not run`）、FujiMod 0.3.1（12-19）及官方下载页；未覆盖 Reddit/X/Discord/中文论坛逐帖与官网原始公告 URL。外部机型地址、外部未验证补丁与卡文件不得用于 X-H2S；G3 仍 FAIL（模拟器），AF 归属未证，真机未测。
+
+## v0.3.19-af-gate-writers-static — 2026-12-29（Fix1 门控全局字 `0x4940588` 写者有界静态追踪，STATIC ONLY）
+
+- **新增证据**：同步 [`docs/internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md`](docs/internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md)（80 行），两份 `116` 追加 3 行证据表，`docs/internal/README.md` 48→49 份。只读 host 静态字节 + Capstone 5.0.7（v7.30 APP 切片 SHA `86c8c9f0…764f`）；未改固件/DAT、未生成补丁或卡、未运行模拟器、未触真机或真实 SD 卡。
+- **VERIFIED（有界静态字节/反汇编）**：Pass A 835 ADRP 起点（页 `0x4920000..0x4940000`，≤1500、前向 ≤`0x140` B）+ Pass B 11 个 `ldr x?,[?,#0x3468]` 起点（≤`0x200` B、结构种子上限 1200）+ Pass C 44 条 `str w` disp 候选（前驱 ≤`0x60` B），约 11 万条解码窗口、无全局 CFG；精确目标 `0x4940588` 命中 1 条且为 LOAD `0x3327828 00c86db9 ldr w0,[x0,#0x2dc8]`（base `0x493d7c0`，后 `cmp w0,#4`），**直接 str 写者 0 条、索引 store 候选 0 条**；Pass C 11 条仅 disp 数值巧合，链复核排除。
+- **新发现与边界**：P 派生精确地址形成并 spill（非字段写入）`0x3447aa8..0x3447af4` SHA `437c9c5263b77e59ca4d22e8520ed39e4787c86119d8ba16002e2ff86d44a286`，`0x3447ab0 ldr x0,[x20,#0x3468]`（ctx `0x4b13620`）→ `+0x16,lsl#12` → `+0x9a0` 得 `P+0x169a0` → `0x3447abc str x0,[sp,#0x58]`（切片 SHA `96583762…fe8`）；经 `0x3447ae0/0x3447aec bl 0x34498b0` 进入事件 `0x17e6`（`0x34498d8`），callee SHA `78bd53f8…` 仅复制指针值；7 处 P 派生访问全为读，`0x3447aa0 cmp w0,#2` 比较 `bl 0x34470d8` 返回值而非目标字。**0 写者 ≠ 无写者**；2/4 是否属 AF/追焦状态机未证实；唯一下一步有界追事件 `0x17e6` / `0x34498b0→0x344958c` 下游指针消费。**STATIC ONLY / v7.30；real X-H2S NOT TESTED**。
+
 ---
 
 ## v0.3.18-af-fix1-gate-field-static — 2026-12-29（AF Fix1 `P+0x169a0` 门控字段静态收窄，STATIC ONLY）

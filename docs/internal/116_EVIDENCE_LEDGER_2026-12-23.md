@@ -470,3 +470,22 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | **核心结论与唯一下一步**：增加墙钟预算未解决，吞吐退化 2.66x 是主要变量（成因 INFERRED/未证）；G3 仍 FAIL；`EMULATOR ONLY`，真机 X-H2S `NOT TESTED`。唯一下一步：隔离宿主 CPU 负载后在宿主吞吐 ≤~101 host s/guest s 条件下重跑完整 ≥8 guest s 网格，或先定位吞吐退化来源；因 17:58 截止本轮不执行（严禁新 G3 run） | VERIFIED-RUN + INFERRED（吞吐归因）/ UNTESTED（真机） | 模拟器 + host；真机 X-H2S NOT TESTED | docs/258 §4–§5；run B/C/D 对比 |
 
 **本轮仅读既有模拟器结果与同步文档（新建 docs/258、同步 docs/257/258 与台账）；未改固件/DAT/桥/核二进制、未生成卡镜像、未运行新模拟器、未触真机或真实 SD 卡；G3 仍 FAIL、`EMULATOR ONLY`。**
+
+## 2026-12-29 追加 — Fix1 门控全局字 0x4940588 写者有界静态追踪（来源：docs/259）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| APP 切片 SHA256 86c8c9f01ae6840f791bffea050e8442ff9e967b6b7cbbb7f9d8141dd41d764f（3,710,976 字）；Pass A 835 个 ADRP 起点（页 0x4920000..0x4940000、前向 ≤0x140 B、上限 ≤1500）+ Pass B 11 个 P_LOAD(0x3468)（前向 ≤0x200 B、结构种子上限 1200）+ Pass C 44 条 str w disp 候选（前驱 ≤0x60 B），约 11 万条解码窗口：精确目标 0x4940588 命中 1 条且为 LOAD（0x3327828 00c86db9 ldr w0,[x0,#0x2dc8]，基 0x493d7c0，后随 cmp w0,#4），直接 str 写者 0 条、索引 store 候选 0 条；Pass C 11 条仅 disp 数值巧合，链复核排除 | VERIFIED（静态字节/反汇编） | STATIC ONLY / v7.30；real X-H2S NOT TESTED | docs/259 §1–§3；scan_writers_bounded.py c9a8e36a…、scan_targeted_stores.py 5b18c2fe… |
+| P 派生精确地址形成（非字段写入）：0x3447aa8..0x3447af4 SHA 437c9c5263b77e59ca4d22e8520ed39e4787c86119d8ba16002e2ff86d44a286；0x3447ab0 80365af9 ldr x0,[x20,#0x3468]（ctx=0x4b13620）、0x3447ab4 00584091 add x0,x0,#0x16,lsl#12、0x3447ab8 00802691 add x0,x0,#0x9a0 得 P+0x169a0、0x3447abc e02f00f9 str x0,[sp,#0x58] 指针 spill（0x3447ab0..0x3447ac0 SHA 96583762b342e8bf19088d071386c5f477633443953a070686cd4030a93effe8）；经 0x3447ae0/0x3447aec bl 0x34498b0 进入事件 0x17e6（0x34498d8 mov w0,#0x17e6），0x34498b0..0x34498e4 SHA 78bd53f8b422ef2602b0bd8c1316578bbae0f6211d08c82e6184524a49a97f3f 仅复制指针值、未见经指针写目标；另有 P+0x16998 相邻字节 LOAD 0x34475d0/0x3448200 与 Fix1 LOAD 0x3448358，7 处 P 派生访问全为读 | VERIFIED（静态字节/反汇编） | STATIC ONLY / v7.30；real X-H2S NOT TESTED | docs/259 §3；scan_p_derived_writers.py 5753089d… |
+| 负结果边界与归属判定：0 条 store 命中不能称「无写者」；排除跨函数指针 spill（[sp,#0x58]→0x34498b0→0x344958c）、>0x140 B/0x200 B 窗口、栈 reload 的索引基址、OS/LAZY/PARAM、隐式别名；2/4 是否属 AF/追焦状态机**未证实**，0x3447a88/0x3447af0 的 mov w0,#2 写 ctx+0x33e8/0x33e0 非目标字；唯一下一步：有界追事件 0x17e6/0x344958c 的下游指针消费，仍纯静态 | VERIFIED（边界）+ INFERENCE（路径）+ UNTESTED（业务/真机） | STATIC ONLY / v7.30；无补丁、无刷写建议；AF 归属未证、真机 NOT TESTED | docs/259 §4–§6 |
+
+## 2026-12-29 追加 — Fujifilm 破解网络情报增量跟踪（来源：docs/260）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| `SaltyFish0309/OpenGateXT5` + `releases/tag/v0.3.0`（created 2026-12-25、published 16:05:26Z、pushed 12-28、updated 12-29，PUBLIC REPO，GPL-3.0、2 star）：X-T5 官方 Ver.4.32 RAM-only 3:2 Open Gate（6.2K 3:2 `6240x4160`、4K 3:2 `3840x2560` 超采样），新称 Touch-AF 修复与 C1–C7 安全，重启回 16:9；SD Boot v1/USB 诊断工具源自 `justjake/fujimod`，`marble_init.bin` SHA `1bac663a…dc8`、`ffboot.bin` SHA `53b38f9c…550`；仅方法学间接相关，不跟进产物 | `PUBLIC REPO`（GitHub API 元数据 + release 原文；硬件效果自述未经本项目复现） | 外部 X-T5 / Ver.4.32；对 X-H2S 7.30 真机未测 / 不可直接平移 | docs/260 §0–§1 |
+| `ocf-archive/fujifilm-x-h2s-firmware-tools`（原 `iampaulc`，created 2026-12-01、pushed 12-02、updated 12-21，PUBLIC REPO + FORUM，1 star、无 license）：X-H2S v7.49 Ghidra 12.2 反编译研究工具，第三方写明「Nothing here is ready to install on a camera」，与本项目 v7.30 无直接可用成果 | `PUBLIC REPO`（API 元数据）+ `FORUM`（第三方站点转述） | 同机型但 v7.49 ≠ 7.30；真机未测 / 不可直接平移 | docs/260 §1 |
+| Fuji Rumors 2026-12-14 全文转载 Fujifilm 官方《Important Notice Regarding Software Modification Tools》：不验证第三方修改工具，安装非正版软件可能导致无法启动、图像/视频损坏、永久损坏与保修失效；属风险/门禁背景，非技术补丁（未定位官网原始公告 URL） | `OFFICIAL`（公告正文，经 `FORUM` 转载） | 风险/门禁背景；不构成波形或 AF 实现依据 | docs/260 §1 |
+| `openfugaku/openfugaku-tools#1526`（2026-12-18，FORUM）：X-E5 1.12 SD boot + 自定义 RAM patch 真机确认作者自述，讨论 autostart 条件；仅佐证跨机型生态活跃，不构成本项目证据 | `FORUM`（GitHub issue 一手讨论，作者自述） | 外部 X-E5 / 1.12；弱相关，X-H2S 真机未测 / 不可直接平移 | docs/260 §1 |
+
+**证据/去重口径**：已核对 docs/244、fujimod.com/bodies/x-h2s/（静态 9/9、Emulator 4/15、Camera 4/5、FujiMod 2/82，AUTOFOCUS 等 `Not run`）、FujiMod 0.3.1（12-19）与官方下载页，均无 12 月 X-H2S 新增可用成果；未覆盖 Reddit/X/Discord/中文论坛逐帖与官网原始公告 URL。纯离线只读检索，未启动模拟器、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径；外部项目不可直接平移、真机未测。
