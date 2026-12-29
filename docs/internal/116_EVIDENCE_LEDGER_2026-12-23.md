@@ -281,3 +281,18 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | G3 画布相对 seed 差 11650 像素，bbox (723,182)–(955,231)；与 observe run_observe3 相比另有 47 像素不同，非逐字节一致，原因未查 | VERIFIED-RUN | emu only | docs/242 §2.2 |
 | 更正：docs/241 中「rustc NOT_RUN、卡不存在、G2 卡级与 G3 未跑」是 2026-12-28 历史状态，现由 docs/242 更新；真机门未改变 | 状态订正 | host/emu | docs/241 顶部订正、docs/242 |
 | qwen3.5-flash 子代理的假 PASS/假编译/false git push 产物已隔离至 cache/tmp/_polluted_qwen_2026-12-28；不得引用为证据；verify_combo_card.py 的 md 未定义崩溃以 raw instruction match 修复 | 已证伪/修正 | host | docs/242 §1.2 |
+
+---
+
+## 2026-12-29 追加 — AF 主线恢复与外部线索静态复核（来源：docs/244）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 外部仓库 `arrebolmedia/xh2s-cine-mod`（2026-12-28 创建）给出 X-H2S 7.30 的 Fix1/Fix2 字节假设；其说明明确效果未在模拟器/真机验证 | CITED | 外部仓库/社区 | docs/244 §1 |
+| 本地 7.30 OS 镜像 `stream-00300274_os.bin` SHA-256 `a32a90b7…06c16` 在 `0x17021fc`、`0x17024a0` 为 `0x52919415`，在 `0x17024c0` 为 `0x52919400`；APP 镜像 `stream-00840274_app.bin` SHA-256 `86c8c9f0…64f` 在 `0x3448360` 为 `0x540000e0` | VERIFIED（仅旧字/位置） | host 只读字节 | docs/244 §2.1 |
+| Capstone 确认 OS 三处为 36000 (`0x8ca0`) 的 MOVZ；外部新字 32000 只完成编码推演，未应用 | VERIFIED（指令解码）/未测（效果） | host 静态 | docs/244 §2.2 |
+| Fix1 `0x3448360 b.eq 0x344837c`：NOP 后直落 `0x3448364` 的 `[ctx+0x3408]` 计数路径，绕过 `0x344837c..0x3448394` 检查；该状态位的业务含义未证 | INFERRED（本地反汇编，非模拟器） | host 静态 | docs/244 §2.3 |
+| Fuji Rumors 所述 15.9→20.1→24.0 测量/秒等来自 **X-S20** 社区实验；不是 X-H2S 结果，未在本项目复现 | CITED | 社区他机（X-S20） | docs/244 §3 |
+| 用户 m01671 将当前主线优先级改为波形图 + 对焦/追焦优化；原 combo `ctrl format` 与 F3 guides 计划降为历史待办/备选 | 用户指令 | 本项目计划 | docs/244 §5 |
+
+**本轮无新增模拟器、无新卡、无真机、无固件/DAT 修改。**

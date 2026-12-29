@@ -1,6 +1,6 @@
 # STATUS · 活状态板
 
-> 最后更新：**2026-12-29**（最新同步：combo 探针 G3 模拟器记录、全项目只读审计、后续路线整理）
+> 最后更新：**2026-12-29**（最新同步：用户优先级回到波形图 + 对焦/追焦；7.30 外部 AF 线索静态复核）
 > 状态口径：`VERIFIED-RUN`（本机实测输出）> `VERIFIED`（亲读字节/反汇编）> `CODE` > `INFERRED` > `未测` > `已证伪` > `CITED`
 > **本项目处于开发中，请勿上机 —— 见 [WARNING.md](WARNING.md)。本项目没有任何 X-H2S 真机验证证据。**
 
@@ -8,9 +8,11 @@
 
 - **最新实验候选**：`card_out_v51_combo`（ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`）。它是 host 打包卡 + 模拟器运行时注入的运行证据，**不是真机可用卡**。
 - **最新实证**：combo 探针的模拟器 G3 单次 `EXIT=0`（276 s，`guest-time-limit`）。证据文档：[`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **当前优先级（用户 m01671）**：波形图 + 对焦/追焦优化。本轮只做外部 AF 线索与本地 7.30 原始字节/反汇编静态复核（[docs/244](docs/internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)），**没有新增 AF 载荷、模拟器或真机证据**。
+- **AF 线索**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 OS `0x17021fc/0x17024a0/0x17024c0` 与 APP `0x3448360` 原字，和本地 7.30 镜像逐字吻合；Fix1 被本地反汇编确认会绕过 `0x344837c..0x3448394` 的检查而落入 `[ctx+0x3408]` 计数路径。这仅是定位/控制流事实，**不证明 AF 改善**；外部传播的 15.9→24 次/秒是 X-S20 社区数字，不是 X-H2S。
 - **最重要限定**：G3 命令为 `fujimod-emulator.exe boot --camera … --patch combo/patch_v51_combo_g3.toml …`，是运行时 `--patch` 注入等价字节，**不是**从模拟器或相机加载 patched `ffboot.bin`。模拟器 `--patch` 还带一块合成画布 seed（1,193,688 B），卡内没有该 seed。
 - **G4 真机：未开始（BLOCKED，无真机）**。像素 format/stride、控制字真值、页可写/可执行、OSD 可见性、加载器接受 +52,322,352 B 卡、回滚均未测。
-- **下一项**：先对 ctrl `format=(ctrl>>16)&3` 的消费/安全分支做 host/静态复核；新功能候选首选 **F3 构图辅助（guides）**（纯离线 AArch64 桥原型；尚无专用桥、未进卡）。详见 [`docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)。
+- **当前下一步**：纯静态追踪 Fix1 分支的 `[ctx+0x3408]` 写者/读者和 `w1==2` 语义，先确认该分支是“丢弃/保持”的哪一步；不应用补丁、不打包、不上机。原 ctrl format 复核与 F3 guides 保留为历史待办/备选，见 [`docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)。
 - 本轮只读审计由四路独立复核完成，未运行新模拟器/打包器，未改固件/DAT，未触相机或真实 SD 卡。
 
 ## 2. 最新一轮 combo 探针（docs/241、242）
@@ -78,11 +80,11 @@
 | F8、F10–F18、F21 | 基本为设计；缺字段/寄存器/像素源或安全依据，暂不启动 |
 | F19 F-Log2C | 官方 7.10 起支持；不是本项目植入成果；LUT 注入未实现 |
 
-**唯一下一步**：为 F3 立项做一份隔离原型计划，并优先完成 ctrl format 消费/安全分支的 host/静态复核；不得进入真机/SD 写入。新计划必须先说明：profile/校验器只有三个 payload 且 core 必为 7,114 B 的现状、新桥的 G1/G2/G3 门与失败停手条件。
+**唯一下一步（2026-12-29 后续，m01671 优先级）**：仅静态追踪 Fix1 分支语义并核对 AF 数据源；不得进入真机/SD 写入。F3 guides 隔离原型计划与 ctrl format 复核降为备选；若恢复，仍须先说明 profile/校验器只有三个 payload 且 core 必为 7,114 B 的现状、新桥 G1/G2/G3 门与失败停手条件。
 
 ## 8. 来源入口
 
-- 最新：[docs/242](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)、[docs/241](docs/internal/241_COMBO_PROBE_CARD_2026-12-28.md)、[docs/243](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)
+- 最新：[docs/244](docs/internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)、[docs/242](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)、[docs/241](docs/internal/241_COMBO_PROBE_CARD_2026-12-28.md)、[docs/243](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)
 - 前史：[docs/239](docs/internal/239_OBSERVE_BRIDGE_2026-12-25.md)、[docs/236](docs/internal/236_GEOMETRY_PUBLISHER_STATIC_2026-12-28.md)、[docs/219](docs/internal/219_DAILY_INDEX_2026-12-25.md)、[docs/214](docs/internal/214_CARD_V51_PREP_2026-12-25.md)（如仓库收录）
 - 公开整理版：`docs/01-overview.md` → `docs/02-progress.md` → `docs/03-architecture.md` → `docs/04-roadmap.md`
 - **历史状态**：本文件 2026-12-25 版可在 git 历史查看；本文已按 2026-12-29 的只读审计与最新证据替换，不再保留旧的“默认交付/可上机”措辞。

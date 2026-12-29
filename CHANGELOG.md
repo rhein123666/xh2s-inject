@@ -6,6 +6,16 @@
 
 ---
 
+## v0.3.3-intel — 2026-12-29（AF 主线恢复与 7.30 外部 AF 线索静态复核）
+
+- **用户优先级（m01671）**：主线恢复 **波形图 + 对焦/追焦优化**；F3 guides 和 combo `ctrl format` 复核降为备选。本文档同步只反映该优先级与只读情报复核，不是新卡。
+- **新增证据归档**：`docs/internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`，并更新 `116` 证据总表；`docs/02-progress.md`、`STATUS.md`、`README.md`、`docs/10-af-roadmap.md` 同步当前口径。内部文档 34 份。
+- **静态复核**：外部 `arrebolmedia/xh2s-cine-mod` 给出的 OS `0x17021fc`、`0x17024a0`、`0x17024c0` 与 APP `0x3448360` 原字，与本地已校验 7.30 分段镜像逐字吻合；本地 Capstone 确认 OS 三处是 36000 (`0x8ca0`) 的 MOVZ，以及 Fix1 `0x3448360 b.eq 0x344837c` → NOP 后绕过 `0x344837c..0x3448394` 检查直落 `[ctx+0x3408]` 计数路径。**仅 bytes/指令静态事实，控制流语义与 AF 效果未证**。
+- **证据边界**：外部仓库是 2026-12-28 新建并自述“效果未在模拟器/真机验证”；Fuji Rumors 转述的 15.9→20.1→24.0 次/秒来自 **X-S20**，不是 X-H2S。本轮无新增模拟器、打包或真机验证；没有提交固件/DAT/卡镜像。
+- **作用域**：只读网络/字节/反汇编 + 文档同步。
+
+---
+
 ## v0.3.2-docs — 2026-12-29（combo G3 模拟器证据与只读审计同步）
 
 - **新增证据归档**：`docs/internal/241_COMBO_PROBE_CARD_2026-12-28.md`、`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`、`docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`。同步更新 `116`、`214`、`239` 为本地当前版本（含 G3 结果与后续订正）。

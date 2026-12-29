@@ -3,6 +3,8 @@
 > 所有条目带**证据等级**与**作用域**。作用域只有四种：`真机 X-H2S` / `模拟器 fujimod` / `host` / `社区他机`。
 > 「模拟器通过」**永不**等于「真机通过」。
 
+> **2026-12-29 后续（用户 m01671）**：当前优先级是**波形图 + 对焦/追焦优化**；新增 [244 号外部 AF 线索静态复核](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)。本轮无新模拟器/新卡/真机结果。下文 G3 仍是最近一次模拟器证据；F3 guides 与 ctrl format 复核是备选，不再列为唯一下一项。
+
 ## 0. 2026-12-29 当前状态速览（最新）
 
 > **本轮是文档/只读审计同步，没有新固件验证或真机进度。** 本节取代下方 2026-12-25 快照中的过期口径。
@@ -11,7 +13,8 @@
 - **最新实验候选**：`card_out_v51_combo`，ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`；468 B combo 桥在 `0x9000000`，7,114 B core 在 `0x6000000`，452 B frame 桥在 `0x9001000`。G2 静态 6 PASS/0 FAIL/2 NOT_RUN，卡级 4/0/0。
 - **最新模拟器证据**：combo 单次 G3，EXIT 0 / 276 s / `stop_reason=guest-time-limit`；magic `0xDEADBEEF`、rc 0、enter=27、geom_zero=27；ctrl0(`0x1B000260`)=0、ctrl1(`0x1B000264`)=1、both_zero(`0x1B000268`)=0；几何 `(w,h,stride)` 全 0；画布相对合成 seed 差 11650 px（bbox 723,182–955,231），与一次 observe 运行差 47 px，原因未定。
 - **必须一起读的限定**：G3 是 `boot --camera … --patch …` 的**运行时等价字节注入**，不是 SD 卡上 patched ffboot 的启动；`--patch` 带合成画布 seed，卡内没有该 seed。ctrl1=1 直接证明该路读回；ctrl0=0 本身不区分“写 0”和“未写”，both_zero 不是独立证据。**不能**把 11650 px 写成真机可见。
-- **下一步**：先对 ctrl `format=(ctrl>>16)&3` 消费/安全分支做 host/静态复核。其他功能里，F3 构图辅助是下一可见 overlay 候选（只有 host 静态 core，无专用桥、未进卡）；F0 readout 最成熟但只是诊断读数块且 alpha=0，语义未证；详见 [`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **AF 静态线索（2026-12-29 后续）**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 X-H2S 7.30 OS 三处 MOVZ 地址和 APP Fix1 地址，经本地字节核对全部吻合（原字 `0x52919415`×2、`0x52919400`、`0x540000e0`）。本地反汇编确认 Fix1 是 `b.eq 0x344837c`，NOP 后落入 `[ctx+0x3408]` 计数路径。**仅 VERIFIED 旧字/位置 + INFERRED 控制流；AF 效果未测**。社区报的 15.9→24 次/秒来自 X-S20，不能写成 X-H2S。
+- **下一步**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义，不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；F0 readout 语义未证；详见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)、[243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
 - 下方 §1–§3 是 2026-12-25 版历史快照，用来保留当时证据，不应当作当前结论；当前以 [STATUS](../STATUS.md) 与本速览为准。
 
 ## 1. 四级门禁总表（2026-12-25 历史快照）
