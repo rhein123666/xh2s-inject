@@ -6,6 +6,18 @@
 
 ---
 
+## v0.3.9-af-state-transitions — 2026-12-29（AF Fix1 状态字写者、状态转移与布局因果订正）
+
+- **口径订正（用户 2026-12-29）**：此前反复写的「不上机／禁止上机」改为「当前无真机故不执行真机步骤；后续具备指定机身与回滚条件后按 `docs/115` 独立门禁推进；**模拟器允许运行**，结果按 `EMULATOR ONLY` 标注且不等同真机」。固件/DAT 原件只读，不触碰机身刷写路径、内部固件升级或 SD 卡生产介质。v0.3.7/v0.3.8 中「不上机」措辞按本条解释，历史结论不变。
+- **新增证据**：新增 [`docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`](docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md)，同步 `docs/internal/116_EVIDENCE_LEDGER_2026-12-23.md` 追加 6 行，且在 `docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md` 顶部就地加订正注记（不删正文）。只读 host Capstone + 有界线性扫描，无补丁/卡、无模拟器新运行、无真机。
+- **订正 `0x3328570`**：不是有语义的「行预处理 helper」，而是单条 `ret` 空操作 stub（`c0035fd6`，全 APP 唯一直接引用 `0x32a0bfc`，x30 已由调度器序言保存恢复）；状态计算从 `0x32a0c00 madd` 开始。
+- **三表写者（有界线性非 CFG）**：w19 `0x4af3f38`/w27 `0x4b19068` 镜像初值全 0（BSS），步长 `0x3789bb8` 41 项只读（row27=0xf、row32=0x9）；row27 w19 19 处/w27 68 处、row32 w19 15 处/w27 22 处 `strh` 写者候选；`0x32a8020..0x32a80c0` 清零 w27 表；局部 VERIFIED 写者证实 `w0=0x1b/0x20` 是表行号。另有 `0x3328500` 状态快照读取路径。
+- **状态转移反推**：row27 `idx=0x5d/0x7c/0xb2` → P1[17]/[21]/[27]、row32 `idx=0x31/0x4b` → P2[18]/[22]，5 个 handler 均写回 `w27[row]`、默认 `mov w0,#2`（提示 `2` 可能是状态机默认返回码）；实际高 w19 写者组合走 `P1[44]/P2[29]` 占位 `mov w0,#3; ret`。
+- **因果订正**：v0.3.8 的「5 个父调用点 +8 精确命中 P1/P2」须按**代码布局相邻**理解——写 `w27=6/3` 后调 caller1/2 的分支块以无条件 `b` 跳出，紧随其后的 `+8` 入口是状态机 handler；不能把父调用分支等同于 handler，也不能把 `w27=6/3` 代入公式说选出 P1[17]/P2[18]。动态衔接、业务枚举与 AF 效果未证。
+- **下一步**：仅静态追 `0x3328500` callee 与 caller1/2 条件，核对 `mov w0,#2` 返回码消费；随后按用户 m01671 回到波形图+对焦/追焦主线选下一份可验证产物（模拟器可运行）。
+
+---
+
 ## v0.3.8-af-dispatcher-table — 2026-12-29（AF Fix1 41 行状态分发表与父调用链结构闭合）
 
 - **新增证据**：新增 [`docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`](docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md)，同步 `docs/internal/116_EVIDENCE_LEDGER_2026-12-23.md` 追加 5 行证据表。只读 host Capstone 反汇编与字节统计，未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。
