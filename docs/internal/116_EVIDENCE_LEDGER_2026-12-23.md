@@ -307,7 +307,7 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | `0x34470b4` 返回 1 iff `u8[P+0xc] <= u8[ctx+0x3408]`，`P=[ctx+0x3468]`；handler `0x3447c48` 的 event 0x17d1 分支把 `[ctx+0..0x28]` 六个 qword 复制到 `ctx+0x3458..0x3480`，因此 P/Q/R 不是 handler 内的立即数 store | VERIFIED（指令）/ INFERRED（字段用途） | host 静态 | docs/245 §0.2–§3 |
 | `P=[ctx+0x3468]`、`Q=[ctx+0x3478]`、`R=[ctx+0x3480]`；event 0x17de 把 `[Q]→[R]`、`[Q+6]→[R+4]`、`[Q+7]→[R+8]`、`[ctx+0x3460+0x28]>>2→[R+0x10]` 后调用 `0x34476b8`；更新泵从 P/Q/R 读表项 | INFERRED（仅局部控制/数据流） | host 静态 | docs/245 §3 |
 | `0x34471f8` 把调用者给出的 0x24 B 复制到 `ctx+0x3414` 并发 event 0x17d7；`0x3447150` 构造 16 B 事件包并 `bl 0x17eecb8` | VERIFIED（指令）/ INFERRED（event 编号） | host 静态 | docs/245 §0.4 |
-| `[ctx+0..0x28]` 写者、P/Q/R 业务名、`P+0x169a0` 的 `w1==2` 语义仍未证；未应用补丁、未打包/运行模拟器 | 未证 / 无运行时证据 | host 静态 | docs/245 §0、§5 |
+| `[ctx+0..0x28]` 写者、P/Q/R 业务名、`P+0x169a0` 的 `w1==2` 语义在当时未证（**写者已由紧邻的 docs/246 追加条目补正；业务名与 w1==2 仍未证**）；未应用补丁、未打包/运行模拟器 | 未证 / 无运行时证据 | host 静态 | docs/245 §0、§5 |
 
 **本轮只读 Capstone；无模拟器、无新卡、无真机、无固件/DAT 修改。**
 
@@ -323,3 +323,17 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | 下一步由继续 grep 直接写者转为查 event 0x17d1 发送/参数来源与间接指针别名；仍不应用补丁/打包/模拟器/真机 | 计划 | host 静态 | docs/245 §6.3 |
 
 **本轮只读 host 静态扫描 + 台账同步；未改固件/DAT，未生成补丁或卡，未运行模拟器、未触真机/真实 SD 卡。**
+
+---
+
+## 2026-12-29 追加 — AF Fix1 event 0x17d1 写者链（来源：docs/246）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| handler `0x3447c48` 入口把 `[sp+0xa8]=ctx=0x4b13620`，接收循环把 `sp+0xa0` 消息头传给 OS `0x17eeee8`；该函数对 `len != 0` 调用 `0x17f20c8(dest=[头+8]=ctx, src=内核消息内联 payload, len=0x30)`，再返回 handler；这是 `ctx[0..0x28]` 的静态写链。OS copy helper 的 memcpy 语义为 INFERRED（有字节/字/8B复制循环），未运行 | VERIFIED（指令与数据方向）/ INFERRED（API语义） | host 静态，OS/APP 7.30 | docs/246 §0、§3；`event17d1_chain.txt` SHA-256 `48fd0fe8…3e3ad` |
+| 发送 wrapper `0x345aeec` 将 x0..x5 六个 qword 写到栈 payload（`sp+0x10..0x38`），构造 event=`0x17d1`、queue=`0x65`、len=`0x30` 消息并 `bl 0x17eecb8`；返回 0 表示 enqueue 返 0，否则返 0x86。APP 全镜像线性扫立即数 `0x17d1` 得7条：旧 handler 比较1、新 wrapper 1、5条 udf 噪声 | VERIFIED（指令/分支） | host 静态 APP | docs/246 §1–§2；`event17d1_immediates.txt` SHA-256 `30548b59…67be6` |
+| wrapper `0x345aeec` 的对齐 B/BL 直接引用=3（`0x32e0e70`、`0x3327a9c`、`0x33f6250`），B=0、对齐 qword 字面量=0；调用者函数入口 `0x32e0a5c`、`0x332672c`、`0x33f5188`。每处实参为若干 APP 可执行代码入口/对象或配置指针（前两槽 x0..x5 全表在 docs/246 §2.2），具体业务对象名未证；未排除间接引用 | VERIFIED（直接引用/实参寄存器）/ INFERRED（对象角色） | host 静态 APP | docs/246 §2.2；`xrefs_wrapper17d1.txt` SHA-256 `ffec7c37…1803c3` |
+| 六 qword 映射：x0→`ctx+0x3458`、x1→`+0x3460`、x2→`+0x3468=P`、x3→`+0x3470`、x4→`+0x3478=Q`、x5→`+0x3480=R`；故 P/Q/R 是事件提交者在 message payload 中传入的参数/指针，不是 handler 本地常量 | VERIFIED（复制指令）/ INFERRED（字段业务） | host 静态 | docs/245 §0.2；docs/246 §0、§3.6 |
+| 订正 docs/245 §6：当时 APP 线性扫描 21 条读/0 写与 raw qword 0 命中仍是其有限口径的结果，但不能再说写者未知或头块疑似只读/恒零；写入发生在 OS 的拷贝 helper 中，因 handler 提供 destination=ctx 触发。仍不能把静态链说成已运行事件或 AF 改善 | 旧解释被新证据补正；AF效果未测 | host 静态 | docs/246 §4 |
+
+**本轮只读 host 静态反汇编（APP+OS）+ 台账同步；未改固件/DAT，未生成补丁或卡，未运行模拟器、未触真机/真实 SD 卡。**

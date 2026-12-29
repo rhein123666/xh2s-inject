@@ -6,6 +6,16 @@
 
 ---
 
+## v0.3.6-af-event-writer — 2026-12-29（AF Fix1 event 0x17d1 写者链静态闭合）
+
+- **新增证据**：新增 [`docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)，在 `245` 顶部及 §6 末尾加后续订正并同步 `116` 证据总表。只读 host Capstone 反汇编 APP/OS，未改固件/DAT、未生成补丁或卡、未运行模拟器、未触真机或真实 SD 卡。
+- **写链**：全 APP 扫描找到发送 wrapper `0x345aeec`（event `0x17d1`、queue `0x65`、len `0x30`）；handler `0x3447c48` 把消息 destination 预置为 `ctx=0x4b13620`，OS 接收函数 `0x17eeee8` 调用复制 helper `0x17f20c8(dest=ctx, src=消息内联 payload, len=0x30)`，handler 随后将六 qword 复制到 `ctx+0x3458..3480`。指令/寄存器方向为 VERIFIED（本地静态）；memcpy/API 语义为 INFERRED。
+- **参数**：x0..x5 依次到 `ctx+0x3458,+0x3460,+0x3468=P,+0x3470,+0x3478=Q,+0x3480=R`；wrapper 的 aligned direct BL=3（`0x32e0e70`、`0x3327a9c`、`0x33f6250`），无 qword 字面量引用，三调用点实参已登记；不排除间接引用，业务对象、触发条件与字段语义未证。
+- **订正**：`245 §6` 的“APP 直接访问 21 读/0 写、raw qword 无头指针”只按原有限口径保留，不再表示 writer 未知或头块疑似只读/恒零；没有证据表明 AF 改善，仍不形成补丁/候选。
+- **下一步**：仅静态追三个调用点的高层触发条件、x0 代码入口及 x2/P、x4/Q、x5/R 所指对象的初始化与消费，再评估只观测/隔离假说；不应用补丁、不打包、不上机。
+
+---
+
 ## v0.3.5-af-access-scan — 2026-12-29（AF ctx 头块有界静态访问扫描）
 
 - **新增证据**：扩充 [`docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md) §6 并同步 `116` 证据总表。只读 host Capstone 单遍常量追踪，未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。

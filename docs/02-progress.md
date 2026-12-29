@@ -7,7 +7,9 @@
 
 > **2026-12-29 静态追踪前一步**：[245 号 AF Fix1 ctx/事件块静态追踪](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。只读 Capstone 确认 `ctx=0x4b13620`、`P/Q/R` 源块的复制路径与更新泵读取方式，未证业务语义或 AF 效果。
 
-> **2026-12-29 ctx 头块访问扫描（最新）**：同文档 [§6](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md) 记录单遍线性常量追踪：APP `ctx[0..0x30)` 有 21 条直接访问，全为读、写 0；9 个调用实参候选都在 `ctx+0x2170` 之后；OS/lazy 同法为 0 条，三段镜像也无指向头块的对齐 raw 字面量。**只是有界 host 静态负结果，不建 CFG，不排除别名/spill/索引/运行时写，无 AF 效果或真机证据。**
+> **2026-12-29 ctx 头块访问扫描（前一步，解释已由 docs/246 补正）**：同文档 [§6](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md) 记录单遍线性常量追踪：APP `ctx[0..0x30)` 有 21 条直接访问，全为读、写 0；9 个调用实参候选都在 `ctx+0x2170` 之后；OS/lazy 同法为 0 条，三段镜像也无指向头块的对齐 raw 字面量。**只是有界 host 静态输出；不再表示写者未知或头块疑似只读/恒零。**
+
+> **2026-12-29 event 0x17d1 写者链（最新）**：[246 号文档](internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 记录发送 wrapper `0x345aeec` → OS `0x17eecb8` → handler `0x3447c48` 预置 destination=`ctx`，OS `0x17eeee8`/`0x17f20c8` 将 0x30 B payload 复制到 ctx，再由 handler 复制六 qword 到 `ctx+0x3458..3480`。仅 3 个直接 BL 调用点（`0x32e0e70`、`0x3327a9c`、`0x33f6250`）；指令/寄存器方向为 host 静态 VERIFIED，memcpy/API 语义为 INFERRED。**未运行、未证业务触发/字段语义或 AF 效果，不形成补丁或候选。**
 
 ## 0. 2026-12-29 当前状态速览（最新）
 
@@ -19,7 +21,7 @@
 - **必须一起读的限定**：G3 是 `boot --camera … --patch …` 的**运行时等价字节注入**，不是 SD 卡上 patched ffboot 的启动；`--patch` 带合成画布 seed，卡内没有该 seed。ctrl1=1 直接证明该路读回；ctrl0=0 本身不区分“写 0”和“未写”，both_zero 不是独立证据。**不能**把 11650 px 写成真机可见。
 - **AF 静态线索（2026-12-29 后续）**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 X-H2S 7.30 OS 三处 MOVZ 地址和 APP Fix1 地址，经本地字节核对全部吻合（原字 `0x52919415`×2、`0x52919400`、`0x540000e0`）。本地反汇编确认 Fix1 是 `b.eq 0x344837c`，NOP 后落入 `[ctx+0x3408]` 计数路径。**仅 VERIFIED 旧字/位置 + INFERRED 控制流；AF 效果未测**。社区报的 15.9→24 次/秒来自 X-S20，不能写成 X-H2S。
 - **上一步（已部分推进）**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义；见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md) 与新增 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。本轮确认 `ctx=0x4b13620`、`P/Q/R` 经 event 0x17d1 从 `[ctx+0..0x28]` 复制得到、event 0x17de 与更新泵 `0x34476b8` 使用这些指针；未证字段语义或 AF 效果。
-- **下一步**：已做完直接常量访问的有界扫描，接下来仅静态查 event 0x17d1 的发送/参数来源与间接指针别名（必要时对 CFG/手工数据流），并澄清 `w1==2` 语义；不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；详见 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)、[243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **下一步**：沿 [246](internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 的三个直接调用点继续仅静态追高层触发条件、x0 代码入口及 x2/P、x4/Q、x5/R 所指对象的初始化与消费，并澄清 `w1==2` 语义；不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；历史扫描见 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)，其他见 [243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
 - 下方 §1–§3 是 2026-12-25 版历史快照，用来保留当时证据，不应当作当前结论；当前以 [STATUS](../STATUS.md) 与本速览为准。
 
 ## 1. 四级门禁总表（2026-12-25 历史快照）
