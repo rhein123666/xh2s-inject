@@ -11,6 +11,8 @@
 
 > **2026-12-29 event 0x17d1 写者链（最新）**：[246 号文档](internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 记录发送 wrapper `0x345aeec` → OS `0x17eecb8` → handler `0x3447c48` 预置 destination=`ctx`，OS `0x17eeee8`/`0x17f20c8` 将 0x30 B payload 复制到 ctx，再由 handler 复制六 qword 到 `ctx+0x3458..3480`。仅 3 个直接 BL 调用点（`0x32e0e70`、`0x3327a9c`、`0x33f6250`）；指令/寄存器方向为 host 静态 VERIFIED，memcpy/API 语义为 INFERRED。**未运行、未证业务触发/字段语义或 AF 效果，不形成补丁或候选。**
 
+> **2026-12-29 调用者 CFG 与父调用（最新，入口订正）**：[247 号文档](internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md) 用直接分支 CFG 确认三真实 caller 入口 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；旧记 `0x332672c`、`0x33f5188` 不到达对应 wrapper，归属作废。caller1/2 的正常返回在 CFG 中必经事件调用；caller3 有三字段非零门与旁路返回。另定位 7 个直接父调用（3/2/2），其前置指令写 `u16[0x4b1909e]=6`、`u16[0x4b190a8]=3` 或对象字段；仅 host 静态，业务枚举/字段语义及 AF 效果未证。所有旧“三调用者入口”表述以 247 为准。
+
 ## 0. 2026-12-29 当前状态速览（最新）
 
 > **本轮是文档/只读审计同步，没有新固件验证或真机进度。** 本节取代下方 2026-12-25 快照中的过期口径。
@@ -21,7 +23,7 @@
 - **必须一起读的限定**：G3 是 `boot --camera … --patch …` 的**运行时等价字节注入**，不是 SD 卡上 patched ffboot 的启动；`--patch` 带合成画布 seed，卡内没有该 seed。ctrl1=1 直接证明该路读回；ctrl0=0 本身不区分“写 0”和“未写”，both_zero 不是独立证据。**不能**把 11650 px 写成真机可见。
 - **AF 静态线索（2026-12-29 后续）**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 X-H2S 7.30 OS 三处 MOVZ 地址和 APP Fix1 地址，经本地字节核对全部吻合（原字 `0x52919415`×2、`0x52919400`、`0x540000e0`）。本地反汇编确认 Fix1 是 `b.eq 0x344837c`，NOP 后落入 `[ctx+0x3408]` 计数路径。**仅 VERIFIED 旧字/位置 + INFERRED 控制流；AF 效果未测**。社区报的 15.9→24 次/秒来自 X-S20，不能写成 X-H2S。
 - **上一步（已部分推进）**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义；见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md) 与新增 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。本轮确认 `ctx=0x4b13620`、`P/Q/R` 经 event 0x17d1 从 `[ctx+0..0x28]` 复制得到、event 0x17de 与更新泵 `0x34476b8` 使用这些指针；未证字段语义或 AF 效果。
-- **下一步**：沿 [246](internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 的三个直接调用点继续仅静态追高层触发条件、x0 代码入口及 x2/P、x4/Q、x5/R 所指对象的初始化与消费，并澄清 `w1==2` 语义；不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；历史扫描见 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)，其他见 [243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **下一步**：沿 [247](internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md) 的 7 个直接父调用定位所在函数与前驱，查 `u16[0x4b1909e]/u16[0x4b190a8]` 的读者、caller3 对象三字段初始化和三个 x0 callee，并澄清 `w1==2` 语义；不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；历史扫描见 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)、[246](internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)，其他见 [243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
 - 下方 §1–§3 是 2026-12-25 版历史快照，用来保留当时证据，不应当作当前结论；当前以 [STATUS](../STATUS.md) 与本速览为准。
 
 ## 1. 四级门禁总表（2026-12-25 历史快照）

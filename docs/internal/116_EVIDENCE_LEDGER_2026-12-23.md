@@ -332,8 +332,21 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 |---|---|---|---|
 | handler `0x3447c48` 入口把 `[sp+0xa8]=ctx=0x4b13620`，接收循环把 `sp+0xa0` 消息头传给 OS `0x17eeee8`；该函数对 `len != 0` 调用 `0x17f20c8(dest=[头+8]=ctx, src=内核消息内联 payload, len=0x30)`，再返回 handler；这是 `ctx[0..0x28]` 的静态写链。OS copy helper 的 memcpy 语义为 INFERRED（有字节/字/8B复制循环），未运行 | VERIFIED（指令与数据方向）/ INFERRED（API语义） | host 静态，OS/APP 7.30 | docs/246 §0、§3；`event17d1_chain.txt` SHA-256 `48fd0fe8…3e3ad` |
 | 发送 wrapper `0x345aeec` 将 x0..x5 六个 qword 写到栈 payload（`sp+0x10..0x38`），构造 event=`0x17d1`、queue=`0x65`、len=`0x30` 消息并 `bl 0x17eecb8`；返回 0 表示 enqueue 返 0，否则返 0x86。APP 全镜像线性扫立即数 `0x17d1` 得7条：旧 handler 比较1、新 wrapper 1、5条 udf 噪声 | VERIFIED（指令/分支） | host 静态 APP | docs/246 §1–§2；`event17d1_immediates.txt` SHA-256 `30548b59…67be6` |
-| wrapper `0x345aeec` 的对齐 B/BL 直接引用=3（`0x32e0e70`、`0x3327a9c`、`0x33f6250`），B=0、对齐 qword 字面量=0；调用者函数入口 `0x32e0a5c`、`0x332672c`、`0x33f5188`。每处实参为若干 APP 可执行代码入口/对象或配置指针（前两槽 x0..x5 全表在 docs/246 §2.2），具体业务对象名未证；未排除间接引用 | VERIFIED（直接引用/实参寄存器）/ INFERRED（对象角色） | host 静态 APP | docs/246 §2.2；`xrefs_wrapper17d1.txt` SHA-256 `ffec7c37…1803c3` |
+| wrapper `0x345aeec` 的对齐 B/BL 直接引用=3（`0x32e0e70`、`0x3327a9c`、`0x33f6250`），B=0、对齐 qword 字面量=0。调用者函数入口经第9轮 CFG 订正为 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；**旧记 `0x332672c`、`0x33f5188` 作废**。每处实参为若干 APP 可执行代码入口/对象或配置指针（x0..x5 全表在 docs/246 §2.2），具体业务对象名未证 | VERIFIED（直接引用/实参寄存器；入口归属已订正）/ INFERRED（对象角色） | host 静态 APP | docs/246 §2.2；docs/247 §1–§2；`xrefs_wrapper17d1.txt` |
 | 六 qword 映射：x0→`ctx+0x3458`、x1→`+0x3460`、x2→`+0x3468=P`、x3→`+0x3470`、x4→`+0x3478=Q`、x5→`+0x3480=R`；故 P/Q/R 是事件提交者在 message payload 中传入的参数/指针，不是 handler 本地常量 | VERIFIED（复制指令）/ INFERRED（字段业务） | host 静态 | docs/245 §0.2；docs/246 §0、§3.6 |
 | 订正 docs/245 §6：当时 APP 线性扫描 21 条读/0 写与 raw qword 0 命中仍是其有限口径的结果，但不能再说写者未知或头块疑似只读/恒零；写入发生在 OS 的拷贝 helper 中，因 handler 提供 destination=ctx 触发。仍不能把静态链说成已运行事件或 AF 改善 | 旧解释被新证据补正；AF效果未测 | host 静态 | docs/246 §4 |
 
 **本轮只读 host 静态反汇编（APP+OS）+ 台账同步；未改固件/DAT，未生成补丁或卡，未运行模拟器、未触真机/真实 SD 卡。**
+
+---
+
+## 2026-12-29 追加 — AF Fix1 调用者 CFG 边界订正与直接父调用（来源：docs/247）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 撤回 docs/246 的 call→入口邻接配对：CFG 验证三真实 caller 入口为 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；旧记 `0x332672c`/`0x33f5188` 均不到达对应 wrapper `bl`，它们是别的函数；首次线性 ret 不构成函数终点 | VERIFIED（直接 CFG）/ 旧归属作废 | host 静态 APP | docs/247 §0–§2；`event17d1_caller_cfg_summary.txt` SHA-256 `31c5bb53…ba97` |
+| caller1（279可达地址，唯一 ret `0x32e0e84`）与 caller2（320，唯一 ret `0x3327ab4`）在直接 CFG 中删除 wrapper 调用后没有正常 ret 可达，即所有正常返回经过事件调用；caller3（288）不满足：入口需 `u32[x0+0x10/x14/x18]` 全非零，否则 `0x33f5e4c→ret 0x33f5e54`，后续经 `0x33f6264→0x33f537c` 另有旁路返回 | VERIFIED（host 静态 CFG 路径）；不证运行时一定调用或 AF 效果 | host 静态 APP | docs/247 §0、§2；`analyze_event17d1_callers.py` SHA-256 `bd3ab74e…baf3d7c` |
+| APP 对齐 B/BL/qword 到三个真实入口：caller1 BL `0x32c0b30/0x32c0c64/0x32c10b8`，caller2 BL `0x32c2d98/0x32c2e7c`，caller3 BL `0x33f62c8/0x33f6aa4`；均无 B/qword。父调用前有状态/字段存值：caller1 三处写 `u16[0x4b1909e]=6`，caller2 两处写 `u16[0x4b190a8]=3`，caller3 父点见 docs/247 §3.1；仅静态指令邻接 | VERIFIED（直接引用/邻接指令）；状态值语义未证 | host 静态 APP | docs/247 §3.1；`refs_real_caller_entries.txt` SHA-256 `b0f14e54…68cba4` |
+| x0 三入口为代码入口样：`0x32df608` 开头分配调用样（`w0=0x40; bl 0x185bf0c`）；`0x33254f0` 设 `w0=0xf9,x1=0,x2=0; bl 0x329d20c; ret`；`0x33f537c` 经 `0x33f4fa0` 取对象并置 `w0=0xad,w2=0x20; bl 0x33f4e84`。常量与 helper 业务角色未证，不能解释为 AF/模式枚举 | VERIFIED（起始指令形态）/ INFERRED（用途） | host 静态 APP | docs/247 §3.2 |
+
+**本轮只读 host 静态 CFG/引用扫描 + 台账订正；无固件/DAT改动、无补丁/打包、无模拟器、无真机。**

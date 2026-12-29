@@ -1,6 +1,6 @@
 # STATUS · 活状态板
 
-> 最后更新：**2026-12-29**（最新同步：AF Fix1 event 0x17d1 写者链静态闭合，docs/246）
+> 最后更新：**2026-12-29**（最新同步：AF Fix1 event 0x17d1 调用者 CFG、入口订正与直接父调用，docs/247）
 > 状态口径：`VERIFIED-RUN`（本机实测输出）> `VERIFIED`（亲读字节/反汇编）> `CODE` > `INFERRED` > `未测` > `已证伪` > `CITED`
 > **本项目处于开发中，请勿上机 —— 见 [WARNING.md](WARNING.md)。本项目没有任何 X-H2S 真机验证证据。**
 
@@ -8,14 +8,15 @@
 
 - **最新实验候选**：`card_out_v51_combo`（ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`）。它是 host 打包卡 + 模拟器运行时注入的运行证据，**不是真机可用卡**。
 - **最新实证**：combo 探针的模拟器 G3 单次 `EXIT=0`（276 s，`guest-time-limit`）。证据文档：[`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
-- **当前优先级（用户 m01671）**：波形图 + 对焦/追焦优化。近期只读静态工作见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md) 与 [docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)；**没有新增 AF 载荷、补丁、模拟器或真机证据，没有 AF 改善证据**。
+- **当前优先级（用户 m01671）**：波形图 + 对焦/追焦优化。近期只读静态工作见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)、[docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 与 [docs/247](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)；**没有新增 AF 载荷、补丁、模拟器或真机证据，没有 AF 改善证据**。
 - **AF 线索**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 OS `0x17021fc/0x17024a0/0x17024c0` 与 APP `0x3448360` 原字，和本地 7.30 镜像逐字吻合；Fix1 被本地反汇编确认会绕过 `0x344837c..0x3448394` 的检查而落入 `[ctx+0x3408]` 计数路径。这仅是定位/控制流事实，**不证明 AF 改善**；外部传播的 15.9→24 次/秒是 X-S20 社区数字，不是 X-H2S。
 - **静态追踪新进展（docs/245）**：`ctx` 基址为 `0x4b13620`，`[ctx+0x3408]=0x4b16a28`；`0x34470b4` 返回 1 iff `u8[P+0xc] <= u8[ctx+0x3408]`，`P=[ctx+0x3468]`。handler `0x3447c48` 的 event 0x17d1 把 `[ctx+0..0x28]` 六个 qword 复制到 `ctx+0x3458..0x3480`（`P=[ctx+0x3468]`、`Q=[ctx+0x3478]`、`R=[ctx+0x3480]`）；event 0x17de 与更新泵 `0x34476b8` 使用 P/Q/R。**仅是 host 静态 VERIFIED 指令 + INFERRED 数据流，未证 P/Q/R 业务名、`w1==2` 语义或 AF 效果。**
 - **前一步直接访问扫描（docs/245 §6，解释已被 docs/246 补正）**：Capstone 单遍线性常量追踪在 APP 中捕获 `ctx[0..0x30)` 的 21 条直接访问（全为读、写 0；span `0x3500` 校准得 171 条并命中已知 `ctx+0x3468` 读取正例）；9 条常量调用实参候选位于 `ctx+0x2170..ctx+0x34c8`，无一位于头块；OS/lazy 同法均 0 条，三段镜像也没有指向头块的对齐 8-byte raw 字面量。该输出只按有限扫描口径保留，**不再表示写者未知或头块疑似只读/恒零**。
-- **event 0x17d1 写者链（docs/246，最新）**：全 APP 扫描找到发送 wrapper `0x345aeec`（event `0x17d1`/queue `0x65`/len `0x30`，x0..x5 六个 qword payload）；只有 3 个对齐直接 BL：`0x32e0e70`、`0x3327a9c`、`0x33f6250`，无 qword 字面量引用。handler `0x3447c48` 把消息 destination 设为 `ctx=0x4b13620`，OS 接收函数 `0x17eeee8` 调复制 helper `0x17f20c8(dest=ctx, src=消息内联 payload, len=0x30)`，随后 handler 把六 qword 复制到 `ctx+0x3458..3480`。六参数映射 x0→`ctx+0x3458`,x1→`+0x3460`,x2→`+0x3468=P`,x3→`+0x3470`,x4→`+0x3478=Q`,x5→`+0x3480=R`。**指令/寄存器方向为本地静态 VERIFIED；OS API/memcpy 语义为 INFERRED；未运行，业务角色、高层触发、字段语义与 AF 效果未证。**
+- **event 0x17d1 写者链（docs/246，入口归属按 docs/247 订正）**：全 APP 扫描找到发送 wrapper `0x345aeec`（event `0x17d1`/queue `0x65`/len `0x30`，x0..x5 六个 qword payload）；只有 3 个对齐直接 BL：`0x32e0e70`、`0x3327a9c`、`0x33f6250`，无 qword 字面量引用。handler `0x3447c48` 把消息 destination 设为 `ctx=0x4b13620`，OS 接收函数 `0x17eeee8` 调复制 helper `0x17f20c8(dest=ctx, src=消息内联 payload, len=0x30)`，随后 handler 把六 qword 复制到 `ctx+0x3458..3480`。六参数映射 x0→`ctx+0x3458`,x1→`+0x3460`,x2→`+0x3468=P`,x3→`+0x3470`,x4→`+0x3478=Q`,x5→`+0x3480=R`。**指令/寄存器方向为本地静态 VERIFIED；OS API/memcpy 语义为 INFERRED；未运行，业务角色、高层触发、字段语义与 AF 效果未证。**
+- **调用者 CFG / 父调用（docs/247，最新）**：按直接分支可达性复核，三真实 caller 入口为 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；旧记 `0x332672c`、`0x33f5188` 是邻接别的函数，**入口归属作废**。caller1/2 的直接 CFG 中所有正常返回经过 wrapper 调用；caller3 入口要求对象 `+0x10/+0x14/+0x18` 均非零，且另有经 `0x47f54f8/0x47f5830` 与 `0x345e1bc` 的旁路返回。另找到 7 个直接父调用（3/2/2）：caller1 前写 `u16[0x4b1909e]=6`，caller2 前写 `u16[0x4b190a8]=3`，caller3 两父点见证据表。**仅 host 静态 CFG/对齐直接引用；状态字、字段和常量业务语义未证。**
 - **最重要限定**：G3 命令为 `fujimod-emulator.exe boot --camera … --patch combo/patch_v51_combo_g3.toml …`，是运行时 `--patch` 注入等价字节，**不是**从模拟器或相机加载 patched `ffboot.bin`。模拟器 `--patch` 还带一块合成画布 seed（1,193,688 B），卡内没有该 seed。
 - **G4 真机：未开始（BLOCKED，无真机）**。像素 format/stride、控制字真值、页可写/可执行、OSD 可见性、加载器接受 +52,322,352 B 卡、回滚均未测。
-- **当前下一步**：仅静态追三个调用点的高层触发条件、x0 代码入口及 x2/P、x4/Q、x5/R 所指对象的初始化与消费，再评估只观测/隔离假说；继续澄清 `w1==2` 语义。不应用补丁、不打包、不上机。原 ctrl format 复核与 F3 guides 保留为历史待办/备选。详见 [`docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)。
+- **当前下一步**：仅静态沿 7 个直接父调用定位其所在函数/前驱，查 `u16[0x4b1909e]/u16[0x4b190a8]` 的读者与 caller3 三字段初始化，并追三个 x0 回调的 callee；继续澄清 `w1==2` 语义。不应用补丁、不打包、不上机。原 ctrl format 复核与 F3 guides 保留为历史待办/备选。详见 [`docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)。
 - 本轮仅做只读 host 静态扫描与文档同步，未运行新模拟器/打包器，未改固件/DAT，未触相机或真实 SD 卡。
 
 ## 2. 最新一轮 combo 探针（docs/241、242）

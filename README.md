@@ -21,7 +21,7 @@
 **阅读顺序**：`WARNING.md`（能不能用）→ [`STATUS.md`](STATUS.md)（活状态板，一眼看现在到哪）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（详细进度）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
 > **当前状态（2026-12-29）：最新实验 combo 探针只有模拟器 `--patch` 单次 G3 证据；真机一次未上机 —— 未测。**
-> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF Fix1 的 ctx/P/Q/R 与有界扫描见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)，其写者问题已由只读静态续查 [docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 补正：发送 wrapper `0x345aeec` 的六 qword payload 由事件 0x17d1 经 OS 接收/复制到 ctx，直接 BL 调用点 3 个，业务语义仍未证；**尚无 AF 改善证据或可上机候选**。
+> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF Fix1 的 ctx/P/Q/R 与有界扫描见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)，写者链见 [docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)，调用者 CFG 与入口订正见 [docs/247](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)：发送 wrapper `0x345aeec` 的六 qword payload 由事件 0x17d1 经 OS 接收/复制到 ctx，真实直接 BL 调用者入口为 `0x32e0a5c/0x33275b8/0x33f5e24`，并定位 7 个直接父调用；字段/状态业务语义仍未证，**尚无 AF 改善证据或可上机候选**。
 > G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证。当前实验候选、准确读回数值与未闭合项见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md) 的 2026-12-29 速览；**本项目不宣称「已在真机显示波形」。**
 
 ---

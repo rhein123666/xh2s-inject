@@ -6,6 +6,16 @@
 
 ---
 
+## v0.3.7-af-caller-cfg — 2026-12-29（AF Fix1 调用者 CFG、入口订正与父调用）
+
+- **订正**：新增 [`docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)，并在 `246` 顶部及 §2.2 就地标注错误配对作废。按直接分支 CFG 可达性，三个真实 caller 入口应为 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；早先由邻接 `stp x29,x30` 推得的 `0x332672c`、`0x33f5188` 均到不了对应 wrapper `bl`，是别的函数。首个线性 `ret` 不是函数终点，跨 return 的旧 BL 计数作废。
+- **CFG 结果（host 静态 VERIFIED）**：caller1 可达 279 地址、唯一 `ret` `0x32e0e84`；caller2 可达 320、唯一 `ret` `0x3327ab4`；删除 wrapper 调用节点后两者都无正常 `ret` 可达。caller3 可达 288、`ret 0x33f5e54`，入口要求 `u32[x0+0x10/+0x14/+0x18]` 全非零，发现经 `0x47f54f8/0x47f5830` 与 `0x345e1bc` 的旁路返回；这是函数 CFG 事实，不证运行时调用/AF 效果。
+- **父调用（仅 aligned direct refs）**：caller1 入口 3 个 BL，调用前均写 `u16[0x4b1909e]=6`；caller2 入口 2 个 BL，调用前均写 `u16[0x4b190a8]=3`；caller3 入口 2 个 BL（`0x33f62c8` 前一父点写对象 `+0x10=1`，`0x33f6aa4` 受 `u32[x19+8]==4` 条件门控）。无 aligned B/qword 入口引用；未覆盖 `adrp+add`、非对齐字面量和运行时指针。
+- **证据等级**：仅只读 host Capstone CFG/BL引用与文档同步，无新增执行/模拟器/真机证据，无补丁/卡，不改固件/DAT。状态字枚举、对象/回调业务名与 AF 改善未证。同步订正 `docs/116`、`docs/245` 的前序解释。
+- **下一步**：沿 7 个直接父调用定位所在函数与入口前驱，查两个状态字的读者、caller3 对象三字段初始化及三个 x0 callee；仍仅静态，不应用/不打包/不上机。
+
+---
+
 ## v0.3.6-af-event-writer — 2026-12-29（AF Fix1 event 0x17d1 写者链静态闭合）
 
 - **新增证据**：新增 [`docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)，在 `245` 顶部及 §6 末尾加后续订正并同步 `116` 证据总表。只读 host Capstone 反汇编 APP/OS，未改固件/DAT、未生成补丁或卡、未运行模拟器、未触真机或真实 SD 卡。
