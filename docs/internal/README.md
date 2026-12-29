@@ -4,7 +4,7 @@
 
 ## 收录清单
 
-> 最后同步：**2026-12-29**。当前目录共 **37 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）与 `247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）；`STATUS.md` 的 2026-12-29 段为当前状态。
+> 最后同步：**2026-12-29**。当前目录共 **38 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）、`247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）与 `248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`（41 行状态分发表与 5 个父调用命中）；`STATUS.md` 的 2026-12-29 段为当前状态。
 
 | 文件 | 内容 | 为什么值得留 |
 |---|---|---|
@@ -12,6 +12,7 @@
 | `244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md` | 外部 AF 线索（Fix1/Fix2）与本地 7.30 原字/反汇编复核 | 区分外部 CITED 与本地静态 VERIFIED；尚非 AF 改善证据 |
 | `246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md` | event 0x17d1 发送 wrapper、三直接调用者、OS 接收/复制到 ctx 的写者链 | 闭合写者来源并订正 245 §6 的解释；仅 host 静态，不证业务语义或 AF 效果 |
 | `247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md` | 直接 CFG 复核真实 caller 入口/返回路径，作废 246 的两个邻接配对，并登记 7 个直接父调用 | 订正“首个 ret 即终点/邻接入口即函数”的自动化陷阱；仅 host 静态，不证触发或 AF 效果 |
+| `248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md` | 41 行并行表调度器 `0x32a0b70` 逐条语义，P1/P2 归属第 27/32 行主 handler 表，5 个父调用点 +8 精确命中对应表项且记录字节可达 | 把孤立指针簇与父调用链接入同一状态机；仅 host 静态，不证运行时命中、语义或 AF 效果 |
 | `245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md` | AF Fix1 的 ctx、事件分发、P/Q/R 源块与更新泵静态追踪；§6 为头块直接访问与 raw 字面量有界扫描 | 只读 Capstone；21条直接读/0写等均为受限负结果，未排别名/spill/运行时写，未证字段语义或 AF 效果 |
 | `172_CARD_V5_LAYOUT_2026-12-25.md` | v5 布局：core/画布/scratch 全搬到可写 RAM，20 对 `movz/movk` 重映射 | 现行卡的地址来源，含两处"任务书算术错了"的订正 |
 | `190_STATUS_ONEPAGER_2026-12-25.md` | 现状一页纸（第一版） | 四级阶梯表 + 两条路线对比 |

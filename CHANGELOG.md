@@ -6,6 +6,16 @@
 
 ---
 
+## v0.3.8-af-dispatcher-table — 2026-12-29（AF Fix1 41 行状态分发表与父调用链结构闭合）
+
+- **新增证据**：新增 [`docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`](docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md)，同步 `docs/internal/116_EVIDENCE_LEDGER_2026-12-23.md` 追加 5 行证据表。只读 host Capstone 反汇编与字节统计，未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。
+- **调度器（host 静态 VERIFIED）**：`0x32a0b70` 是 41 行（0..40）并行表调度器，入口 `w0&0xffff` 为行索引：记录表 `x24=[0x3789c10+row*8]`、主 handler 表 `x25=[0x3789a70+row*8]`、续 handler 表 `x23=[0x3789d58+row*8]`，加三张 u16 表（`0x4af3f38`、`0x3789bb8`、`0x4b19068`）；`bl 0x3328570` 后按 `u8[x24+2*((w19*w26+w27)&0xffff)]` 查 x25，续索引 `i8[+1]>0` 查 x23，否则 `-w1` 写回 `u16[0x4b19068+row*2]`。
+- **表归属闭合**：`x25[27]=0x3787090`(P1，48 槽含2前导0)、`x25[32]=0x37846a8`(P2，30 槽含2前导0)，P1/P2 从孤立指针簇升级为第 27/32 行主 handler 表；行27 `x24=0x3786e50`/`x23=0x3787210`/`w26=0xf`，行32 `x24=0x3784598`/`x23=0x3784798`/`w26=0x9`。旧 `parent_table_xrefs.txt` 索引 14/18/24、15/19 未计前导零，统一改 17/21/27、18/22。P3 `0x3a22cb8` 唯一 qword 引用 `0x3adaf10` 不在 x25 内，消费者未证。
+- **5 个父调用点精确命中**：docs/247 的 caller1 `0x32c0b30/0x32c0c64/0x32c10b8` 与 caller2 `0x32c2d98/0x32c2e7c` 各 +8 为 `0x32c0b38=P1[17]`、`0x32c0c6c=P1[21]`、`0x32c10c0=P1[27]`、`0x32c2da0=P2[18]`、`0x32c2e84=P2[22]`，均为标准函数序言；41 行子表前 0x100 B 无其它命中，caller3 两父点未命中。行 27/32 记录偶数字节各含目标索引 1 次。父点与 handler 入口相邻，不写成 dispatcher 直接调用那 7 个父点。APP 对齐 BL 到 `0x32a0b70` 共 741 处（B=0），直线窗口句法候选行 27=19、行 32=15（非 CFG）。
+- **证据等级 / 下一步**：仅只读 host 静态；`0x3328570` 作用、状态字写者、运行时选中哪一行/handler、业务枚举与 AF 效果均未证。下一步追 `0x3328570` 及 `u16[0x4af3f38+54]`/`u16[0x4b19068+54]`（与行32对应状态字）的写者/读者，不补丁/不打包/不模拟/不上机。
+
+---
+
 ## v0.3.7-af-caller-cfg — 2026-12-29（AF Fix1 调用者 CFG、入口订正与父调用）
 
 - **订正**：新增 [`docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)，并在 `246` 顶部及 §2.2 就地标注错误配对作废。按直接分支 CFG 可达性，三个真实 caller 入口应为 `0x32e0a5c`、`0x33275b8`、`0x33f5e24`；早先由邻接 `stp x29,x30` 推得的 `0x332672c`、`0x33f5188` 均到不了对应 wrapper `bl`，是别的函数。首个线性 `ret` 不是函数终点，跨 return 的旧 BL 计数作废。
