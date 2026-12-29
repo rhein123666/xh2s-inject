@@ -41,6 +41,8 @@
 - **默认参数勘误与修复**：初版默认 `--seconds 3 --wall-seconds 280` 会复现 G3.1 截断；主代理已将 `server.py` 与 `index.html` 默认改为 `guest=5 / wall=480`，POST 上限放宽到 `540`，外层 `timeout 540`，并在页面写明 3 s 截断原因。重启后 `/api/status` 返回 `guest_seconds=5, wall_seconds=480`；在 `g31-rerunner` 运行期间 POST `/api/run` 返回 409 `Another fujimod-emulator.exe process is already running.`，互斥守卫生效。
 - 资产与证据标注：`assets/manifest.json` 含精确源 SHA 与证据等级；种子/golden/面板 4×/快照底图/模拟器 G3 六视图与差异图均 1062×281 或 932×200，页面明确标注 `EMULATOR ONLY / 非真机 / 不可用于刷写` 与 `G3.1 FAIL`、真实相机 `NOT TESTED`。瞬时预览为 HOST OVERLAY / 已验 Rust v5 输出，非模拟器实时画面；官方 `--gui` 因缺 `fujimod-emulator-gui` 不可用。
 
+> **订正（2026-12-29，依据 [256 号文档](256_G3_BUDGET_EXTENSION_C_WALL_LIMIT_2026-12-29.md)）**：上文把 `guest=5 / wall=480` 作为「正确最小修复」并据此修改查看器默认的判断**已被 run C 实测推翻**。run C 仍为 `stop_reason="wall-clock-limit"`（`guest_seconds=4.637`、`wall_seconds=468.5013613`、101.0354 host s/guest s、EXIT=0、elapsed_s=484），G3.1 画布仍为 `125b102f…14bcc` ≠ golden `1758d7ab…dc694`。查看器默认目前仍保留 5 s/480 s，应由另一任务更新为 `guest=8 / wall=720`（POST 上限与外层 `timeout 780`）；本轮不修改查看器代码。原文保留以记录当时的推断，G3 仍记 FAIL / `EMULATOR ONLY`，真机未测。
+
 ## 6. 证据总表与范围
 
 | 结论 | 证据等级 | 适用范围 | 来源 |
@@ -49,6 +51,9 @@
 | `0x18a2fd4` 取对象、置 `[x0+0x30]+0x8c=1`、以画布 `0x6100000` 与 `0x1098/1/0/0/1062/281` 调 `0x18b0ea4`；仅 1 处字面量引用 OS `0x1f94010` | VERIFIED（静态字节/反汇编） | v7.30 / 静态 | 本文件 §4 |
 | `0x18b0ea4` 之后的显示/通知业务语义 | INFERENCE / UNTESTED | 未证 | 本文件 §4 |
 | 本机查看器 `http://127.0.0.1:49773` 可运行，默认 5 s/480 s，互斥守卫有效 | VERIFIED（本机 HTTP + 源码） | HOST OVERLAY / EMULATOR ONLY | 本文件 §5 |
+| run C（5 s/480 s）仍撞 `wall-clock-limit`，G3.1 画布仍非 golden；需按 ~101 host s/guest s 放大墙钟预算，run D（8 s/720 s、timeout 780）进行中 | VERIFIED-RUN（模拟器）+ VERIFIED（静态 SHA） | 模拟器 fujimod / `EMULATOR ONLY`；真机未测 | [256 号文档](256_G3_BUDGET_EXTENSION_C_WALL_LIMIT_2026-12-29.md) §2 |
 | 真机 X-H2S 可用/安全可刷 | UNTESTED（禁止宣称） | 真机 | 项目工程纪律 |
 
 **唯一下一步**：等待 `g31-rerunner` 的 `run_g3_v5core_c` 完整结果，按 `tools/analyze_v5_g3.py` 核对 G3.1 画布 SHA 是否匹配 C pass1 golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`；若 PASS 再同步台账与 GitHub main，仍严禁写入真机或 SD 卡生产介质。
+
+> **订正（2026-12-29，依据 [256 号文档](256_G3_BUDGET_EXTENSION_C_WALL_LIMIT_2026-12-29.md)）**：`run_g3_v5core_c` 已出结果且 FAIL（`wall-clock-limit`，G3 仍 FAIL）。**唯一下一步改为**：等待主代理已委派给 `g31-rerunner-d` 的 run D（`--seconds 8 --wall-seconds 720`，外层 `timeout 780`）完整结果；查看器默认改 8 s/720 s 由另一任务执行。run D 结果未出前不得宣称 G3 PASS，真机 X-H2S 仍 NOT TESTED。

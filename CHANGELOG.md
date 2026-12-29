@@ -6,6 +6,12 @@
 
 ---
 
+## v0.3.16-g3-budget-extension-c-wall-limit — 2026-12-29（G3 预算扩展 C 仍撞 wall-clock-limit，订正 docs/255）
+
+- **新增证据 / 订正（不删旧条目）**：新增 [`docs/internal/256_G3_BUDGET_EXTENSION_C_WALL_LIMIT_2026-12-29.md`](docs/internal/256_G3_BUDGET_EXTENSION_C_WALL_LIMIT_2026-12-29.md)，[`docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md`](docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md) §5/§6 追加订正注记，`docs/internal/116` 追加 4 行证据表，`docs/internal/README.md` 45→46 份。仅读既有模拟器结果并同步文档；未改固件/DAT/桥/核二进制、未生成卡镜像、未运行模拟器、未触真机或真实 SD 卡。
+- **VERIFIED-RUN（模拟器 `EMULATOR ONLY`，FAIL）**：`run_g3_v5core_c`（仅替换预算：`--seconds 5 --wall-seconds 480`、`timeout 540`）仍为 `stop_reason="wall-clock-limit"`、`guest_seconds=4.637`、`wall_seconds=468.5013613`、101.0354 host s/guest s、T0=`1798535860`、T1=`1798536344`、`EXIT=0`、`elapsed_s=484`、末态 CPU0 PC `0x60005e4`（`lr=0xdf`、`x0=0xff`）。G3.1 画布 FAIL（SHA `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc` ≠ golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`），G3.2/3/4 PASS、G3.5 5/6 PASS（`dump-1b000240.bin` SHA `582b21f583529e30aa24aa07ddad743a8823cc1608045d7fc5bf65a326126cd3` 开头 `35000000...` vs v4 `1b000000...`）；scratch `hist_sum=7823144`（host `16711632`）、edges 前 466 B SHA `53e2118b143fca0b3530225752d291cc8c2434e0e0fffffac2efce67806bc278`、精确截断 row 131（0-based）/ x=576、rc 字 `0x1b00104=0`/`0x1b00124=0`。
+- **口径与待办**：docs/255 的「5 s/480 s 是正确最小修复」已证伪（墙钟侧不足，需按 ~101 host s/guest s 放大预算，`INFERRED`，不改二进制）；查看器 `http://127.0.0.1:49773` 默认改 `guest=8 / wall=720`（POST/外层 `timeout 780`）由另一任务执行，本轮不改查看器代码。**唯一下一步**：等待 `g31-rerunner-d` 的 run D（8 s/720 s、timeout 780）结果；**G3 仍 FAIL，`EMULATOR ONLY`，真机 X-H2S NOT TESTED**。
+
 ## v0.3.15-frame-bridge-tail-and-viewer — 2026-12-29（frame 桥尾部静态核对与本机 v5 查看器上线）
 
 - **新增证据**：新增 [`docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md`](docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md)，`docs/internal/116` 追加 3 行。只读 OS v7.30 切片 + 补丁 TOML + Capstone 5.0.7；未改固件/DAT、未触真机或真实 SD 卡。
