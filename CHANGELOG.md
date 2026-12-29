@@ -6,6 +6,17 @@
 
 ---
 
+## v0.3.2-docs — 2026-12-29（combo G3 模拟器证据与只读审计同步）
+
+- **新增证据归档**：`docs/internal/241_COMBO_PROBE_CARD_2026-12-28.md`、`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`、`docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`。同步更新 `116`、`214`、`239` 为本地当前版本（含 G3 结果与后续订正）。
+- **最新实验**：combo 探针 468 B 桥 + 7,114 B core + 452 B frame 桥；`card_out_v51_combo` ffboot SHA-256 `ec5d7436…09b3d5`；G2 静态 6 PASS/0 FAIL/2 NOT_RUN，卡级 4/0/0。单次 G3 模拟器 EXIT=0（276 s，guest-time-limit）：magic `0xDEADBEEF`、rc 0、enter=27、ctrl0=0、ctrl1=1、both_zero=0，几何全 0。
+- **证据边界**：G3 是 `boot --camera … --patch …` 的运行时等价字节注入，**不是 SD 卡启动**；带合成画布 seed，卡内没有 seed；**真机 G4 仍未开始**。ctrl1=1 仅直接证明该路读回；ctrl0=0/both_zero 不能当独立证据。47 px 画布差未定因。
+- **状态板纠偏**：`STATUS.md` 改写为 2026-12-29 口径，不再把 v5.1 plain/observe 或旧 G3 渲染表述写成当前交付或真机成绩；注明没有真机可用交付。`docs/internal/README.md` 更新归档计数（33）与入口。
+- **路线图审计**：除既有波形/对焦主线外，F0 readout 最成熟但读数语义未证；F3 构图辅助为下一可见 overlay 候选（仅有 host 静态 core，无专用桥/未进卡）；F2/F4/F7 及 F12–F21 的边界见 243 号文档。
+- **作用域**：纯文档同步与只读审计，无新固件/卡镜像/模拟器结果，无真机操作。
+
+---
+
 ## v0.3.1 — 2026-12-25（文档与资产校正，不改载荷行为）
 
 - **对焦线说明上线**：新增 `docs/10-af-roadmap.md`（真实强度三档、两个必然失效、12 条"没想到"、离线 10 项 vs 真机 6 项），`README` 增 §2.3「第二条主线：对焦优化（现状老实说）」，`docs/04` 的 F5 行从「算法已就绪」改为「对 X-H2S 零对齐证据 / 不可落机内」。

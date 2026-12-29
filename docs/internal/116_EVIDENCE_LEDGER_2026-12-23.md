@@ -267,3 +267,17 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | docs/159 | G3 release 前提 + 184 MB 加速 + dynarmic | VERIFIED-RUN / emu | profile 未证、版本漂移；EMULATOR ONLY |
 | docs/160 | G3 v4 TOML 预备 | VERIFIED / host | 未执行；release `--help` 未核对 |
 
+
+---
+
+## 2026-12-29 追加 — combo 档 G3 模拟器闭环（来源：docs/242）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| combo 桥 468 B 经 rustc 独立复现，SHA256 a5cd33f0…0aab 与 `bridge_v5_combo.bin` 相同；`combo_bridge_rustc.bin` 468 B；rs↔bin 117/117 | VERIFIED | host | docs/242 §1.1 |
+| `card_out_v51_combo` 已打包（ffboot SHA ec5d7436…09b3d5）；G2 静态 PASS=6 FAIL=0 NOT_RUN=2，卡级 PASS=4 FAIL=0 NOT_RUN=0，verify_card 34/0/0 | VERIFIED-RUN（host/CARD 静态） | host | docs/242 §1.2，combo/gates_verified_2026-12-29/ |
+| 2026-12-29 一次 G3 模拟器 run：exit 0，276 s，stop_reason guest-time-limit；`0x1b000100` magic=0xdeadbeef rc=0；enter=27，geom_zero=27；w/h/stride=0；`0x1b000260` ctrl0=0，`0x1b000264` ctrl1=1，`0x1b000268` both_zero=0 | VERIFIED-RUN | **emu only** | docs/242 §2，combo/run_g3_combo/analysis.txt |
+| 模拟器证实新增 ctrl 三槽 `0x1b000260..0x26b` 可写、「两条 MMIO ldr → str」执行；真实 X-H2S 的 ctrl 值/是否异常/页可写/format/显示仍全部未测 | VERIFIED-RUN（仅模拟器）；真机未测 | emu / DEV | docs/242 §2-§3 |
+| G3 画布相对 seed 差 11650 像素，bbox (723,182)–(955,231)；与 observe run_observe3 相比另有 47 像素不同，非逐字节一致，原因未查 | VERIFIED-RUN | emu only | docs/242 §2.2 |
+| 更正：docs/241 中「rustc NOT_RUN、卡不存在、G2 卡级与 G3 未跑」是 2026-12-28 历史状态，现由 docs/242 更新；真机门未改变 | 状态订正 | host/emu | docs/241 顶部订正、docs/242 |
+| qwen3.5-flash 子代理的假 PASS/假编译/false git push 产物已隔离至 cache/tmp/_polluted_qwen_2026-12-28；不得引用为证据；verify_combo_card.py 的 md 未定义崩溃以 raw instruction match 修复 | 已证伪/修正 | host | docs/242 §1.2 |

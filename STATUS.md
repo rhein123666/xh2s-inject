@@ -1,90 +1,88 @@
 # STATUS · 活状态板
 
-> 最后更新：**2026-12-25 15:20**（每次推进后更新本页；历史细节见 `docs/02-progress.md` 与 `docs/internal/`）
+> 最后更新：**2026-12-29**（最新同步：combo 探针 G3 模拟器记录、全项目只读审计、后续路线整理）
 > 状态口径：`VERIFIED-RUN`（本机实测输出）> `VERIFIED`（亲读字节/反汇编）> `CODE` > `INFERRED` > `未测` > `已证伪` > `CITED`
-> **本项目处于开发中，请勿上机 —— 见 [WARNING.md](WARNING.md)。**
+> **本项目处于开发中，请勿上机 —— 见 [WARNING.md](WARNING.md)。本项目没有任何 X-H2S 真机验证证据。**
 
-## 1. 四级门禁
+## 1. 当前结论（2026-12-29）
 
-| 级 | 结论 | 证据 / 作用域 |
-|---|---|---|
-| G1 静态 | **PASS** | `VERIFIED` / host |
-| G2 打包 | **PASS**（探针卡 22/0、v4 双钩 34/0、v5.1 33/0、readout 演示卡 41/0） | `VERIFIED` / host |
-| G3 模拟器 | **执行链 PASS / 渲染 PASS（夹具需一次性守卫）** | `VERIFIED-RUN` / 模拟器 fujimod |
-| G4 真机 | **零进度（BLOCKED：无真机）** | `未测` / 真机 X-H2S |
+- **最新实验候选**：`card_out_v51_combo`（ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`）。它是 host 打包卡 + 模拟器运行时注入的运行证据，**不是真机可用卡**。
+- **最新实证**：combo 探针的模拟器 G3 单次 `EXIT=0`（276 s，`guest-time-limit`）。证据文档：[`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **最重要限定**：G3 命令为 `fujimod-emulator.exe boot --camera … --patch combo/patch_v51_combo_g3.toml …`，是运行时 `--patch` 注入等价字节，**不是**从模拟器或相机加载 patched `ffboot.bin`。模拟器 `--patch` 还带一块合成画布 seed（1,193,688 B），卡内没有该 seed。
+- **G4 真机：未开始（BLOCKED，无真机）**。像素 format/stride、控制字真值、页可写/可执行、OSD 可见性、加载器接受 +52,322,352 B 卡、回滚均未测。
+- **下一项**：先对 ctrl `format=(ctrl>>16)&3` 的消费/安全分支做 host/静态复核；新功能候选首选 **F3 构图辅助（guides）**（纯离线 AArch64 桥原型；尚无专用桥、未进卡）。详见 [`docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)。
+- 本轮只读审计由四路独立复核完成，未运行新模拟器/打包器，未改固件/DAT，未触相机或真实 SD 卡。
 
-## 2. 已验证的硬事实（模拟器 / host）
+## 2. 最新一轮 combo 探针（docs/241、242）
 
-| 事实 | 值 |
+| 项 | 实测值 |
 |---|---|
-| 钩子 → 桥 → 核 → 写回 全链 | 结果槽 `0x1B000100 = 0xDEADBEEF` |
-| 画布 vs host 参考模型 | `sha256 a1be0ba7…0fca3`，RGB 严格差异 **0 / 298,422** |
-| 残差 3.70% 最可能真因 | **重入**：同画布连渲 15 次，`0.55^15 ≈ 1.27e-4` 把帧底压成 0（`INFERRED`：拟合，非 call-trace；守卫版 sha 一致那条是 `VERIFIED-RUN`） |
-| alpha | 面板内 11,650/11,650 全 255，面板外 0，RGB 零差异 |
-| 门控两套原型 | A：0 px ↔ 793 px；C：0 px ↔ 808 px |
-| 帧桥 | 被运行时三元组所阻；补齐 `(1062,1062,281)` 后 `reject=0`、`counter=21`、magic 写回 |
-| 渲染率 vs 视觉刷新率 | ≈39–40 次/s vs ≈1.7 次/s（**两个量，别混**） |
-| 参考画布"非零率" | **100%（298,422/298,422）** ⇒ "画布有没有像素"这个判据已饱和、**零区分力**；只能用 sha 比对 / RGB 严格差分 |
-| readout 卡 HUD 读数（`0x1b000180` 九字） | `ffffffaa / 0 / 1 / ffffff55 / ffff0100 / deadbeef / ffffff63 / 0 / 0` ⇒ 反解得 ctrl0=0、ctrl1=1、f64=0、f68=1、magic 匹配；**与独立 control_dump 及 `0x6800000=1` 全部自洽**（`VERIFIED-RUN` / 模拟器） |
-| `0x4fb6990` 字段顺序 | **已判定 `(w, h, stride_px)`**（三条字节级互证 + capstone 170 条双解）。⇒ vg 守卫正确；frame 桥守卫**已修**：新桥 452 B sha `d1cb6f36…`，只验 `(1062,281)`、不查 stride，G1 10/10、G2 33/0/0，卡 `card_out_v51_frame_fixed/`（`ffboot` sha `5c0769aa…`） |
-| `0x4fb6990` **运行期值**（`EMULATOR ONLY`） | 钩子被调 **39 次**而该处**恒 `(0,0,0)`**（三卡一致 dump）⇒ 拒绝式几何守卫 = **永不渲染**：geom 卡 `0x1B000104=0xFFFFFFFF`、画布逐字节等于种子；counter 卡 render 0 / reject 39。**真机真值未测**。⇒ 交付卡弃用拒绝式守卫，改「只观测、恒渲染」（`docs/internal/235`、`docs/11-slot-map.md`） |
-| observe 档交付默认（`docs/239`） | 桥 396 B sha `4086fbfc…`、卡 `card_out_v51_observe` `ffboot` sha `e2613440…`，G1 独立 99 条/0 FP/SIMD、G2 34/0、5 向量全 PASS；恒渲染 + 读回三元组 `0x1B000250/252/254`、原始 8 B `0x258`、`0x240`/`0x244` 计数（`0x244` 语义＝几何为零次数）；G3/真机见 `docs/239` §7 |
-| `0x4fb6990` 静态写者（`docs/236`，2026-12-28） | 结论 **C（静态判不出）** `VERIFIED / 静态离线 STATIC`：全镜像唯一静态写 `[+0]/[+2]` 者是初始化期 `0x58a5380` `memset(0x4fb68e8,0,0x190)` 清零；`0x17a2d20` 只把 `[+0]` 抄到 `[+4]`；`FUN_0179eff8` 未把 w/h/stride 存进固定 ctx 偏移（经浮点实参交运行期回调），故 B 不可选、A 被证伪 ⇒ 真机非零发布者只能经运行期指针/DMA，真机 dump `0x4fb6990:8` 仍为必测第一项 |
+| 桥 | 468 B（117 条），SHA-256 `a5cd33f09a8cb4fc78f7ccfdfbfb561fef4f8ebddd11231195c37e3e61c70aab`；rustc 独立复现同 SHA |
+| core / frame 桥 | core 7,114 B @ `0x6000000`；frame 桥 452 B @ `0x9001000`；combo 桥 @ `0x9000000` |
+| 检查 | G2 静态 6 PASS/0 FAIL/2 NOT_RUN；卡级 4/0/0；verify_card 34/0/0 |
+| 卡差异 | 对 stock 仅两处 4 B hook（`0x179ef78`、`0x179f0e8`）与 core/VG/frame 三段 payload；`0x1705344` 保持 stock `0x79401660` |
+| G3 运行 | EXIT 0；276 s；`guest-time-limit` |
+| G3 读回 | magic `0xDEADBEEF`；rc 0；enter=27；geom_zero=27；ctrl0(`0x1B000260`)=0；ctrl1(`0x1B000264`)=1；both_zero(`0x1B000268`)=0 |
+| 几何/画布 | `(w,h,stride)` 与 raw 8 B 全 0；画布相对 seed 差 11650/298422 px，bbox (723,182)–(955,231)；与 observe run 画布差 47 px，原因未定 |
 
-## 3. 卡产物（host 侧自洽，真机未测）
+**读回语义的诚实边界**：ctrl1=1 证明 `ldr [0xff9a0068]` 取到非零并写入槽；combo 段无分支，ctrl0 读指令此前已执行，但 `0x260=0` 本身无法区分“写 0”与“未写/初值 0”。`both_zero=0` 与 ctrl1=1 一致，不能当独立证据；ctrl0=0 不能外推到真机 MMIO 安全。画布差异也不是“与参考逐字节一致”，更不能称真机可见。
 
-| 卡 | `ffboot.bin` sha256 | G2 |
+## 3. 四级门禁（当前口径）
+
+| 级 | 当前结论 | 证据/作用范围 |
 |---|---|---|
-| v5.1 plain（可交付） | `155d6d3d…` | 33/0 |
-| v5.1 guard（仅夹具） | `925532a1…` | 33/0 |
-| 探针卡（只读 control 字） | `12ea1798…` | 22/0 |
-| readout 演示卡（F0 遥测） | `44452319…`（151,011,664 B） | 41/0 |
+| G1 静态 | PASS（各代已审载荷） | `VERIFIED` / host；combo 桥 117 条 0 FP/SIMD、0 重定位、9 stp↔ldp 闭合 |
+| G2 打包 | PASS（候选卡静态自洽） | `VERIFIED` / host；只证明镜像声明/逐字节/区间/哈希，不证明 loader/MMU/启动 |
+| G3 模拟器 | 仅 combo 单次 `--patch` 运行与更早 observe/readout 实验 | `EMULATOR ONLY`；不是从 SD 启动卡 |
+| G4 真机 | 零进度 | `未测` / 真机 X-H2S |
 
-## 4. 进行中 / 环境约束
+## 4. 主机候选的沿革（不要把历史称号当现状）
 
-- **readout 演示卡 G3：已执行（2026-12-25 15:4x）**。内存门槛降到 2.0 GB、dump 增加 `0x1b000180:36` 后跑通：EXIT=0、290 s、`stop_reason=wall-clock-limit`。
-  - 画布：**37,660 / 298,422 非零像素（12.6%）**，包围盒 x[40..1034] y[16..231]，主色为不透明白/黑块（20,736 + 16,128 px）+ 约 796 px 彩色（**alpha=0**）⇒ **结构化读数块，不是噪声**。
-  - 槽：`0x1b000100 = 0xDEADBEEF`；`0x1b000180`（HUD 输出）36 B 有 6 个非零字，`+0x14` 也带 `deadbeef` ⇒ HUD 读到了 magic。
-  - **帧槽 `0x1b000120` 全零** ⇒ frame 桥未参与（与 C 假设一致）。
-  - **仍不能说的**：magic 是 HUD 自标还是 gate 桥写的（dump 无法区分）；读数语义未证；alpha=0 的彩色是否可见未知。⇒ F0 从"载荷已建"升级为"**能画出读数块**"，**不是**"面板可用"。
-- **波形线"无真机可达上限"复核（`docs/221`）：结论＝没到头**。算法面已到头，剩 8 件离线可做（换源到 v4、对拍器入库、几何守卫、Vector/Histogram 补测、G2 接纳 v5 profile、frame 桥 cbz、耗时静态上界、文档订正）+ 7 件必须等真机。
-  - 其中 **L3 带真机风险**：v5.1 plain 桥在 `+0x9c/+0xa0` 把几何写死为 `1062×281`，而固件几何是动态的（`0x4fb6990`），换分辨率时可能让 `vgImageSubData` 越读画布、踩进 scratch（画布后仅 903,464 B 余量）。
-  - 已完成：仓库换源到 **v4**（`lib.rs` sha `7f76ae5c…`，10 个测试；`wave_render_rgba` 真实偏移 **`+0x1708`**，v3 的 `+0x183c` 作废；实编 6,862 B，卡内 7,114 B 补零镜像）、对拍器 `tools/host_parity.py` 入库（selftest **28/28 PASS**，参考 sha `a1be0ba7…`）。
-- **L3 几何守卫：已落地（离线候选卡，未跑模拟器、未上机）**。新桥 **364 B**（sha `944bdcc1…`），`ldrh` 读 `0x4fb6990`/`+2`，非 1062×281 则跳过渲染并写 `0x1b000104=0xFFFFFFFF`；G1 **10/10 PASS**、G2 **33/0/0**、与 plain 卡差异 18 run 全在声明区间；新卡 `card_out_v51_guard_geom/`（`ffboot` sha `624ad06d…`）。
-  - 关键妥协：拒绝路径**必须复原**那条被替换的 `ldr x1,[x19,#0xd0]`（否则紧接着的 `vgImageSubData` 会拿 caller-saved 残值当源指针）。
-  - 关键发现：`0x4fb6990` 字段序为 `(w,h,stride_px)`，与 docs/218 人工三元组不自洽（见 §2）。
-- **结果槽分配表已入库（`docs/11-slot-map.md`）**：把"谁写哪 4 字节"定成规则 —— `0x1B000100` 是公共"我跑过"锚点（**不适合分线判据**）；`0x1B000120+0x14` 是**别人写的** enable（别当 counter 证据）；新载荷一律从 `0x1B000200` 起，magic 值按线分离（波形 `0xDEADBEEF` / AF `0xAFAFAF01` / overlay `0x0FACE001`）。**三项即时可做**：AF 改址到 `0x1B000200`、波形加计数到 `0x1B000240`、G2 增"槽位表校验"。
-- **三张新卡 G3 全部执行（2026-12-25，`EMULATOR ONLY`）**：单实例串行、每卡一次、无异常（无 panic，`unmodeled=[]`），三次均 `EXIT=0` / `stop=wall-clock-limit`，patch 6/6 应用且 stdout 回显 sha 与载荷逐一相等。
-  - **geom**：画布 sha `04df1e3c…`（= 种子，未渲染）、`0x1b000100+4 = 0xFFFFFFFF` ⇒ 几何守卫**恒拒**，与 `docs/223 §7` 静态预期一致；`0x4fb6990 = (0,0,0)`。
-  - **counter**：`0x1b000240` = **render 0 / reject 39** ⇒ **拒绝计数运行期生效**；39 与旧 `run_k2` 的 `0x1b000130=39` 独立吻合（`run_k` 在 guest 2.127 s 时仅 18，说明它随进度变）。
-  - **frame_fixed**：`0x1b000100 = deadbeef` + rc 0 ⇒ vg 侧每帧渲染成功；画布相对参考差 **3.705%**、与 `run_j` 仅差 **47 px**、bbox `(723,182)-(955,231)` 与参考同 ⇒ 属**每帧渲染夹具的既有重入残差**，非本卡引入；**`0x1b000120` 全 0（enable=0）⇒ 修正后的三字守卫运行期一次未求值**。
-  - 仍未测：geom/counter 的"接受路径"在模拟器不可达（`0x4fb6990` 恒为 0）；frame 槽全 0 的"未被调用 vs 在 enable 处返回"二义（无 `watch-pcs`，按 `run_k2` 先例**推断**为后者）。
-- **对焦线盘点（`docs/222`）已完成，摘要见 `docs/10-af-roadmap.md`**：
-  - 真实强度：5 个算法模块是**第三方 clean-room 模型移植**（Sony/latent-image/GFX100S），`VERIFIED` 只对**上游源码**成立，**对 X-H2S 原厂行为 0 条对齐证据**；`no_std` 只覆盖 5 模块中的 2 个，`_start` 仍是死循环烟雾入口。
-  - **读表三连已闭合（`docs/224`，`VERIFIED` / host 反汇编）**：① `0x6a` 分支＝状态块 `0x25b3910` **大重初始化**（约 15 字段 + memset），其中 `0x1891338 strh` 把 `[0x25b3b3c]` **锁存**进 `0x25b3934`（仅当 `0x1893a20()!=2`），**不是发布写入**；AFRNGLMTR 只是数字巧合，无引用链。② `0x25b3934` 实际 **11 读 / 8 写**，8 个读点做内部计算、**仅 2 个**（`0x1891870/0x189189c`）进发布链 ⇒ `docs/193` 的二分法不成立。③ `0x635A8` 的等待者要求 `id==0x1919`，而发端是 `0x18f5` ⇒ **本镜像内无等待者**；`tracking` 收 `0x87`、`lensdc` 收 `0x4f`，都不读该值。④ **栈：不够用** —— 硬峰值 **5,520 B**（`docs/158` 的 5,568/5,616 多算 0x60）；`tracking` 差 3,472、`lenscom` 只剩 **624 B** 且挂点非入口 ⇒ 必越界；`lensdc` 虽有余量但根本不调 AF 链。
-  - ⇒ **AF 决策核无法挂到现有任一任务上**。可走的路只剩三条：削栈到 ≤600 B（几乎不可能）／自建线程或堆（成本与风险高）／**只做观测不做决策**（推荐）。
-  - **两个必然失效**（不是理论风险）：① **栈**：同上，5,520 B 无处安放；② **槽**：AF `_start` 与波形守卫桥**同写 `0x1B000100`** ⇒ 同卡必互相覆盖（改址方案见 `docs/11-slot-map.md`）。
-  - 12 条"没想到"里最要紧 3 条：`lenscom` 任务 ID=136=0x88、入口 `0x1708e54`（`docs/94:68`）却没人对过表；`0x6a` 实为 AFRNGLMTR（`docs/22:198`）⇒ `0x56` 语义推断可能读反；栈/槽/钩字三笔账从未对齐。
-  - 已派「读表三连」`af-table-reads`：命令 `0x6a` 分支、`0x25b3934` 全部读者、`0x635A8` 等待者 + 栈预算核清 → `docs/224`。
+| 阶段 | 文档 | ffboot SHA-256 | 说明 |
+|---|---|---|---|
+| v5.1 plain | docs/214、217（12-25） | `155d6d3d…c0ed8` | 当时称“唯一可交付”；308 B 桥；最小回退基线；仍无真机验证 |
+| observe | docs/239（12-28） | `e2613440…8fec` | 默认口称改为 observe：396 B 恒渲染 + 几何读回；G3 有记录；EMULATOR ONLY |
+| combo | docs/241、242（12-28/29） | `ec5d7436…09b3d5` | 在 observe 上加 ctrl 读回（468 B）；最新实验档；**不是真机可用** |
 
-## 5. 未闭合（必须继续标 `未测`）
+- **贯穿始终：没有任何一款经真机验证的可用交付。** 旧 v4、guard/counter/frame_fixed、readout、AF observer、menu 等均是各自实验；`card_out_r2` 含未声明的 AF 污染补丁，已被 docs/211 标 SUPERSEDED，禁止使用。
+- readout V2（F0 独立诊断卡）G2 41/0/0、G3 出现过 37,660 px 结构化读数块；但 alpha=0、读数语义、真机可见性未证，且它与波形桥/其他载荷有地址冲突，不能当可读诊断面板或直接叠加。
 
-1. 真机 pixel format `(ctrl>>16)&3`
-2. OSD stride / 像素排布
-3. OpenVG → OSD 平面映射（画布是否真被消费）
-4. `0x6000000` 段在真机的归属
-5. 真机页表可写性
-6. 7.31 地址基线
-7. live view 帧来源
-8. AF 决策链消费者
-9. 卡比 stock 大 52,322,352 B 是否被 boot 接受
+## 5. 关键地址与槽位（v5 布局 / 7.30）
 
-## 6. 下一步（按序）
+- 钩子：`H_vg 0x179f0e8` stock word `0xF9406A61` → `0x95E183C6`（→ `0x9000000`）；`H_frame 0x179ef78` stock `0xB940CA60` → `0x95E18822`（→ `0x9001000`）。
+- core `[0x6000000,0x6001BCA)`；画布 `[0x6100000,0x62236D8)`；combo 桥 `[0x9000000,0x90001D4)`；frame 桥 `[0x9001000,0x90011C4)`。
+- `0x1B000100` magic/`+4` rc；`0x1B000120` frame 槽（同 magic 复用，按地址判来源）；`0x1B000240` enter；`0x244` observe/combo 中为 geom_zero 计数（counter 档同址才是 reject，不可混读）；`0x250/252/254` w/h/stride，`0x258` raw 8 B；`0x260/264/268` ctrl0/ctrl1/both_zero。
+- 其他槽位与冲突、profile 不能容纳第 4 payload 的硬约束见 docs/243 与现有 `docs/11-slot-map.md`。
 
-1. **几何守卫：放弃「拒绝式」，改「观测式」（2026-12-25 16:5x 判定转向）** —— 模拟器三卡实测证明 `0x4fb6990` 在钩子时刻恒 `(0,0,0)`，拒绝式守卫等于永不渲染，且真机真值未测、不能假设非零。新交付口径：**恒渲染 + 把三元组/原始 8 B 抄进 `0x1B000250..0x25C`**（`0x1B000244` 改为「几何为零计数」），真机第一次上机既出图又交回几何真值；veto 逻辑等真值到手再谈。落地在 `docs/236/237/238`（在跑）。
-2. readout G3 重跑：等内存窗口（门槛 2.0 GB），dump 加 `0x1b000180:36`；成功才谈 F0 遥测"模拟器可见"
-3. 其余离线尾巴：`Vector`/`Histogram` 补测、frame 桥 `cbz`、G2 接纳 v5 profile
-4. 对焦线（`docs/222` 盘点中）与 peaking/构图辅助预研可并行，但不得跳过 1–3
-5. 真机到手后：探针卡 → 拿 format 与 `0x4fb6990` 真值 → 才谈像素
+## 6. 未闭合（必须继续标 `未测`）
 
-同步状态（2026-12-28）：远端 `origin/main` HEAD 仍为 `6851e00`，本地 `b612207` 有 2 个提交未推送（`2386d7c`、`b612207`）；无可用非交互 PAT、remote 无内嵌凭据，GitHub MCP 仅可只读确认远端 HEAD；补齐命令：在有凭据的终端执行 `git -C E:/AIWorkspace/github/xh2s-inject push origin main`（勿强推）。
+1. 真机 pixel format `(ctrl>>16)&3`；真机 ctrl0/ctrl1 真值及 MMIO `ldr` 是否安全；
+2. OSD stride / 像素排布、OpenVG→OSD 是否真的消费画布、alpha 混合；
+3. 0x6000000 / 0x6100000 / 0x9000000 / 0x9002000 等段在真机的归属、可写性或可执行性；
+4. 真机几何 `0x4fb6990` 的运行期值与发布者；模拟器钩子时刻恒为 0；
+5. 47 像素差原因、重入计数与逐帧时序；真机可见性与绘制正确性；
+6. SD Slot2 启动、loader/CRC/watchdog、+52,322,352 B 的卡是否被接受、回滚恢复；
+7. 7.31 地址基线未定位（不可从 7.30 平移）；外机/社区结果只算 CITED。
+
+## 7. 其他路线图准备度与下一步
+
+| 路线 | 实际准备度（仅审计） |
+|---|---|
+| F0 机内自诊断 | 最成熟但不是可读面板：telemetry core host/静态；readout V2 已 G2/G3 出读数块 |
+| F1/F9 流水线/防错 | 旧原型与分散实验构建器，尚未统一；最稳的纯离线工程交付 |
+| F2 peaking | 共享 overlay core host 对拍 + 旧 284 B 桥 G1；桥仍旧画布地址、无调用者、未进卡；依赖 RGBA 是否真实取景 |
+| **F3 构图辅助** | 同一 overlay core 的 AArch64 入口已 host 对拍；**无专用桥、未进卡**；不依赖实时取景像素，列下一可见功能候选 |
+| F4 遮幅 | 同一 core；默认无提示，依赖调用方给 fps/快门；无桥/未进卡 |
+| F5 AF、F6 波形 | 既有两条主线，不属于“其他功能” |
+| F7 desqueeze | 仅旧 FujiMod host 扫描原型；X-H2S 无实现；曾 EXIT=9，高风险 |
+| F8、F10–F18、F21 | 基本为设计；缺字段/寄存器/像素源或安全依据，暂不启动 |
+| F19 F-Log2C | 官方 7.10 起支持；不是本项目植入成果；LUT 注入未实现 |
+
+**唯一下一步**：为 F3 立项做一份隔离原型计划，并优先完成 ctrl format 消费/安全分支的 host/静态复核；不得进入真机/SD 写入。新计划必须先说明：profile/校验器只有三个 payload 且 core 必为 7,114 B 的现状、新桥的 G1/G2/G3 门与失败停手条件。
+
+## 8. 来源入口
+
+- 最新：[docs/242](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)、[docs/241](docs/internal/241_COMBO_PROBE_CARD_2026-12-28.md)、[docs/243](docs/internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md)
+- 前史：[docs/239](docs/internal/239_OBSERVE_BRIDGE_2026-12-25.md)、[docs/236](docs/internal/236_GEOMETRY_PUBLISHER_STATIC_2026-12-28.md)、[docs/219](docs/internal/219_DAILY_INDEX_2026-12-25.md)、[docs/214](docs/internal/214_CARD_V51_PREP_2026-12-25.md)（如仓库收录）
+- 公开整理版：`docs/01-overview.md` → `docs/02-progress.md` → `docs/03-architecture.md` → `docs/04-roadmap.md`
+- **历史状态**：本文件 2026-12-25 版可在 git 历史查看；本文已按 2026-12-29 的只读审计与最新证据替换，不再保留旧的“默认交付/可上机”措辞。
