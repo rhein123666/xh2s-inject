@@ -4,7 +4,7 @@
 
 ## 收录清单
 
-> 最后同步：**2026-12-29**。当前目录共 **39 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）、`247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）、`248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`（41 行状态分发表，顶部已加 249 订正）与 `249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`（状态字写者、状态转移与布局因果订正）；`STATUS.md` 的 2026-12-29 段为当前状态。
+> 最后同步：**2026-12-29**。当前目录共 **40 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）、`247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）、`248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`（41 行状态分发表，顶部已加 249 订正）、`249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`（状态字写者、状态转移与布局因果订正）与 `250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`（G3 47 px 差异归因与逐字节 parity）；`STATUS.md` 的 2026-12-29 段为当前状态。
 
 | 文件 | 内容 | 为什么值得留 |
 |---|---|---|
@@ -14,6 +14,7 @@
 | `247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md` | 直接 CFG 复核真实 caller 入口/返回路径，作废 246 的两个邻接配对，并登记 7 个直接父调用 | 订正“首个 ret 即终点/邻接入口即函数”的自动化陷阱；仅 host 静态，不证触发或 AF 效果 |
 | `248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md` | 41 行并行表调度器 `0x32a0b70` 逐条语义，P1/P2 归属第 27/32 行主 handler 表，5 个父调用点 +8 精确命中对应表项且记录字节可达 | 把孤立指针簇与父调用链接入同一状态机；仅 host 静态，不证运行时命中、语义或 AF 效果 |
 | `249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md` | 订正 `0x3328570` 为空 `ret` stub，跟踪三张 u16 表写者，反推 5 个 P1/P2 handler 的 `(w19,w27)` 状态组合，并把 248 的「+8 命中」订正为代码布局相邻 | 闭合状态机因果与订正布局误读；仅 host 静态，不证运行时命中、语义或 AF 效果 |
+| `250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md` | 用 `wave_core_v4` host 参考实现连续渲染同一 seed，15 次 = observe dump、26 次 = combo dump（逐字节），把 47 px 差异归因为 `dim_backdrop` 累积非幂等调暗 | 闭合 docs/242 遗留差异并暴露高频重入压暗底图风险；`VERIFIED` / host overlay，输入为既有 emu dump，真机未测 |
 | `245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md` | AF Fix1 的 ctx、事件分发、P/Q/R 源块与更新泵静态追踪；§6 为头块直接访问与 raw 字面量有界扫描 | 只读 Capstone；21条直接读/0写等均为受限负结果，未排别名/spill/运行时写，未证字段语义或 AF 效果 |
 | `172_CARD_V5_LAYOUT_2026-12-25.md` | v5 布局：core/画布/scratch 全搬到可写 RAM，20 对 `movz/movk` 重映射 | 现行卡的地址来源，含两处"任务书算术错了"的订正 |
 | `190_STATUS_ONEPAGER_2026-12-25.md` | 现状一页纸（第一版） | 四级阶梯表 + 两条路线对比 |

@@ -1,11 +1,12 @@
 # STATUS · 活状态板
 
-> 最后更新：**2026-12-29**（最新同步：AF Fix1 状态字写者、状态转移与布局因果订正，docs/249）
+> 最后更新：**2026-12-29**（最新同步：G3 画布 47 像素差异归因与 host 逐字节 parity，docs/250）
 > 状态口径：`VERIFIED-RUN`（本机实测输出）> `VERIFIED`（亲读字节/反汇编）> `CODE` > `INFERRED` > `未测` > `已证伪` > `CITED`
 > **口径（用户 2026-12-29 订正）**：当前不执行真机步骤是因为**目前没有真机**，并非永久禁止；后续具备指定机身与回滚条件后按 `docs/115` 独立门禁推进真机验证。**模拟器允许正常运行**，结果按 `EMULATOR ONLY` 标注且不等同真机。本项目目前没有任何 X-H2S 真机验证证据，见 [WARNING.md](WARNING.md)。
 
 ## 1. 当前结论（2026-12-29）
 
+- **最新实证（docs/250，波形主线）**：`docs/242` 遗留的「combo G3 与 observe G3 画布差 47 像素」已完全归因并逐字节复现：同一 seed 送 `wave_core_v4` host 参考实现（`config=0x400069`，1062×281，format 1）连续渲染 **15 次 = observe dump**（SHA `9d545b000413a9181ea5ad5b38fcf47366123e6e0bff0c3300735f74a735a8f9`）、**26 次 = combo dump**（SHA `0d8967b06b5ca3f98b10f883748d8c674c8ce21f5fe433344de7e5857ed7153d`）；成因是 `dim_backdrop`（`src/lib.rs:548,575-590`）`src*55/100` 的累积非幂等调暗，combo 桥新增 18 条 ctrl 探针不改画布语义。证据等级 **`VERIFIED`（host overlay 逐字节 parity）**，输入为历史 `VERIFIED-RUN`/`emu` dump，非新模拟器运行；combo enter 计数 27 与 26 次有效渲染的差 1 原因未证。**真机仍完全未测**；工程风险（INFERRED）：高频调用会反复压暗底图，需评估幂等/固定底图改法。见 [`docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`](docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md)。
 - **最新实验候选**：`card_out_v51_combo`（ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`）。它是 host 打包卡 + 模拟器运行时注入的运行证据，**不是真机可用卡**。
 - **最新实证**：combo 探针的模拟器 G3 单次 `EXIT=0`（276 s，`guest-time-limit`）。证据文档：[`docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md`](docs/internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
 - **当前优先级（用户 m01671）**：波形图 + 对焦/追焦优化。近期只读静态工作见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)、[docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md) 、[docs/247](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)、[docs/248](docs/internal/248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md) 与 [docs/249](docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md)；**没有新增 AF 载荷、补丁、模拟器或真机证据，没有 AF 改善证据**。
@@ -18,7 +19,7 @@
 - **G4 真机：未开始（BLOCKED，无真机）**。像素 format/stride、控制字真值、页可写/可执行、OSD 可见性、加载器接受 +52,322,352 B 卡、回滚均未测。
 - **41 行状态分发表（docs/248，因果按 docs/249 订正）**：`0x32a0b70` 是 41 行（0..40）并行表调度器：入口 `w0&0xffff` 为行索引，读 `x24=[0x3789c10+row*8]`（记录字节表）、`x25=[0x3789a70+row*8]`（主 handler 表）、`x23=[0x3789d58+row*8]`（续 handler 表）与三张 u16 表（`0x4af3f38` w19、`0x3789bb8` 只读步长、`0x4b19068` w27）；`bl 0x3328570` 经 docs/249 订正为**空操作 `ret` stub**（`c0035fd6`，x30 已由调度器保存），按 `u8[x24+2*((w19*w26+w27)&0xffff)]` 查主 handler，续索引 `i8[+1]>0` 查 x23，否则 `-w1` 写回 `u16[0x4b19068+row*2]`。P1=`x25[27]=0x3787090`、P2=`x25[32]=0x37846a8` 为第 27/32 行主 handler 表。**仅 HOST 静态 VERIFIED 指令/表项/字节，运行时命中、业务语义与 AF 效果未证。**
 - **状态字写者与转移订正（docs/249，最新）**：w19/w27 表镜像初值全 0（BSS），步长表 row27=`0xf`/row32=`0x9` 只读；有界线性扫描找到 row27 w19 19 处/w27 68 处、row32 w19 15 处/w27 22 处 `strh` 写者（非 CFG），局部 VERIFIED 写者 `0x32a6c28..0x32a6c3c`（w19=18,w0=0x1b）、`0x32a74f4..0x32a750c`（w19=14,w0=0x20）证实 w0 为表行号。记录表反推：row27 `idx=0x5d/0x7c/0xb2` → P1[17]/[21]/[27]、row32 `idx=0x31/0x4b` → P2[18]/[22]，5 个 handler 均写回 `w27[row]` 且默认 `mov w0,#2`（提示 `2` 可能是状态机默认返回码，语义未证）；实际高 w19 写者组合走 `P1[44]/P2[29]` 占位 `mov w0,#3; ret`。**因果订正**：docs/248 的「5 个父调用点 +8 命中 P1/P2」只是代码布局相邻——写 `w27=6/3` 后调 caller1/2 的分支块以无条件 `b` 跳出，紧随其后的 `+8` 函数入口是状态机 handler；二者动态衔接未证。另见 `0x3328500` 状态快照读取路径。
-- **当前下一步**：仅静态沿 `0x3328500` 快照 callee 与 caller1/2 调用条件追 w19/w27 何时进入选出 P1[17]/P2[18] 的状态，核对 `mov w0,#2` 返回码消费；随后按用户 m01671 回到波形图+对焦/追焦主线选择下一份可验证产物（模拟器可运行；真机待设备与回滚条件）。原 ctrl format 复核与 F3 guides 保留为备选。详见 [`docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`](docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md)。
+- **当前下一步（用户 m01671 波形主线）**：在 host overlay 上验证「幂等/固定底图」改法（分离背景衰减与源像素采样，或一次性状态标记），给出逐字节自洽序列后再决定是否跑新模拟器 G3；AF/追焦主线仍以 `docs/249` 的 `0x3328500` 状态快照与 `mov w0,#2` 返回码消费为静态接续点。模拟器允许运行（`EMULATOR ONLY`），真机待设备与回滚条件；原 ctrl format 复核与 F3 guides 保留为备选。详见 [`docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`](docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 与 [`docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`](docs/internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md)。
 - 本轮仅做只读 host 静态扫描与文档同步，未运行新模拟器/打包器，未改固件/DAT，未触相机或真实 SD 卡。
 
 ## 2. 最新一轮 combo 探针（docs/241、242）

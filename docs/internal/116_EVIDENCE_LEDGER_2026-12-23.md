@@ -376,3 +376,15 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | 工程口径订正（用户 2026-12-29）：当前不执行真机仅因暂无真机，后续具备指定机身与回滚条件后按 docs/115 独立门禁推进；模拟器允许正常运行，结果按 `EMULATOR ONLY` 标注且不等同真机。固件/DAT 原件只读，不触碰机身刷写路径、内部固件升级或 SD 卡生产介质 | 项目规则 | 项目口径 | docs/249 §0；用户本轮说明 |
 
 **本轮只读 host 静态反汇编 + 有界线性扫描 + 台账订正；未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。**
+
+## 2026-12-29 追加 — G3 画布 47 像素差异归因与 host 逐字节 parity（来源：docs/250）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 两份 G3 patch（`combo/patch_v51_combo_g3.toml` 与 `g3_184/patch_v51_observe_g3.toml`）中的 seed 画布（1,193,688 B，SHA256 `04df1e3cdb68bbc7811a30f24f3991f987ec437ccb1b1dc3fd1de4c328dc8306`）、core（7114 B @`0x6000000`，SHA `3193df46…`）、frame 桥（452 B @`0x9001000`，SHA `020f3121…`）逐字节相同；仅桥体 468 B（combo，SHA `a5cd33f0…`）与 396 B（observe，SHA `4086fbfc…`）不同 | VERIFIED（patch 字节） | host 静态 / `EMULATOR ONLY` 输入 | docs/250 §1；`verify_g3_host_parity.py` EXIT=0 |
+| 以同一 seed 送 `wave_core_v4` host 参考实现（`host_parity.py::render_reference`，`config=0x400069`，1062×281，format 1）连续迭代：15 次与 `g3_184/run_observe3/dump-6100000.bin` 逐字节相同（SHA `9d545b000413a9181ea5ad5b38fcf47366123e6e0bff0c3300735f74a735a8f9`），26 次与 `combo/run_g3_combo/dump-6100000.bin` 逐字节相同（SHA `0d8967b06b5ca3f98b10f883748d8c674c8ce21f5fe433344de7e5857ed7153d`）；闭合 docs/242 遗留 47 像素差异 | VERIFIED（host overlay 逐字节 parity） | host overlay；输入为既有 `VERIFIED-RUN`/`emu` dump | docs/250 §0、§2；本轮非新模拟器运行 |
+| 47 像素 / 72 B 差异位于 `bbox=(921,209)–(927,230)`（各通道差 −7..+9、alpha 恒 255），成因是 `dim_backdrop`（`src/lib.rs:548,575-590`）对面板 `(723,182,233,50)` 做 `src*55/100` 的累积非幂等调暗：15 次与 26 次未收敛至同一固定点；combo 桥新增 18 条 ctrl 观测指令不引起像素差异 | VERIFIED（host 序列逐字节）/ INFERRED（源码因果） | host overlay | docs/250 §2 |
+| combo 桥 enter 计数 `0x1b000240=27`，而逐字节 parity 对应 26 次 seed 上有效渲染；差 1 原因未证（可能停止时快照处于计数自增与渲染完成之间，或一次调用未以 seed 为输入），不作断言 | 未证 | `EMULATOR ONLY` | docs/250 §2 诚实边界 |
+| 工程风险：累积 `src*55/100` 在真机高频调用下会反复压暗底图，需评估一次性状态标记或分离背景衰减；真机 control 字、format、MMIO 读安全性、显示可见性、加载/启动/回滚均未测 | INFERRED（风险）/ 未测（真机） | host 推断 / 真机 X-H2S | docs/250 §3、§4 |
+
+**本轮只读 host overlay 参考复算 + 新建 1 个复核脚本与 docs/250；未改固件/DAT、未生成补丁/卡、未运行新模拟器、未触真机或真实 SD 卡。**

@@ -6,6 +6,15 @@
 
 ---
 
+## v0.3.10-g3-host-parity — 2026-12-29（G3 画布 47 像素差异归因与 host 逐字节 parity）
+
+- **新增证据**：新增 [`docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`](docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。只读 host overlay 参考复算 + 历史 `VERIFIED-RUN`/`emu` dump；无新模拟器运行、无补丁/卡、无固件/DAT 改动、无真机或真实 SD 卡操作。
+- **闭合 docs/242 遗留问题**：两份 G3 patch 的 seed（1,193,688 B，SHA `04df1e3c…c8306`）、core（7114 B @`0x6000000`）、frame 桥（452 B @`0x9001000`）逐字节相同，仅桥体 468 B（combo）vs 396 B（observe）不同。用 `wave_core_v4/tools/host_parity.py` 的 `render_reference`（`config=0x400069`，1062×281，format 1）连续渲染同一 seed：**15 次 = observe dump**（SHA `9d545b00…35a8f9`）、**26 次 = combo dump**（SHA `0d8967b0…57153d`），均逐字节相等。`VERIFIED` / `host overlay`，输入为既有 `VERIFIED-RUN` / `emu`。
+- **47 px 机制**：`src/lib.rs:548,575-590` 的 `dim_backdrop` 对 `(723,182,233,50)` 执行 `src*55/100`，读当前画布累积压暗逼近固定点；15 vs 26 次未完全收敛，差异 72 B 在 `bbox=(921,209)–(927,230)`（−7..+9 RGB，alpha 255）。combo 桥新增 18 条 ctrl 探针不引起像素差异；combo enter 计数 27 与 parity 26 次差 1 原因未证，不作断言。
+- **工程风险（INFERRED）与下一步**：高频调用下累积非幂等会反复压暗底图，需在 host overlay 验证幂等/固定底图改法后决定是否跑新模拟器 G3；真机 control 字、format、MMIO 读安全性、显示可见性与启动/回滚仍未测。
+
+---
+
 ## v0.3.9-af-state-transitions — 2026-12-29（AF Fix1 状态字写者、状态转移与布局因果订正）
 
 - **口径订正（用户 2026-12-29）**：此前反复写的「不上机／禁止上机」改为「当前无真机故不执行真机步骤；后续具备指定机身与回滚条件后按 `docs/115` 独立门禁推进；**模拟器允许运行**，结果按 `EMULATOR ONLY` 标注且不等同真机」。固件/DAT 原件只读，不触碰机身刷写路径、内部固件升级或 SD 卡生产介质。v0.3.7/v0.3.8 中「不上机」措辞按本条解释，历史结论不变。

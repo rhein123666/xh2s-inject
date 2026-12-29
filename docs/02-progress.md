@@ -5,6 +5,8 @@
 
 > **2026-12-29 口径订正（用户）**：当前不执行真机步骤仅因**暂无真机**，不是永久禁令；后续具备指定机身与回滚条件后按 `docs/115` 独立门禁推进。**模拟器允许运行**，结果按 `EMULATOR ONLY` 标注且不等同真机。
 
+> **2026-12-29 G3 画布 47 像素差异归因（最新，波形主线）**：[250 号文档](internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 用 `wave_core_v4` host 参考实现把同一 seed 连续渲染 15 次 = observe dump、26 次 = combo dump，均逐字节相等（`VERIFIED` / `host overlay`；输入为历史 `VERIFIED-RUN`/`emu` dump，非新模拟器运行）。47 px 差异来自 `dim_backdrop` 的 `src*55/100` 累积非幂等调暗（15 vs 26 次未收敛），不是 combo 桥 ctrl 探针；combo enter 计数 27 与 26 次的差 1 未证。下文 §0 速览中「与一次 observe 运行差 47 px，原因未定」按本条订正。真机仍未测。
+
 > **2026-12-29 41 行分发表状态转移（最新）**：[249 号文档](internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md) 订正 `0x3328570` 为空 `ret` stub，定位三表写者，反推 5 个 P1/P2 handler 的 `(w19,w27)` 状态组合与默认返回码 `2`；并订正 248 号的「父调用点 +8 命中 P1/P2」为**代码布局相邻**（非同一函数）。仅 HOST 静态，无模拟器/真机/AF 改善证据。
 
 > **2026-12-29 后续（用户 m01671）**：当前优先级是**波形图 + 对焦/追焦优化**；新增 [244 号外部 AF 线索静态复核](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)。本轮无新模拟器/新卡/真机结果。下文 G3 仍是最近一次模拟器证据；F3 guides 与 ctrl format 复核是备选，不再列为唯一下一项。
@@ -25,7 +27,7 @@
 
 - **无任何真机验证**：G4 仍为 `未测` / BLOCKED；没有可推荐上机的卡。
 - **最新实验候选**：`card_out_v51_combo`，ffboot SHA-256 `ec5d7436009cfc6f6a3add49aaec1e2b673d76e1e8e176be52858efa8509b3d5`；468 B combo 桥在 `0x9000000`，7,114 B core 在 `0x6000000`，452 B frame 桥在 `0x9001000`。G2 静态 6 PASS/0 FAIL/2 NOT_RUN，卡级 4/0/0。
-- **最新模拟器证据**：combo 单次 G3，EXIT 0 / 276 s / `stop_reason=guest-time-limit`；magic `0xDEADBEEF`、rc 0、enter=27、geom_zero=27；ctrl0(`0x1B000260`)=0、ctrl1(`0x1B000264`)=1、both_zero(`0x1B000268`)=0；几何 `(w,h,stride)` 全 0；画布相对合成 seed 差 11650 px（bbox 723,182–955,231），与一次 observe 运行差 47 px，原因未定。
+- **最新模拟器证据**：combo 单次 G3，EXIT 0 / 276 s / `stop_reason=guest-time-limit`；magic `0xDEADBEEF`、rc 0、enter=27、geom_zero=27；ctrl0(`0x1B000260`)=0、ctrl1(`0x1B000264`)=1、both_zero(`0x1B000268`)=0；几何 `(w,h,stride)` 全 0；画布相对合成 seed 差 11650 px（bbox 723,182–955,231），与一次 observe 运行差 47 px 已由 [250 号文档](internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 归因（15 vs 26 次连续渲染的累积压暗差；enter=27 与 26 次差 1 未证）。
 - **必须一起读的限定**：G3 是 `boot --camera … --patch …` 的**运行时等价字节注入**，不是 SD 卡上 patched ffboot 的启动；`--patch` 带合成画布 seed，卡内没有该 seed。ctrl1=1 直接证明该路读回；ctrl0=0 本身不区分“写 0”和“未写”，both_zero 不是独立证据。**不能**把 11650 px 写成真机可见。
 - **AF 静态线索（2026-12-29 后续）**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 X-H2S 7.30 OS 三处 MOVZ 地址和 APP Fix1 地址，经本地字节核对全部吻合（原字 `0x52919415`×2、`0x52919400`、`0x540000e0`）。本地反汇编确认 Fix1 是 `b.eq 0x344837c`，NOP 后落入 `[ctx+0x3408]` 计数路径。**仅 VERIFIED 旧字/位置 + INFERRED 控制流；AF 效果未测**。社区报的 15.9→24 次/秒来自 X-S20，不能写成 X-H2S。
 - **上一步（已部分推进）**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义；见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md) 与新增 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。本轮确认 `ctx=0x4b13620`、`P/Q/R` 经 event 0x17d1 从 `[ctx+0..0x28]` 复制得到、event 0x17de 与更新泵 `0x34476b8` 使用这些指针；未证字段语义或 AF 效果。
