@@ -6,6 +6,13 @@
 
 ---
 
+## v0.3.14-af-state-path-static-verify — 2026-12-29（AF/追焦 `0x3328500` 状态路径静态复核，STATIC ONLY）
+
+- **新增证据 / 订正**：新增 [`docs/internal/254_AF_FIX1_STATE_PATH_STATIC_VERIFY_2026-12-29.md`](docs/internal/254_AF_FIX1_STATE_PATH_STATIC_VERIFY_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。仅只读原始字节 + Capstone 5.0.7 CFG/有界线性反汇编（v7.30 APP base `0x2CCA000`）；未运行模拟器、未改固件/DAT、未触真机或真实 SD 卡。
+- **VERIFIED（静态字节 + CFG + bounded linear）**：`0x3328500` callees 仅 OS `0x185bd9c` 与条件 `0x185c890`，APP/OS/LAZY/PARAM 全段 `bl 0x3328500` 0 命中、无指针/文字池引用 ⇒ **无静态可见调用者、非 AF 状态转移边**，订正 docs/248/249 的「父函数调用打印状态」。索引勘误：硬件表 `0x3787090+b0*8` 锚点 P1[17]/[21]/[27]=`0x32c0b38`/`0x32c0c6c`/`0x32c10c0`、P2[18]/[22]=`0x32c2da0`/`0x32c2e84`；前导 2 个零 qword 使从首有效指针计为 16/20/26、17/21，旧 14/18/24、15/19 口径差 2 不得混用。
+- **VERIFIED（静态字节 + 反汇编）**：caller1 `0x32e0a5c` 以 `u8[0x4c136cc]` 两处 `cmp w0,#2`（`0x32e0bec`/`0x32e0cf4`）门控事件 `0x17d1` 发射（3 直接 BL 前均 `w27[27]=6`）；caller2 `0x33275b8` 2 直接 BL 前均 `w27[32]=3`；两者均不写 w19/w27 表、不调 dispatcher。w19 写者 CFG 集中在 `0x32a6b8c`(row27 19 处)/`0x32a7468`(row32 15 处) 两个 switch，写后 `bl 0x32a0b70`(w0=0x1b/0x20) 忽略返回。目标五 handler 最小可达 `(w19,w27)`：`(6,3)`/`(8,4)`/`(11,13)`/`(5,4)`/`(8,3)`；continuation `-b1` 取值 row27 `{0,9,10}`、row32 `{0,1,5,7}` 无法产生大 w27。741 处 dispatcher 调用点 ±0x40 窗口 0 处直接 `cmp w0,#2`，状态码 2 仅向上传播；真正状态影响来自 w27 写回与 continuation。
+- **下一步**：AF 主线仅保持静态证据跟进，无补丁/模拟器/真机动作；波形主线继续 G3.1 根因最小修复与验证。**无 AF 改善证据，动态/实机行为 untested，7.31 与外部机型地址不可平移**。
+
 ## v0.3.13-wave-core-v5-g3-emulator — 2026-12-29（wave_core v5 双桥同步与 G3 模拟器验证，G3.1 FAIL）
 
 - **新增证据 / 订正**：新增 [`docs/internal/253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md`](docs/internal/253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表；同步订正后的 [`docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md`](docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md) §3（快照头地址 `0x63AEEFA4`、双桥同步第 4 项）。静态 + 模拟器运行；未改固件/DAT、未触真机或真实 SD 卡。

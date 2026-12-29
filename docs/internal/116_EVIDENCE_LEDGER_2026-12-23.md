@@ -421,3 +421,9 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | **G3.1 画布 FAIL**：`dump-6100000.bin` SHA `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc` ≠ C pass1 golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`；面板外 0 px 异于 seed，面板逐字节等于快照 payload（无琥珀边框/绿色波形墨迹/F-Log2C 标签），rc word `0x6800000+4`=0。**G3 整体未通过，不得标 PASS**；根因由 `g31-diag` 另案诊断，本轮不断言根因或声称可刷 | VERIFIED（模拟器运行）/ 未测（根因与真机） | `EMULATOR ONLY` / 真机 X-H2S | docs/253 §0、§5、§6 |
 
 **本轮双桥静态修复 + G3 模拟器运行（G3.1 FAIL、G3.2–G3.5 PASS）+ 新建 docs/253；未改固件/DAT、未触真机或真实 SD 卡；根因待 `g31-diag`。**
+
+| 子智能体 `af-static` 静态复核 `0x3328500`（STATIC ONLY / v7.30）：callees 仅 OS `0x185bd9c` 与条件 `0x185c890`，APP/OS/LAZY/PARAM 全段 `bl 0x3328500` 0 命中、无指针/文字池引用 ⇒ 无静态可见调用者、非 AF 状态转移边（诊断快照读取/记录入口，标签 "SACLAC"） | VERIFIED（静态字节 + CFG + bounded linear） | 7.30 APP base `0x2CCA000` | docs/254 §2；`af_state_trace/af_state_path_report.md` |
+| 索引约定勘误：`0x32a0b70` 以 `x2=[x25+b0*8]` 直索引，硬件表锚点 P1[17]=`0x32c0b38`、P1[21]=`0x32c0c6c`、P1[27]=`0x32c10c0`、P2[18]=`0x32c2da0`、P2[22]=`0x32c2e84`；前导 2 个零 qword 使从首有效指针计为 16/20/26 与 17/21；旧 14/18/24、15/19 口径差 2 不得混用 | VERIFIED（静态字节 + 反汇编） | 7.30 | docs/254 §1 |
+| caller1 `0x32e0a5c`/caller2 `0x33275b8` 均不写 w19/w27 表、不调 dispatcher；caller1 两处 `cmp w0,#2` 门控事件 `0x17d1` 发射（3 处直接 BL 前均 `w27[27]=6`），caller2 两处直接 BL 前均 `w27[32]=3`；docs/249 对父块链式进入的纠正成立 | VERIFIED（静态字节 + 反汇编） | 7.30 | docs/254 §3 |
+| CFG 验证 w19 表写者集中在两个 switch：`0x32a6b8c`（row27，19 处写，default→18）与 `0x32a7468`（row32，15 处写，default→14），写后调 `bl 0x32a0b70`（w0=0x1b/0x20）并忽略返回；五 handler 与 CFG w19 switch + w27 立即数写入器交集的最小可达对为 `(6,3)`、`(8,4)`、`(11,13)`、`(5,4)`、`(8,3)`，continuation `-b1` 无法产生大 w27 | VERIFIED（静态字节 + CFG + bounded linear） | 7.30 | docs/254 §4–§5；`af_state_trace/target_combos.txt` |
+| `mov w0,#2` 由 dispatcher `0x32a0c28`/`0x32a0c58` 向上传播，741 处调用点 ±0x40 扫描 0 处直接 `cmp w0,#2`/`cbz/cbnz`；真正状态影响来自 w27 写回与 continuation；动态/实机 untested，无 AF 改善证据 | VERIFIED（静态字节）/ INFERENCE（上层间接消费）/ UNTESTED（实机） | 7.30 | docs/254 §6–§7 |
