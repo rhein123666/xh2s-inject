@@ -410,3 +410,14 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | v5 core + 桥最小改动清单仅文档化；**无新模拟器运行、无卡镜像、无真机证据**，真机显示/format/control 字/MMIO 读安全性/启动回滚全部 `未测`，不得写成真机可用或安全可刷 | NOT_RUN | 模拟器 / 真机 X-H2S | docs/252 §0、§3、§4 |
 
 **本轮 host 源码编译与静态绑定 + 新建 docs/252；未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。**
+## 2026-12-29 追加 — wave_core v5 双桥同步与 G3 模拟器验证（来源：docs/253）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 旧 `E:/AIWorkspace/cache/tmp/wave_bridge/combo/patch_v51_combo_g3.toml` 的 frame 桥 `0x9001000`（452 B）仍为 v4 `mov x16,#0x1708`；`tools/build_v5_patch.py` 将 frame 桥偏移 `0x101`（`0x9001101`）`0xE1→0xF5`（`10e182d2`→`10f582d2`），与 combo 桥 `0x9000000` 偏移 `0x15D` 同步；frame 桥 SHA `020f3121…`→`4944ecb2…`，新补丁 `E:/AIWorkspace/cache/tmp/wave_core_v5/patch_v51_combo_v5core_g3.toml` SHA `69052f042c978624ae310549608571a11acdbe31083a827080d21021b2bae732`（4,807,786 B）；两桥静态核对 `cfg=0x400069`、`canvas=0x6100000`、`scratch=0x6300000`、`len=0xc7626`、`x16=0x60017a8`，hook `0x179f0e8`/`0x179ef78` | VERIFIED（静态字节/反汇编） | host 静态 | docs/253 §1；`tools/build_v5_patch.py` |
+| 订正 `docs/252` §3 快照头地址：`need=179177` u32 = 716,708 B = `0xAEF24`，头在 `0x6300000+0xAEF24=0x63AEEFA4`（旧 `0x630AF024` 差 640 B），16 B 头 + 46,600 B 面板快照 = 46,616 B（`0xB618`）；补入双桥同步要求为第 4 项，原第 4 项顺延为 5 | VERIFIED（源码 + 算术） | host 静态 | docs/252 §3 订正；docs/253 §2 |
+| `tools/verify_v5_static.py` 新增 V5.10（对照 v4 补丁 `patched_hex` 校验双桥 `10e182d2`→`10f582d2`）；V5.1..V5.10 全 PASS | VERIFIED（静态字节） | host 静态 | docs/253 §3 |
+| G3 运行 `run_g3_v5core_b`（`T0=1798534641`、`EXIT=0`、`T1=1798534869`、`elapsed_s=228`、`stop_reason=guest-time-limit`）：修复行跨距 bug 后 G3.2 头 `['0x57415635','0x426','0x119','0x400069']` @`0x63aefa4`、G3.3 payload SHA `137b6d09cd17b47a53c0e2b428a4fbce4743106b0f1c3c7c911234750b0f8129`==压暗 pristine panel backdrop、G3.4 46,616 B、G3.5 六侧 dump 全等于 v4 combo G3（`392d85dc…`/`66687aad…`/`6db65fd5…`/`73142309…`/`374708ff…`/`af5570f5…`），均 PASS | VERIFIED（模拟器运行） | `EMULATOR ONLY`；非 SD 启动 patched ffboot | docs/253 §4；`tools/analyze_v5_g3.py` |
+| **G3.1 画布 FAIL**：`dump-6100000.bin` SHA `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc` ≠ C pass1 golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`；面板外 0 px 异于 seed，面板逐字节等于快照 payload（无琥珀边框/绿色波形墨迹/F-Log2C 标签），rc word `0x6800000+4`=0。**G3 整体未通过，不得标 PASS**；根因由 `g31-diag` 另案诊断，本轮不断言根因或声称可刷 | VERIFIED（模拟器运行）/ 未测（根因与真机） | `EMULATOR ONLY` / 真机 X-H2S | docs/253 §0、§5、§6 |
+
+**本轮双桥静态修复 + G3 模拟器运行（G3.1 FAIL、G3.2–G3.5 PASS）+ 新建 docs/253；未改固件/DAT、未触真机或真实 SD 卡；根因待 `g31-diag`。**

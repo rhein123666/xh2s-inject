@@ -4,7 +4,7 @@
 
 ## 收录清单
 
-> 最后同步：**2026-12-29**。当前目录共 **41 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）、`247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）、`248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`（41 行状态分发表，顶部已加 249 订正）、`249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`（状态字写者、状态转移与布局因果订正）、`250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`（G3 47 px 差异归因与逐字节 parity）与 `251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md`（幂等/固定底图 host 对照评估）；`STATUS.md` 的 2026-12-29 段为当前状态。
+> 最后同步：**2026-12-29**。当前目录共 **43 份**内部文档（不含本 README）；下表只是入口样例，不是完整清单。最新证据见 `253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md`（v5 双桥同步与 G3 模拟器验证，G3.1 FAIL）、`252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md`（v5 固定底图 AArch64 核心与桥静态绑定，§3 已订正）、`241_COMBO_PROBE_CARD_2026-12-28.md`、`242_COMBO_G3_EMULATOR_2026-12-29.md`、`243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md`、`244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md`、`245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md`、`246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md`（event 0x17d1 写者链）、`247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md`（调用者 CFG/入口订正）、`248_AF_FIX1_DISPATCHER_TABLE_LINK_2026-12-29.md`（41 行状态分发表，顶部已加 249 订正）、`249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md`（状态字写者、状态转移与布局因果订正）、`250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`（G3 47 px 差异归因与逐字节 parity）与 `251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md`（幂等/固定底图 host 对照评估）；`STATUS.md` 的 2026-12-29 段为当前状态。
 
 | 文件 | 内容 | 为什么值得留 |
 |---|---|---|
@@ -16,6 +16,8 @@
 | `249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md` | 订正 `0x3328570` 为空 `ret` stub，跟踪三张 u16 表写者，反推 5 个 P1/P2 handler 的 `(w19,w27)` 状态组合，并把 248 的「+8 命中」订正为代码布局相邻 | 闭合状态机因果与订正布局误读；仅 host 静态，不证运行时命中、语义或 AF 效果 |
 | `250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md` | 用 `wave_core_v4` host 参考实现连续渲染同一 seed，15 次 = observe dump、26 次 = combo dump（逐字节），把 47 px 差异归因为 `dim_backdrop` 累积非幂等调暗 | 闭合 docs/242 遗留差异并暴露高频重入压暗底图风险；`VERIFIED` / host overlay，输入为既有 emu dump，真机未测 |
 | `251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md` | 三变体 host overlay 对照：仅改两个 KEEP_Q100 常量不幂等（约 26 次收敛），固定底图 46,600 B 快照 pass1..30 逐字节幂等；订正 docs/250 §3 | 明确非幂等双来源与最小改动边界；`VERIFIED` / host overlay，未编译 AArch64、未进模拟器/卡、真机未测 |
+| `252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md` | v5 固定底图 `no_std` AArch64 核心（7086 B、30 遍逐字节等于 C golden）与桥静态绑定；§3 已按 253 订正快照头 `0x63AEEFA4` 并补双桥同步要求 | `VERIFIED` / host overlay + 静态；模拟器 G3 见 253，真机未测 |
+| `253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md` | frame 桥与 combo 桥 `0xE1→0xF5` 同步、V5.10 静态门、`run_g3_v5core_b` 的 G3.2–G3.5 PASS 与 G3.1 画布 FAIL 精确诊断 | 记录双桥漂移陷阱与快照头订正；`EMULATOR ONLY`，不标 G3 PASS，根因待 `g31-diag`，真机未测 |
 | `245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md` | AF Fix1 的 ctx、事件分发、P/Q/R 源块与更新泵静态追踪；§6 为头块直接访问与 raw 字面量有界扫描 | 只读 Capstone；21条直接读/0写等均为受限负结果，未排别名/spill/运行时写，未证字段语义或 AF 效果 |
 | `172_CARD_V5_LAYOUT_2026-12-25.md` | v5 布局：core/画布/scratch 全搬到可写 RAM，20 对 `movz/movk` 重映射 | 现行卡的地址来源，含两处"任务书算术错了"的订正 |
 | `190_STATUS_ONEPAGER_2026-12-25.md` | 现状一页纸（第一版） | 四级阶梯表 + 两条路线对比 |

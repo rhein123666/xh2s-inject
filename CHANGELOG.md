@@ -6,6 +6,14 @@
 
 ---
 
+## v0.3.13-wave-core-v5-g3-emulator — 2026-12-29（wave_core v5 双桥同步与 G3 模拟器验证，G3.1 FAIL）
+
+- **新增证据 / 订正**：新增 [`docs/internal/253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md`](docs/internal/253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表；同步订正后的 [`docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md`](docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md) §3（快照头地址 `0x63AEEFA4`、双桥同步第 4 项）。静态 + 模拟器运行；未改固件/DAT、未触真机或真实 SD 卡。
+- **VERIFIED（静态字节/反汇编）**：frame 桥 `0x9001000`（452 B）偏移 `0x101`（`0x9001101`）`0xE1→0xF5`（`10e182d2`→`10f582d2`），与 combo 桥 `0x9000000` 偏移 `0x15D` 同步；frame 桥 SHA `020f3121…`→`4944ecb2…`，新补丁 SHA `69052f042c978624ae310549608571a11acdbe31083a827080d21021b2bae732`（4,807,786 B）。快照头 `need=179177` u32 = 716,708 B = `0xAEF24` ⇒ `0x63AEEFA4`（旧 `0x630AF024` 差 640 B），16 B 头 + 46,600 B payload = 46,616 B（`0xB618`）。`tools/verify_v5_static.py` V5.10 新增双桥校验，V5.1..V5.10 全 PASS。
+- **VERIFIED（模拟器运行，`EMULATOR ONLY`）**：`run_g3_v5core_b`（T0=1798534641、EXIT=0、T1=1798534869、228 s、`guest-time-limit`）；`tools/analyze_v5_g3.py` 修复行跨距 bug 后 G3.2 头 `['0x57415635','0x426','0x119','0x400069']` @`0x63aefa4`、G3.3 payload SHA `137b6d09cd17b47a53c0e2b428a4fbce4743106b0f1c3c7c911234750b0f8129`、G3.4 46,616 B、G3.5 六侧 dump 全等于 v4 combo G3 均 PASS。
+- **FAIL（模拟器运行）**：G3.1 画布 `dump-6100000.bin` SHA `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc` ≠ C pass1 golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`；面板外 0 px 异于 seed、面板逐字节等于快照 payload（无琥珀边框/绿波形墨迹/F-Log2C 标签），rc word `0x6800000+4`=0。**G3 整体未通过，不得标 PASS**；根因由 `g31-diag` 另案诊断，本版不作根因断言、不声称真机可用。
+- **下一步**：完成 `g31-diag` 根因后最小修复并由子代理重跑 G3；真机显示/format/control 字/MMIO 读安全性/启动回滚全部 `未测`。
+
 ## v0.3.12-wave-core-v5-fixed-backdrop — 2026-12-29（wave_core v5 固定底图幂等 AArch64 核心与桥静态绑定）
 
 - **新增证据**：新增 [`docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md`](docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。独立新目录 `E:/AIWorkspace/cache/tmp/wave_core_v5/` 落地 docs/251 C 方案；host 编译 + 静态字节/反汇编 + host overlay 逐字节对照；无新模拟器运行、无卡镜像、无固件/DAT 改动、无真机或真实 SD 卡操作。
