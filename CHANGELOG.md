@@ -6,6 +6,13 @@
 
 ---
 
+## v0.3.15-frame-bridge-tail-and-viewer — 2026-12-29（frame 桥尾部静态核对与本机 v5 查看器上线）
+
+- **新增证据**：新增 [`docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md`](docs/internal/255_FRAME_BRIDGE_TAIL_AND_VIEWER_2026-12-29.md)，`docs/internal/116` 追加 3 行。只读 OS v7.30 切片 + 补丁 TOML + Capstone 5.0.7；未改固件/DAT、未触真机或真实 SD 卡。
+- **VERIFIED（静态字节/反汇编）**：frame 桥 `0x9001000` 在 `rc==0` 后 `dc cvac` 刷 `0x6100000..0x62236d8`、`dsb ish`，再以 `x1=0x6100000`、`w2=0x1098`、`w3=1`、`w4=0`、`w5=0`、`w6=0x426`、`w7=0x119` 调 OS `0x18a2fd4`；后者置 `[x0+0x30]+0x8c=1` 并把画布作为源交给 `0x18b0ea4`，**不写画布**，排除「core 返回后由提交函数恢复快照」。`0x18a2fd4` 仅 1 处字面量引用 OS `0x1f94010`；下游业务语义 INFERENCE/UNTESTED。
+- **VERIFIED（本机 HTTP/源码，HOST OVERLAY / EMULATOR ONLY）**：交互查看器 `E:/AIWorkspace/cache/tmp/wave_gui_v5/` 启动于 `http://127.0.0.1:49773`（`GET /` 200，19,921 B），默认修正为 `guest=5 / wall=480`（`timeout 540`），避免复现 3 s 截断；模拟器互斥守卫 409 生效。系统 Python 3.13 `os.execve` 到 bundled 3.12 崩溃 `0xC0000005`，直接用 bundled Python 3.12 启动正常。
+- **G3.1 根因另案**：`g31-diag` 逐字节证明 3 s `guest-time-limit` 在末次 core 57.67% 处截断（二进制无缺陷）；子智能体 `g31-rerunner` 正以 5 s/480 s 在独立目录 `run_g3_v5core_c` 重跑，结果未出前 G3 仍为 FAIL。**真机 X-H2S NOT TESTED，不得声称可刷。**
+
 ## v0.3.14-af-state-path-static-verify — 2026-12-29（AF/追焦 `0x3328500` 状态路径静态复核，STATIC ONLY）
 
 - **新增证据 / 订正**：新增 [`docs/internal/254_AF_FIX1_STATE_PATH_STATIC_VERIFY_2026-12-29.md`](docs/internal/254_AF_FIX1_STATE_PATH_STATIC_VERIFY_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。仅只读原始字节 + Capstone 5.0.7 CFG/有界线性反汇编（v7.30 APP base `0x2CCA000`）；未运行模拟器、未改固件/DAT、未触真机或真实 SD 卡。
