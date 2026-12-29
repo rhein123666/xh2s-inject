@@ -388,3 +388,13 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | 工程风险：累积 `src*55/100` 在真机高频调用下会反复压暗底图，需评估一次性状态标记或分离背景衰减；真机 control 字、format、MMIO 读安全性、显示可见性、加载/启动/回滚均未测 | INFERRED（风险）/ 未测（真机） | host 推断 / 真机 X-H2S | docs/250 §3、§4 |
 
 **本轮只读 host overlay 参考复算 + 新建 1 个复核脚本与 docs/250；未改固件/DAT、未生成补丁/卡、未运行新模拟器、未触真机或真实 SD 卡。**
+
+## 2026-12-29 追加 — 波形幂等/固定底图 host 对照评估（来源：docs/251）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 仅把 `BACKDROP_KEEP_Q100`/`LABEL_KEEP_Q100` 改为 0（B1）或 1（B2）不能使同缓冲重复渲染幂等：pass1→2 分别漂移 2410 px/6781 B/Δ230 与 8368 px/15895 B/Δ228，约 26 次收敛（pass26 SHA 与 pass30 相同）；因 `signal_band=(0,h)` 把面板 `(723,182,233,50)` 纳入直方图自采样，零常量仅去掉压暗而未去掉反馈 | VERIFIED（host overlay 逐字节） | host overlay | docs/251 §2；`verify_idempotent_backdrop.py` SHA `657d5515…60a2` |
+| 固定底图快照 C（一次性面板/标签压暗 46,600 B 快照，每帧从 seed 恢复面板并跳过再次压暗，标签只画 `F-Log2C` 墨迹）pass1..30 SHA 全等 `1758d7ab14952d5a…`，严格 0 px/0 B 幂等；相对基线 A pass1 差 3328 px/8052 B/Δ224、pass26 差 11163 px/32858 B/Δ233，面板外 pass1 差异 0 px | VERIFIED（host overlay 逐字节） | host overlay | docs/251 §1–§2；输出 SHA `f9eec37e…47d9` |
+| 非幂等有两个独立来源（累积 `dim_backdrop` + 信号自采样面板），订正 docs/250 §3 初步方向；C 方案需 46,600 B 持久面板快照及 core `dim_backdrop`/`draw_label` 与 bridge 改动，未编译 AArch64、未进模拟器/卡、真机帧链快照语义与显示均 `未测` | VERIFIED（机制）/ NOT_RUN（实现与真机） | host 推断 / 真机 X-H2S | docs/251 §0、§3 |
+
+**本轮只读 host overlay 参考复算 + 新建 1 个评估脚本与 docs/251；未改固件/DAT、未生成补丁/卡、未运行新模拟器、未触真机或真实 SD 卡。**

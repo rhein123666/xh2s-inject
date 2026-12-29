@@ -6,6 +6,15 @@
 
 ---
 
+## v0.3.11-wave-idempotent-backdrop — 2026-12-29（波形幂等/固定底图 host 对照评估）
+
+- **新增证据**：新增 [`docs/internal/251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md`](docs/internal/251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md)，`docs/internal/116` 追加 3 行证据表。只读 host overlay 参考复算 + 既有 `EMULATOR ONLY` G3 dump 输入；无新模拟器运行、无补丁/卡、无固件/DAT 改动、无真机或真实 SD 卡操作。
+- **最小常量改法已证伪（VERIFIED / host overlay）**：仅改 `BACKDROP_KEEP_Q100`/`LABEL_KEEP_Q100` 为 0（B1）或 1（B2）**不幂等**——pass1→2 漂移 2410 px/6781 B/Δ230 与 8368 px/15895 B/Δ228，约 26 次收敛；因 `signal_band=(0,h)` 把面板 `(723,182,233,50)` 纳入直方图自采样，归零仅去掉压暗而未去掉反馈。订正 docs/250 §3 的初步方向：非幂等有两个来源（累积 `dim_backdrop` + 信号自采样）。
+- **固定底图成立（VERIFIED / host overlay）**：C 方案（一次性面板/标签压暗 46,600 B 快照，每帧从 seed 恢复面板并跳过再次压暗）pass1..30 SHA 全等 `1758d7ab14952d5a…`，严格 0 px/0 B 幂等；相对基线 pass1 差 3328 px/8052 B/Δ224、pass26 差 11163 px/32858 B/Δ233，面板外 pass1 差 0 px。需 46,600 B 持久快照及 core/bridge 改动，**未编译 AArch64、未进模拟器/卡、真机未测**。
+- **下一步**：整理 C 方案最小 AArch64 core/bridge 改动清单并先用 host parity 校验，再考虑新模拟器 G3；AF/追焦主线仍以 `docs/249` 状态链接续。
+
+---
+
 ## v0.3.10-g3-host-parity — 2026-12-29（G3 画布 47 像素差异归因与 host 逐字节 parity）
 
 - **新增证据**：新增 [`docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md`](docs/internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。只读 host overlay 参考复算 + 历史 `VERIFIED-RUN`/`emu` dump；无新模拟器运行、无补丁/卡、无固件/DAT 改动、无真机或真实 SD 卡操作。

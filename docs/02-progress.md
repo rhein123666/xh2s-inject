@@ -5,7 +5,8 @@
 
 > **2026-12-29 口径订正（用户）**：当前不执行真机步骤仅因**暂无真机**，不是永久禁令；后续具备指定机身与回滚条件后按 `docs/115` 独立门禁推进。**模拟器允许运行**，结果按 `EMULATOR ONLY` 标注且不等同真机。
 
-> **2026-12-29 G3 画布 47 像素差异归因（最新，波形主线）**：[250 号文档](internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 用 `wave_core_v4` host 参考实现把同一 seed 连续渲染 15 次 = observe dump、26 次 = combo dump，均逐字节相等（`VERIFIED` / `host overlay`；输入为历史 `VERIFIED-RUN`/`emu` dump，非新模拟器运行）。47 px 差异来自 `dim_backdrop` 的 `src*55/100` 累积非幂等调暗（15 vs 26 次未收敛），不是 combo 桥 ctrl 探针；combo enter 计数 27 与 26 次的差 1 未证。下文 §0 速览中「与一次 observe 运行差 47 px，原因未定」按本条订正。真机仍未测。
+> **2026-12-29 波形幂等/固定底图 host 对照评估（最新，波形主线）**：[251 号文档](internal/251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md) 在 [250 号文档](internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 基础上对照三变体：仅把 `BACKDROP_KEEP_Q100`/`LABEL_KEEP_Q100` 改为 0 或 1 **不幂等**（pass1→2 漂 2410/8368 px，约 26 次收敛，因 `signal_band=(0,h)` 把面板纳入直方图自采样）；固定底图快照 C（46,600 B 面板快照 + 每帧恢复面板并跳过再次压暗）pass1..30 SHA 全等 `1758d7ab14952d5a…`，严格幂等（相对基线 pass1 差 3328 px、pass26 差 11163 px/32858 B，面板外 pass1 差 0 px）。订正 250 §3 的初步方向：非幂等有累积压暗 + 信号自采样两个来源。`VERIFIED` / host overlay；未编译 AArch64、未进模拟器/卡、真机未测。
+> **2026-12-29 G3 画布 47 像素差异归因（波形主线）**：[250 号文档](internal/250_G3_HOST_PARITY_RENDER_PASS_RESOLUTION_2026-12-29.md) 用 `wave_core_v4` host 参考实现把同一 seed 连续渲染 15 次 = observe dump、26 次 = combo dump，均逐字节相等（`VERIFIED` / `host overlay`；输入为历史 `VERIFIED-RUN`/`emu` dump，非新模拟器运行）。47 px 差异来自 `dim_backdrop` 的 `src*55/100` 累积非幂等调暗（15 vs 26 次未收敛），不是 combo 桥 ctrl 探针；combo enter 计数 27 与 26 次的差 1 未证。下文 §0 速览中「与一次 observe 运行差 47 px，原因未定」按本条订正。真机仍未测。
 
 > **2026-12-29 41 行分发表状态转移（最新）**：[249 号文档](internal/249_AF_FIX1_DISPATCHER_STATE_TRANSITIONS_2026-12-29.md) 订正 `0x3328570` 为空 `ret` stub，定位三表写者，反推 5 个 P1/P2 handler 的 `(w19,w27)` 状态组合与默认返回码 `2`；并订正 248 号的「父调用点 +8 命中 P1/P2」为**代码布局相邻**（非同一函数）。仅 HOST 静态，无模拟器/真机/AF 改善证据。
 
