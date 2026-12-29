@@ -21,7 +21,7 @@
 **阅读顺序**：`WARNING.md`（能不能用）→ [`STATUS.md`](STATUS.md)（活状态板，一眼看现在到哪）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（详细进度）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
 > **当前状态（2026-12-29）：最新实验 combo 探针只有模拟器 `--patch` 单次 G3 证据；真机一次未上机 —— 未测。**
-> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；已对外部 AF 线索做本地 7.30 字节/反汇编静态复核（[docs/244](docs/internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)），**尚无 AF 改善证据或可上机候选**。
+> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；外部 AF 线索已做本地 7.30 字节/反汇编静态复核（[docs/244](docs/internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)），并补充 AF Fix1 的 ctx/P/Q/R 静态追踪（[docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)），**尚无 AF 改善证据或可上机候选**。
 > G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证。当前实验候选、准确读回数值与未闭合项见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md) 的 2026-12-29 速览；**本项目不宣称「已在真机显示波形」。**
 
 ---

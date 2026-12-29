@@ -5,6 +5,8 @@
 
 > **2026-12-29 后续（用户 m01671）**：当前优先级是**波形图 + 对焦/追焦优化**；新增 [244 号外部 AF 线索静态复核](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)。本轮无新模拟器/新卡/真机结果。下文 G3 仍是最近一次模拟器证据；F3 guides 与 ctrl format 复核是备选，不再列为唯一下一项。
 
+> **2026-12-29 静态追踪补充（最新）**：[245 号 AF Fix1 ctx/事件块静态追踪](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。本轮只读 Capstone，无新模拟器/新卡/真机结果；确认 `ctx=0x4b13620`、`P/Q/R` 源块的复制路径与更新泵读取方式，未证业务语义或 AF 效果。
+
 ## 0. 2026-12-29 当前状态速览（最新）
 
 > **本轮是文档/只读审计同步，没有新固件验证或真机进度。** 本节取代下方 2026-12-25 快照中的过期口径。
@@ -14,7 +16,8 @@
 - **最新模拟器证据**：combo 单次 G3，EXIT 0 / 276 s / `stop_reason=guest-time-limit`；magic `0xDEADBEEF`、rc 0、enter=27、geom_zero=27；ctrl0(`0x1B000260`)=0、ctrl1(`0x1B000264`)=1、both_zero(`0x1B000268`)=0；几何 `(w,h,stride)` 全 0；画布相对合成 seed 差 11650 px（bbox 723,182–955,231），与一次 observe 运行差 47 px，原因未定。
 - **必须一起读的限定**：G3 是 `boot --camera … --patch …` 的**运行时等价字节注入**，不是 SD 卡上 patched ffboot 的启动；`--patch` 带合成画布 seed，卡内没有该 seed。ctrl1=1 直接证明该路读回；ctrl0=0 本身不区分“写 0”和“未写”，both_zero 不是独立证据。**不能**把 11650 px 写成真机可见。
 - **AF 静态线索（2026-12-29 后续）**：外部仓库 `arrebolmedia/xh2s-cine-mod` 给出的 X-H2S 7.30 OS 三处 MOVZ 地址和 APP Fix1 地址，经本地字节核对全部吻合（原字 `0x52919415`×2、`0x52919400`、`0x540000e0`）。本地反汇编确认 Fix1 是 `b.eq 0x344837c`，NOP 后落入 `[ctx+0x3408]` 计数路径。**仅 VERIFIED 旧字/位置 + INFERRED 控制流；AF 效果未测**。社区报的 15.9→24 次/秒来自 X-S20，不能写成 X-H2S。
-- **下一步**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义，不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；F0 readout 语义未证；详见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md)、[243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
+- **上一步（已部分推进）**：纯静态追踪 AF Fix1 分支的 `[ctx+0x3408]` 读写者与 `w1==2` 语义；见 [244](internal/244_EXTERNAL_AF_INTEL_AND_STATIC_VERIFY_2026-12-29.md) 与新增 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)。本轮确认 `ctx=0x4b13620`、`P/Q/R` 经 event 0x17d1 从 `[ctx+0..0x28]` 复制得到、event 0x17de 与更新泵 `0x34476b8` 使用这些指针；未证字段语义或 AF 效果。
+- **下一步**：继续仅静态追踪 `[ctx+0x0..0x28]` 写者及 event 0x17d1 条件分支，不应用补丁、不打包、不上机。F3 构图辅助降为备选（只有 host 静态 core，无专用桥、未进卡）；详见 [245](internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)、[243](internal/243_FULL_AUDIT_AND_NEXT_CANDIDATE_2026-12-29.md) 与 [242 combo G3](internal/242_COMBO_G3_EMULATOR_2026-12-29.md)。
 - 下方 §1–§3 是 2026-12-25 版历史快照，用来保留当时证据，不应当作当前结论；当前以 [STATUS](../STATUS.md) 与本速览为准。
 
 ## 1. 四级门禁总表（2026-12-25 历史快照）
