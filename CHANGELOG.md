@@ -6,6 +6,13 @@
 
 ---
 
+## v0.3.12-wave-core-v5-fixed-backdrop — 2026-12-29（wave_core v5 固定底图幂等 AArch64 核心与桥静态绑定）
+
+- **新增证据**：新增 [`docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md`](docs/internal/252_WAVE_CORE_V5_FIXED_BACKDROP_AARCH64_2026-12-29.md)，`docs/internal/116` 追加 5 行证据表。独立新目录 `E:/AIWorkspace/cache/tmp/wave_core_v5/` 落地 docs/251 C 方案；host 编译 + 静态字节/反汇编 + host overlay 逐字节对照；无新模拟器运行、无卡镜像、无固件/DAT 改动、无真机或真实 SD 卡操作。
+- **VERIFIED（host overlay 逐字节）**：持久画布连续 30 遍逐字节等于 docs/251 C pass1 golden（SHA `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`）；scratch 尾部 4 u32 头 `[magic=0x57415635,w,h,config]` + `ow*oh*4` B 面板快照（46,600 B，总 190,831 u32 ≤ 桥 816,678 u32），无全局/静态可变状态；采样前恢复快照是关键顺序（初版采样后恢复造成 2361 px 偏差，已修）。
+- **VERIFIED（静态）**：`wave_core.bin` 7086 B ≤ 7114（余 28 B，SHA `1681869fdcf18375fd38457301ab00014999bf9e1e48743c3100afba6d5ec402`）；1682 条指令全解码、0 FP/SIMD/reloc/undef；`wave_render_rgba` `O=0x17a8` ⇒ 卡布局入口 `0x60017a8`。v5 桥变体 468 B（SHA `f0dcd7fea3d68a2b2ce47da65f5175e1ef97c8b73c3150ca6b4889c215d0050f`）相对 v4 桥仅 1 字节不同（偏移 `0x15D` `0xE1→0xF5`）；`tools/verify_v5_static.py` V5.1..V5.9 全 PASS。
+- **NOT_RUN**：模拟器 G3、卡镜像、真机显示/format/control 字/MMIO 读安全性、启动与回滚均未测；最小改动清单仅文档化，不打包、不模拟、不上机。
+
 ## v0.3.11-wave-idempotent-backdrop — 2026-12-29（波形幂等/固定底图 host 对照评估）
 
 - **新增证据**：新增 [`docs/internal/251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md`](docs/internal/251_WAVE_IDEMPOTENT_BACKDROP_HOST_EVAL_2026-12-29.md)，`docs/internal/116` 追加 3 行证据表。只读 host overlay 参考复算 + 既有 `EMULATOR ONLY` G3 dump 输入；无新模拟器运行、无补丁/卡、无固件/DAT 改动、无真机或真实 SD 卡操作。

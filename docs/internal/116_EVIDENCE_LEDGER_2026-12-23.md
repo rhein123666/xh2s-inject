@@ -398,3 +398,15 @@ magic 写回 → RGBA 画布被消费 → 画布进入 OSD 平面 → **OSD 帧�
 | 非幂等有两个独立来源（累积 `dim_backdrop` + 信号自采样面板），订正 docs/250 §3 初步方向；C 方案需 46,600 B 持久面板快照及 core `dim_backdrop`/`draw_label` 与 bridge 改动，未编译 AArch64、未进模拟器/卡、真机帧链快照语义与显示均 `未测` | VERIFIED（机制）/ NOT_RUN（实现与真机） | host 推断 / 真机 X-H2S | docs/251 §0、§3 |
 
 **本轮只读 host overlay 参考复算 + 新建 1 个评估脚本与 docs/251；未改固件/DAT、未生成补丁/卡、未运行新模拟器、未触真机或真实 SD 卡。**
+
+## 2026-12-29 追加 — wave_core v5 固定底图幂等 AArch64 核心与桥绑定（来源：docs/252）
+
+| 结论 | 等级 | 作用域 | 依据 |
+|---|---|---|---|
+| 独立新目录 `E:/AIWorkspace/cache/tmp/wave_core_v5/` 落地 `no_std` 纯整数固定底图核心：scratch 尾部 `[magic=0x57415635,w,h,config]` 4 u32 头 + `ow*oh*4` B 面板快照（layout4 1062×281 为 46,600 B，总 190,831 u32 = 763,340 B ≤ 桥给 816,678 u32），无全局/静态可变状态；首调压暗并存快照，后续在采样前恢复快照且标签仅画墨迹 | VERIFIED（源码 + host overlay） | host 静态 / 纯整数源码 | docs/252 §1；`src/lib.rs` `SNAPSHOT_MAGIC`/`SNAPSHOT_HEADER_WORDS`/`apply_backdrop`/`draw_label` |
+| Rust `cargo test --offline -j 2` 11/11 PASS；持久画布 30 遍逐字节等于 docs/251 C pass1 golden（1,193,688 B，SHA `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`），严格幂等；初版在采样后恢复快照导致 2361 px 偏差，已改为采样前恢复 | VERIFIED（host overlay 逐字节） | host overlay | docs/252 §1；`v5_fixed_backdrop_idempotent_g3_seed`；`tools/golden_v5_c_pass1.rgba` |
+| `wave_core.bin` 7086 B ≤ 7114（余 28 B），SHA `1681869fdcf18375fd38457301ab00014999bf9e1e48743c3100afba6d5ec402`；ELF `EM_AARCH64`=183、`e_entry=0x5E1A000`、0 reloc/0 undef、1682 条指令全解码、0 FP/SIMD、`wave_render_rgba` 符号 `O=0x17a8` size 620 ⇒ 卡布局入口 `0x60017a8` | VERIFIED（静态字节/反汇编） | host 静态构建产物 | docs/252 §2；`tools/verify_v5_static.py` V5.1..V5.5 PASS；`tools/g1_verify_v5.py` |
+| v5 桥变体 `bridge_v5_combo_core.bin` 468 B，SHA `f0dcd7fea3d68a2b2ce47da65f5175e1ef97c8b73c3150ca6b4889c215d0050f`；与 v4 桥（`a5cd33f0…`）仅 1 字节不同（偏移 `0x15D` `0xE1→0xF5`），`mov x16,#0x17a8`+`movk x16,#0x600,lsl#16` ⇒ `0x60017a8`，`blr x16` @`0x164`，`x0=0x6100000/x3=0x6300000/x4=0xc7626/x5=0x400069` | VERIFIED（静态字节/反汇编） | host 静态 | docs/252 §2；`tools/verify_v5_static.py` V5.6..V5.9 PASS |
+| v5 core + 桥最小改动清单仅文档化；**无新模拟器运行、无卡镜像、无真机证据**，真机显示/format/control 字/MMIO 读安全性/启动回滚全部 `未测`，不得写成真机可用或安全可刷 | NOT_RUN | 模拟器 / 真机 X-H2S | docs/252 §0、§3、§4 |
+
+**本轮 host 源码编译与静态绑定 + 新建 docs/252；未改固件/DAT、未生成补丁/卡、未运行模拟器、未触真机或真实 SD 卡。**
