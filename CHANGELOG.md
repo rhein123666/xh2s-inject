@@ -4,6 +4,16 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.35-r32-runtime-intel — 2026-12-30（第32轮补充：docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/305_G3_RUNTIME_TIMING_EVIDENCE_2026-12-30.md`（129 行 / 16,445 B，SHA `b676855a4e459f5d6fd1f7d23e98bc88b7fd363f7f5f916daaf3330f5672951b`）、`docs/internal/309_ANAMORPHIC_CONSUMERS_2026-12-30.md`（62 行 / 13,224 B，SHA `9fd007fbe98c9731037e5778ebc9e894396b84d6df3574150b4c903aed9b4123`）、`docs/internal/311_VERIFY_COST_LOCAL_CROSSCHECK_2026-12-30.md`（72 行 / 13,302 B，SHA `a8dd62009bdee5add73052d51a58f769dbc60ad00b9fc8a5bd38c26aac60c272`）；双版 `116` 各追加 305/309/311 三条摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 96→99 份；不改写旧结论；本批仅如实登记 305 既有结论，`0x1b000240` 计数器语义更正留待下一批 docs/312。
+- **docs/305 VERIFIED / INFERENCE / UNTESTED（EMULATOR ONLY / HOST / v7.30 / 真机 NOT TESTED）**：既有 B/C/D/E 产物 VERIFIED 解出 combo 桥/核心调用计数器 `0x1b000240` = 27/53/20/109（`0x1b000244` 同值、`ctrl1=1`）与终止态无最终帧写回（四轮画布 SHA `125b102f…14bcc` 恢复快照）；状态行双触发（guest `--status-every` 默认 30 s `run.rs:216` / 宿主墙钟 10 s `run.rs:251,647-649,785-855`）非指令级 trace；入口 `panel_snapshot(...,true)` 每次覆盖前帧，**不能证明此前从未完成过一次 Pass**（NOT VERIFIED）；最小只读 `XT5_WATCH_ALL=1 --watch-pcs` 六见证 PC 方案待总控批准（判据 `count(0x6001a08)>0` 曾完成 / `==0` 从未完成），不推荐 `--watch-writes`/`--trace`；本轮未启动新 G3 完整重跑，G3 仍 FAIL。
+- **docs/309 VERIFIED / CONFLICT 0 / UNTESTED（STATIC ONLY / v7.30 / 真机 NOT TESTED）**：≤`0x400 B` 有界静态判定 `0x3ad89d0` 24 B 模式索引上游分派与 `0x37806b0` 几何表六处 `ldrh` 消费者；与 AF 阈值 `0x10ba1` 仅共享通用 helper `0x17bac60`→`0x17ba9c0`，属 helper 级间接交集、非实质路径相交；**有界未进入 HDMI/LCDC 监看缩放，维持「无反挤压锚点」并终止该分支**；未平移外部地址、不输出补丁地址。
+- **docs/311 VERIFIED（静态）/ INFERENCE（对照排除强）/ UNTESTED（DOC/INTEL ONLY / EMULATOR ONLY / 外部项目不可平移）**：本机源码 `board/mod.rs:396-454,4667-4696` 与 `gicv3.rs:903-904` 确有 PR #1942 所述 `Settled::new` + `g.gic.save()` `serde_json::to_value` 每指令深比较机制，但本机 release exe（默认 `verify=0`）、既有脚本未设 `FUJIMOD_VERIFY_SETTLED`、日志 0 settled 报错 ⇒ **本轮 G3 host CPU 饱和与 PR #1942 机制「不同构」**；PR 文本 ~10k 分配/指令、98.6% CPU 与 cherry-pick `c4e943c35` 未复现，不值得为后续重跑调整该 env。
+- **门禁与边界**：EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY；G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。唯一下一步：请总控决定是否批准一次受控的最小只读观测跑（docs/305 §5 六见证 PC 方案）；不批准则以 docs/305 既有产物结论结案，不得盲跑、不得宣称 G3 PASS。不同步或等待在产的 docs/310/312/313。
+
+---
+
 ## v0.3.34-r32-static-intel-round — 2026-12-30（第32轮：docs/306–308，STATIC / DOC SYNC ONLY）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/306_FFBOOT_DYNAMIC_WRITERS_2026-12-30.md`（47 行 / 13,196 B，SHA `af533bdc0c3eb4a4a03af45d684359cad4725da4fc5280a40ac1f4d545111c70`）、`docs/internal/307_FUJIFILM_TRACKING_2026-12-30.md`（126 行 / 23,515 B，SHA `8ab2af897fe5202b1537107f2eff252cd5aed26fd0733c3627248d8f0056d661`）、`docs/internal/308_ANAMORPHIC_LOCAL_ANCHOR_2026-12-30.md`（73 行 / 10,467 B，SHA `333cae6e8e5794ee426cddfcadef14ea4552b986b4cb465ae16ea794de62ee27`）至仓库（均 UTF-8 无 BOM / LF、与项目版逐字节一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 306/307/308 三条证据摘要行（项目版 CRLF、仓库版 LF，不改写旧结论）；`docs/internal/README.md` 93→96 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步。

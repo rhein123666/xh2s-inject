@@ -1,3 +1,11 @@
+##  2026-12-30 第32轮补充（docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY）
+
+- 逐字节同步 3 份已定稿新证据文档至 `docs/internal/`，双版 `116` 各追加 305/309/311 三条证据摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 96→99 份；不改写旧结论，不登记 `0x1b000240` 语义更正（留待 docs/312）。
+- docs/305（EMULATOR ONLY / HOST / 真机 NOT TESTED）：既有 B/C/D/E 产物 VERIFIED 解出 `0x1b000240` = 27/53/20/109 与终止态无最终帧写回（画布 SHA `125b102f…14bcc`），状态行双触发非指令级 trace；入口覆盖前帧 ⇒ 历史 Pass 完成与否 NOT VERIFIED；最小只读 `XT5_WATCH_ALL=1 --watch-pcs` 六见证 PC 方案待总控批准，本轮未启动新 G3 重跑，G3 FAIL。
+- docs/309（STATIC ONLY / 真机 NOT TESTED）：几何表 `0x37806b0` 消费者与 `0x3ad89d0` 上游分派有界静态 VERIFIED，有界未进入 HDMI/LCDC 监看缩放，与 AF 阈值 `0x10ba1` 仅共享通用 helper `0x17bac60`；**维持「无反挤压锚点」并终止该分支**，CONFLICT 0。
+- docs/311（DOC/INTEL ONLY / EMULATOR ONLY / 外部项目不可平移）：本机源码确有 PR #1942 `Settled::new` 每指令深比较机制，但 release exe 默认 `verify=0` 且 G3 脚本未设 `FUJIMOD_VERIFY_SETTLED` ⇒ 本轮 G3 host CPU 饱和与该机制**不同构**；PR 文本分配量/CPU 卡死与 cherry-pick UNTESTED，不调整 verify env。
+- **门禁**：EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY；G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片；不同步在产 docs/310/312/313。
+
 ##  2026-12-30 第32轮（docs/306–308，STATIC / DOC SYNC ONLY）
 
 - 逐字节同步 3 份新证据文档至 `docs/internal/`，双版 `116` 各追加 306/307/308 三条证据摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 93→96 份；不改写旧结论。
@@ -11,6 +19,8 @@
 - 只读对比 B/C/D/E：cut 为终止瞬间单次未完成 `sample_wave_grid` 的相位，非多帧累计；guest 时间指令派生、宿主吞吐独立变化，二者非单调脱钩。
 - 完成全网格需一次不被打断的完整 Pass（298,422 px / `hist_sum=16,711,632`）+ 合成写回；线性外推 `39.6 guest s` 已否定；未解强约束仍需运行期调用/写回时序证据。
 - G3 仍 FAIL、EMULATOR ONLY、真机 NOT TESTED；未盲跑、未宣称 PASS、未外推真机或 SD 写路径；docs/internal 93 份。
+
+> 2026-12-30 第 32 轮补充（docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY / `VERIFIED` / `UNTESTED` / `INFERENCE` / `CONFLICT 0`，v7.30 / 真机 NOT TESTED）：新增 3 份内部文档 `docs/internal/305_G3_RUNTIME_TIMING_EVIDENCE_2026-12-30.md`（129 行 / 16,445 B）、`docs/internal/309_ANAMORPHIC_CONSUMERS_2026-12-30.md`（62 行 / 13,224 B）、`docs/internal/311_VERIFY_COST_LOCAL_CROSSCHECK_2026-12-30.md`（72 行 / 13,302 B，README 96→99 份）——305 VERIFIED 既有产物 `0x1b000240` = 27/53/20/109 与终止态无最终帧写回、状态行双触发非指令级 trace，历史 Pass 完成与否 NOT VERIFIED，六见证 PC 最小只读方案待批准；309 VERIFIED 几何表消费者有界未进入 HDMI/LCDC 监看缩放、仅与 AF 阈值共享通用 helper，维持「无反挤压锚点」并终止该分支；311 VERIFIED 源码机制存在但 release exe 未启用，G3 host CPU 饱和与 PR #1942 每指令深比较**不同构**（INFERENCE 强），PR 数值 UNTESTED。维持 G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；不写真机可用/可刷、不宣称 G3 PASS；305 中 `0x1b000240` 语义更正留待 docs/312。
 
 2 · 进度：已证实 / 未闭合 / 已证伪
 
