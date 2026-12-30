@@ -4,6 +4,16 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.34-r32-static-intel-round — 2026-12-30（第32轮：docs/306–308，STATIC / DOC SYNC ONLY）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/306_FFBOOT_DYNAMIC_WRITERS_2026-12-30.md`（47 行 / 13,196 B，SHA `af533bdc0c3eb4a4a03af45d684359cad4725da4fc5280a40ac1f4d545111c70`）、`docs/internal/307_FUJIFILM_TRACKING_2026-12-30.md`（126 行 / 23,515 B，SHA `8ab2af897fe5202b1537107f2eff252cd5aed26fd0733c3627248d8f0056d661`）、`docs/internal/308_ANAMORPHIC_LOCAL_ANCHOR_2026-12-30.md`（73 行 / 10,467 B，SHA `333cae6e8e5794ee426cddfcadef14ea4552b986b4cb465ae16ea794de62ee27`）至仓库（均 UTF-8 无 BOM / LF、与项目版逐字节一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 306/307/308 三条证据摘要行（项目版 CRLF、仓库版 LF，不改写旧结论）；`docs/internal/README.md` 93→96 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步。
+- **docs/306 VERIFIED / UNTESTED**：承接 docs/303 §唯一下一步，D1 `0x1801414/18`→`0x17edca0`→`0x4ceb8`→`0x4cd20` 将 `0x1800f80` 写入 `[0x81000+0x178]`（注册边 VERIFIED，非调用边）、D3 `R2=[0x296a7e0]=[回调入参 x0]`（结构传递 VERIFIED）、D4 `0x55e44`→`0x40754` 分配链、D5 `0x442a0` 对象构造、D6 `[0x98dd8]` 与 D7 `[0x2749c50]` 动态索引/邻槽读写 VERIFIED；D2 全镜像 161 条 `+0x178` LDR 后继 ≤`0x400 B` 的 `BLR/BR` 0 命中、`0x1800f80` 直接 `BL/B` 0，调用边与 `x0` 运行值 UNTESTED；B/C 与 R2 均不能收敛到排他 `0x1fdd3/4`，CONFLICT 0，维持 222 排他 / 1 有界未证达（`0x1803ba0`）、`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED、业务命名 INFERENCE、G4 BLOCKED。
+- **docs/307 VERIFIED / INFERENCE / UNTESTED**：openfugaku-tools 窗口内 6 项实质新增（N1 PR #1941 main 合并、N2 build-744c01989 prerelease、N3 PR #1943 X-T5 SD-boot parked cores、N4 PR #1918 XP5 CardHandoff/LCDC backdrop 审稿阻断项、N5 PR #1942 CLI mod-attach 两处缺陷、N6 issue #1944 X-T4 ROM 指令预算双倍计数）；AF/LUT 监看窗口内负结果；`fujimodcine.com` AF Plus+ 为非窗口内新增方法论线索。外部项目地址/补丁/DAT 不可平移到 X-H2S v7.30、真机 NOT TESTED。
+- **docs/308 VERIFIED / CONFLICT 0 / UNTESTED / INFERENCE**：7.30 本地 `0x37806b0`（外部 docs/274 字面候选，未平移）40 B 步长几何记录含 6240×4160 重复 7 次、0x400 B 切片 SHA `4367d029…8dbe2`，15 处精确 ADRP+ADD 代码引用独立印证 0x28 步长；`0x3aee0f8`/`0x1f3f0b0` 字节 VERIFIED/归属 UNTESTED，6 组关键词字面 ASCII 0 命中；与 AF/波形主线 VA 分离；**明确否定「已发现反挤压锚点」**，不证明反挤压倍率/标志或机内去挤压分支。
+- **门禁与边界**：STATIC / DOC SYNC ONLY；G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；不输出补丁地址或真机动作、不跑模拟器、不触真机/真实 SD/固件 DAT 原件/刷写路径。唯一下一步：仅按 docs/306 §4 与 docs/308 §7 的同等 ≤`0x400 B` 有界静态口径做定点闭合（或停止几何分支），在此之前维持上述门禁与口径。
+
+---
+
 ## v0.3.42-r31-g3-grid-progress-triage — 2026-12-30（第31轮：docs/304，G3 网格推进与画布恢复触发条件只读分诊）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/304_G3_GRID_PROGRESS_TRIAGE_2026-12-30.md`（81 行 / 13,595 B，UTF-8 无 BOM / LF）至仓库；双版 `116` 各追加 1 行；`docs/internal/README.md` 92→93 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 同步。

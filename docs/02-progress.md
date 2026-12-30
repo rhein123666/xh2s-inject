@@ -1,3 +1,11 @@
+##  2026-12-30 第32轮（docs/306–308，STATIC / DOC SYNC ONLY）
+
+- 逐字节同步 3 份新证据文档至 `docs/internal/`，双版 `116` 各追加 306/307/308 三条证据摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 93→96 份；不改写旧结论。
+- docs/306：`0x1800f80` 注册进 `[0x81000+0x178]`、`R2=[回调入参 x0]` 与分配/对象/槽动态索引 VERIFIED，161 条 `+0x178` LDR 后继 `BLR/BR` 0 命中、直接 `BL/B` 0 ⇒ 调用边与 `x0` UNTESTED；B/C 与 R2 均不能收敛到排他 `0x1fdd3/4`，CONFLICT 0，维持 222 排他 / 1 有界未证达、G4 BLOCKED。
+- docs/307：openfugaku-tools 窗口内 N1–N6 实质新增（PR #1941/#1943/#1918/#1942、build-744c01989、issue #1944），AF/LUT 窗口内负结果；CITED 禁平移、外部项目不可平移到 X-H2S v7.30、真机 NOT TESTED。
+- docs/308：7.30 本地 `0x37806b0` 40 B 步长 6240×4160 窗口几何表与 15 处精确引用 VERIFIED；明确否定「已发现反挤压锚点」，反挤压倍率/标志与显示路径 UNTESTED，外部地址禁止平移。
+- **门禁**：STATIC / DOC SYNC ONLY；G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。
+
 ##  2026-12-30 第31轮（docs/304，G3 网格推进只读分诊）
 
 - 只读对比 B/C/D/E：cut 为终止瞬间单次未完成 `sample_wave_grid` 的相位，非多帧累计；guest 时间指令派生、宿主吞吐独立变化，二者非单调脱钩。
@@ -5,6 +13,8 @@
 - G3 仍 FAIL、EMULATOR ONLY、真机 NOT TESTED；未盲跑、未宣称 PASS、未外推真机或 SD 写路径；docs/internal 93 份。
 
 2 · 进度：已证实 / 未闭合 / 已证伪
+
+> 2026-12-30 第 32 轮（docs/306–308，STATIC / DOC SYNC ONLY / `VERIFIED` / `UNTESTED` / `INFERENCE` / `NOT VERIFIED` / `CITED`，v7.30 / 真机 NOT TESTED）：新增 3 份内部文档 `docs/internal/306_FFBOOT_DYNAMIC_WRITERS_2026-12-30.md`（47 行 / 13,196 B）、`docs/internal/307_FUJIFILM_TRACKING_2026-12-30.md`（126 行 / 23,515 B）、`docs/internal/308_ANAMORPHIC_LOCAL_ANCHOR_2026-12-30.md`（73 行 / 10,467 B，README 93→96 份）——306 证实 `[desc+0x178]` 注册边与 `R2=[回调入参 x0]`，但 161 条 `+0x178` LDR 后继 `BLR/BR` 0 命中、直接 `BL/B` 0，B/C 与 R2 均不能收敛到排他 `0x1fdd3/4`，CONFLICT 0，维持 222 排他 / 1 未证达与 G4 BLOCKED；307 收录 openfugaku-tools 窗口内 N1–N6 与 AF/LUT 负结果，外部项目不可平移；308 证实 `0x37806b0` 40 B 步长 6240×4160 几何表与 15 处精确引用，明确否定「已发现反挤压锚点」。双版 `116` 各追加 3 条证据行，`STATUS.md`、`CHANGELOG.md`（`v0.3.34-r32-static-intel-round`）与项目侧两份跟踪器同步；**G3 FAIL、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移，不输出补丁地址或真机动作。**
 
 > 2026-12-30 第 30 轮第二批（docs/303，FFBOOT 全镜像四入口逐跳回溯与 R2/B/C 静态排他判定，`STATIC ONLY` / `VERIFIED` / `UNTESTED` / `INFERENCE` / `NOT VERIFIED`，真机 NOT TESTED）：新增 1 份内部文档 `docs/internal/303_FFBOOT_CALLER_TRACE_2026-12-30.md`（52 行 / 12,668 B，UTF-8 无 BOM / LF，README 91→92 份）：以完整 stock RAM 镜像 `ffboot.bin`（98,672,640 B / SHA `8e70038d…d1a32`）每跳 ≤`0x400 B` 有界回溯，H1 `0x1801414/18` 物化 `0x1800f80` 属注册点非调用点、H2→H2b→H2c→H2d 证实描述符 `+0x178` 落 `0x1800f80` 但调用边未闭合、H3/H4 非投放路径；`[0x28f59e8]` 33 LDR / 0 STR、动态写者 UNTESTED，161 条 `+0x178` LDR 后继 `BLR/BR` 0 命中 ⇒ `0x1800f80` 入参 `x0` 与 `R2` 无静态可证值；`B∈[0,0x7dffff]`、`C∈[1,0x20]` 同时含 `0x1fdd3/4` 与排他解 ⇒ 不可判定（UNTESTED），CONFLICT 0，维持 222 排他 / 1 有界未证达、G4 BLOCKED；双版 `116` 各追加 1 条证据行，`STATUS.md`、`CHANGELOG.md`（`v0.3.41-r30-ffboot-caller-trace`）与项目侧两份跟踪器同步；**不输出补丁地址或真机动作、不触真机/真实 SD/原件或刷写路径，真机 NOT TESTED。**
 
