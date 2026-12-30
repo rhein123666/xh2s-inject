@@ -20,9 +20,9 @@
 
 **阅读顺序**：`WARNING.md`（能不能用）→ [`STATUS.md`](STATUS.md)（活状态板，一眼看现在到哪）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（详细进度）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
-> **当前状态（2026-12-29）：最新实验 combo 探针只有模拟器 `--patch` 单次 G3 证据；真机一次未上机 —— 未测。**
-> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF Fix1 的 ctx/P/Q/R 与有界扫描见 [docs/245](docs/internal/245_AF_FIX1_CTX_STATIC_TRACE_2026-12-29.md)，写者链见 [docs/246](docs/internal/246_AF_FIX1_EVENT_17D1_WRITER_CHAIN_2026-12-29.md)，调用者 CFG 与入口订正见 [docs/247](docs/internal/247_AF_FIX1_CALLER_CFG_CORRECTION_AND_PARENTS_2026-12-29.md)：发送 wrapper `0x345aeec` 的六 qword payload 由事件 0x17d1 经 OS 接收/复制到 ctx，真实直接 BL 调用者入口为 `0x32e0a5c/0x33275b8/0x33f5e24`，并定位 7 个直接父调用；字段/状态业务语义仍未证，**尚无 AF 改善证据或可上机候选**。
-> G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证。当前实验候选、准确读回数值与未闭合项见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md) 的 2026-12-29 速览；**本项目不宣称「已在真机显示波形」。**
+> **当前状态（2026-12-30）：v5 固定底图 G3 模拟器 run B/C/D 全 FAIL（G3.1 画布停在恢复 dimmed 快照 `125b102f…14bcc` ≠ golden `1758d7ab…dc694`；run C→D 吞吐退化 2.66x）；隔离 run E 等待宿主 CPU 连续 ≤40% 条件、本批未启动；真机一次未上机 —— 未测。**
+> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF 门控字段 `0x4940588`（`u32[P+0x169a0]`）的写者与事件 `0x17e6`/`0x17d1` 下游有界静态追踪见 [docs/257](docs/internal/257_AF_FIX1_GATE_FIELD_STATIC_2026-12-29.md)、[docs/259](docs/internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md)、[docs/261](docs/internal/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md)，外部结论本地交叉核对见 [docs/267](docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md)。**0 命中 ≠ 无写者，四值（2/3/5/4）业务归属与 AF 效果/极性未证；外部 Fix1 极性方向与旧 `FIX_SPEC_730.md` 矛盾、Fix2（`36000`=`levelsens` 360.00° 电子水平角）禁止应用；尚无 AF 改善证据或可上机候选。**
+> G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证；注入固件与 SD 启动链路的差距审计见 docs/268（进行中，未同步本批）。当前三层短/中/长期计划与卡点决策见 [docs/266](docs/internal/266_SHORT_MID_LONG_TERM_ROADMAP_2026-12-30.md)，实况见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md)；**本项目不宣称「已在真机显示波形」。**
 
 ---
 
@@ -71,7 +71,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 
 | 功能 | 状态 | 说明 |
 |---|---|---|
-| **亮度波形监视器**（Waveform，叠加在取景 OSD 上） | 模拟器闭环、真机未测 | v4 实际绘制的元素：半透明深底（`src×55/100`）、1 px 琥珀边框、`#2EFF5A` 亮绿点云（Q8 密度着色 + Y 插值 + envelope 边缘提亮）、内置 5×7 `F-Log2C` 标签；源码另有 Parade / 矢量 / RGB 直方图模式。**v4 已移除广播 IRE 刻度与网格**；面板 `(723,182,233,50)` 右下留边 |
+| **亮度波形监视器**（Waveform，叠加在取景 OSD 上） | 历史 v4/v5.1 实验档曾闭环；当前 v5 固定底图 G3 FAIL（`EMULATOR ONLY`，真机未测） | 以下为历史 v4 实验档绘制元素描述，不代表当前 v5 固定底图：v4 实际绘制的元素：半透明深底（`src×55/100`）、1 px 琥珀边框、`#2EFF5A` 亮绿点云（Q8 密度着色 + Y 插值 + envelope 边缘提亮）、内置 5×7 `F-Log2C` 标签；源码另有 Parade / 矢量 / RGB 直方图模式。**v4 已移除广播 IRE 刻度与网格**；面板 `(723,182,233,50)` 右下留边 |
 | **机内自诊断遥测**（hook 命中数 / render rc / format / ctrl / 帧计数 / 版本指纹） | 设计 + 载荷已做（readout V2，492 B HUD + 336 B 桥） | 真机阶段没有它就只能盲试 |
 | **波形面板开关（门控）** | 模拟器双原型通过（A/C 两种） | 用标志位跳过渲染，避免污染画布 |
 
@@ -121,10 +121,10 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 |---|---|---|---|
 | **G1 静态** | BL 编码可反解、`replaces` 规则、区间不重叠、0 FP/SIMD、0 重定位、桥↔核机器绑定 | **PASS** | `VERIFIED` / host（selftest 8/8、20 对常量逐字解码） |
 | **G2 打包** | 整卡 < 256 MiB、与 stock 的差异全落在声明区间、逐字节 payload | **PASS**（探针卡 22/0、v4 双钩卡 34/0、v5.1 卡 33/0） | `VERIFIED` / host |
-| **G3 模拟器** | hook 命中 → 桥 → `blr` → 核执行 → 写回 magic/rc → 画布出现像素 | **执行链 PASS / 渲染 PASS（需一次性守卫）** | `VERIFIED-RUN` / 模拟器 fujimod |
+| **G3 模拟器** | hook 命中 → 桥 → `blr` → 核执行 → 写回 magic/rc → 画布出现像素 | **FAIL（v5 固定底图 run B/C/D，G3.1 画布未过；`EMULATOR ONLY`，真机未测）**；历史 v4/v5.1 实验档曾记录执行链/渲染 PASS（需一次性守卫），不代表当前 v5 固定底图 | `VERIFIED-RUN` / 模拟器 fujimod（当前详见 [docs/253](docs/internal/253_WAVE_CORE_V5_G3_EMULATOR_VALIDATION_2026-12-29.md)、[docs/258](docs/internal/258_G3_BUDGET_EXTENSION_D_WALL_LIMIT_2026-12-29.md)、[docs/264](docs/internal/264_G3_THROUGHPUT_DIAG_AND_RUN_E_2026-12-30.md)） |
 | **G4 真机** | 真机 boot 后 OSD 帧里出现波形像素 | **完全未开始（且 BLOCKED：当前无真机）** | `未测` / 真机 X-H2S |
 
-模拟器侧已闭合的六件事：
+**历史范围限定**：以下六件事仅属历史 v4/v5.1 实验档（旧 probe / 一次性守卫），**不能代表当前 v5 固定底图**；当前 v5 固定底图 G3 门禁为 **FAIL**（`EMULATOR ONLY`，真机未测）。历史 v4/v5.1 实验档的六件事：
 
 1. hook 被命中，payload 真的执行 —— 结果槽 `0x1B000100 = 0xDEADBEEF`（`VERIFIED-RUN`）。
 2. 桥 → `blr` → 波形核整链跑通，核驻留未损。
@@ -152,6 +152,8 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 | 帧结果槽 | `0x1B000120` | magic / counter / reject | `VERIFIED-RUN` / 模拟器 |
 | 门控标志 | `0x6800000` | 0 = 跳过渲染 | `VERIFIED-RUN` / 模拟器 |
 
+> **v5 固定底图补充（当前主线）**：core 7,086 B SHA `1681869fdcf18375fd38457301ab00014999bf9e1e48743c3100afba6d5ec402`、双桥 SHA `f0dcd7fea3d68a2b2ce47da65f5175e1ef97c8b73c3150ca6b4889c215d0050f`；上表 308 B 桥 / 7,114 B 核为 v5.1 plain/combo 历史值，尚无新卡镜像。
+>
 > 地址为什么会「在 RAM 里」：卡镜像从 SD 加载后，guest 仍按物理地址访问；`0x9000000`、`0x1B000100` 都在 stock 镜像跨度之外，因此 `replaces` 必须为 `null`；而 `0x6000000` 段（v4 布局的 `0xF4A000` 在镜像跨度内）必须带 stock 原字节 sha256 作为 `replaces`。这条规则是源码硬约束（`ram_patch.rs`）。
 
 ### 4.2 平台事实
@@ -187,7 +189,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 │   ├── 09-wave-limits.md      # 波形线还剩什么：8 件离线可做 + 7 件必须等真机
 │   ├── 10-af-roadmap.md       # 对焦线：真实强度、缺口、12 条"没想到"、栈/槽冲突
 │   ├── 11-slot-map.md         # 结果槽分配表：谁写哪 4 字节、magic 分离、冲突清单
-│   └── internal/              # 原始研究日志归档（13 份，含失败记录，见其 README）
+│   └── internal/              # 原始研究日志归档（56 份，含失败记录，见其 README）
 ├── src/
 │   ├── payloads/              # 可公开的小载荷源码（no_std AArch64）
 │   │   ├── control_dump.rs    # 48 B：只读 OSD control 字（探针）
@@ -215,7 +217,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 ```
 G1 静态（反汇编 + 常量逐字解码 + 内存预算）
   └─► G2 打包（整卡 diff 只允许声明区间 + replaces 规则 + 256 MiB）
-        └─► G3 模拟器（magic 写回 + 画布 sha 对比 host 参考模型）
+        └─► G3 模拟器（magic 写回 + 画布 sha 对比 host 参考模型；≥8 guest s 完整预算，当前 v5 固定底图 FAIL）
               └─► G4 真机（唯一判据：OSD 帧里真的出现波形像素）
 ```
 
@@ -237,7 +239,7 @@ G1 静态（反汇编 + 常量逐字解码 + 内存预算）
 
 ## 8. 路线图
 
-- **v0.3.0 研究基线**：波形核 + vg 桥 + hook（已到 G3 渲染闭合）
+- **v0.3.0 研究基线**：波形核 + vg 桥 + hook（历史 v4/v5.1 单次 probe，不代表当前 v5 固定底图）
 - **v0.4.0**：manifest / profiles / 门禁 / CHANGELOG 流水线化（F1、F9）
 - **v0.5.0**：机内遥测面板（F0）+ 探针卡独立成卡
 - **v0.6.0**：peaking / 构图辅助 / 遮幅（F2–F4）
@@ -260,4 +262,4 @@ G1 静态（反汇编 + 常量逐字解码 + 内存预算）
 
 ---
 
-**一句话总结**：卡是硬的（G2 33/0），模拟器是通的（画布与参考模型逐字节一致），真机是零（没上过机）。这就是全部现状，不多说一分。
+**一句话总结**：当前 v5 固定底图 G3 run B/C/D 全 FAIL（模拟器 + 宿主 CPU 争用，吞吐 2.66x 退化、画布恒为恢复快照，隔离 run E 待宿主 CPU ≤40% 条件）；历史 v4/v5.1 单次 probe 曾达参考模型逐字节一致；G3 `--patch` 不是 SD 启动验证；真机零、未测。

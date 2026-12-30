@@ -9,7 +9,7 @@
 > **Do not** copy any artifact onto an SD card. See **[WARNING.md](WARNING.md)**.
 
 > Repo name `xh2s-inject`: an injection **suite**, not a single feature.
-> First shipped feature is a live-view **waveform monitor**; the same injection framework is
+> The first target feature is a live-view **waveform monitor**; the same injection framework is
 > meant to carry focus peaking, composition guides, letterbox, an AF decision core and
 > desqueeze later (see `docs/04-roadmap.md`).
 >
@@ -17,7 +17,8 @@
 > **Fujifilm X-H2S (firmware Ver.7.30)** via **SD-card RAM-only injection** — no firmware
 > flashing, no modification of internal flash.
 
-**Status: emulator-verified; real hardware NOT tested (never booted on a camera).**
+**Status: current v5 fixed-backdrop G3 FAIL (EMULATOR ONLY; isolated run E pending host CPU <=40%); real hardware NOT tested (never booted on a camera).**
+G3 `--patch` is runtime byte injection, not SD-boot verification; AF gate field `0x4940588` writer and four-value ownership remain unproven; external Fix2 (`36000` = `levelsens` 360.00°) is forbidden.
 This project does **not** claim "the waveform is displayed on a real X-H2S".
 
 ## What it does
@@ -29,9 +30,9 @@ submit callback and renders our own RGBA canvas through the stock OpenVG upload 
 ```
 stock OSD submit callback
   H_vg = 0x179f0e8   (stock: ldr x1,[x19,#0xd0])
-   └─ replaced with BL 0x9000000 ─► bridge (308 B)
+   └─ replaced with BL 0x9000000 ─► bridge (308 B, historical v5.1 plain value)
         ├─ D-cache clean (canvas range)
-        ├─ blr  ─► wave_core (7,114 B, no_std AArch64, 0 FP/SIMD, 0 relocs)
+        ├─ blr  ─► wave_core (7,114 B historical v4/v5.1 value; current v5 fixed-backdrop core 7,086 B SHA 1681869f…c402, dual bridge SHA f0dcd7fe…500f; no new card image yet, no_std AArch64, 0 FP/SIMD, 0 relocs)
         │            draws dim backdrop / 1 px amber border / density-coloured luma cloud / F-Log2C label
         ├─ write back magic / rc / counters to 0x1B000100
         └─ restore registers, ret to the original next instruction
@@ -42,7 +43,7 @@ stock OSD submit callback
 
 | Feature | State |
 |---|---|
-| Live-view **waveform monitor** (dim backdrop, 1 px amber border, `#2EFF5A` cloud with Q8 density colouring, Y interpolation, envelope edge brightening, built-in 5x7 F-Log2C label; source also has Parade / vector / RGB-histogram modes; **v4 removed the broadcast IRE graticule and the grid**) | Emulator loop closed; **real device untested** |
+| Live-view **waveform monitor** (dim backdrop, 1 px amber border, `#2EFF5A` cloud with Q8 density colouring, Y interpolation, envelope edge brightening, built-in 5x7 F-Log2C label; source also has Parade / vector / RGB-histogram modes; **v4 removed the broadcast IRE graticule and the grid**) | Historical v4/v5.1 experiment loop closed; current v5 fixed-backdrop G3 **FAIL** (`EMULATOR ONLY`, **real device untested**) |
 | **On-camera telemetry panel** (hook hits, render rc, format, ctrl, frame counter, version fingerprint) | Payload built (HUD 492 B + bridge 336 B); never run on hardware |
 | **Panel gating** (skip rendering via a flag word) | Two prototypes pass in emulator |
 | Planned: focus peaking, composition guides, letterbox, AF decision core, fake ISO / IRE reference, desqueeze | Design / prototype only |
@@ -55,10 +56,10 @@ See [`docs/04-roadmap.md`](docs/04-roadmap.md).
 |---|---|---|
 | G1 static (BL encoding, `replaces` rule, no overlap, 0 FP/SIMD, 0 relocs) | **PASS** | `VERIFIED` / host |
 | G2 packaging (card < 256 MiB, diff only in declared ranges, byte-exact payload) | **PASS** (probe card 22/0, v4 34/0, v5.1 33/0) | `VERIFIED` / host |
-| G3 emulator (hook → bridge → `blr` → core → magic/rc write-back → canvas pixels) | **execution PASS, render PASS with a one-shot guard** | `VERIFIED-RUN` / fujimod emulator |
+| G3 emulator (hook → bridge → `blr` → core → magic/rc write-back → canvas pixels) | **FAIL** (v5 fixed-backdrop run B/C/D; G3.1 canvas unmatched; `EMULATOR ONLY`, real device untested); historical v4/v5.1 experiment only (execution PASS / render PASS with a one-shot guard) | `VERIFIED-RUN` / fujimod emulator |
 | G4 real device (waveform pixels visible in the OSD frame) | **not started — BLOCKED, no hardware** | `未测` / real X-H2S |
 
-Emulator-side highlights:
+**Historical v4/v5.1 experiment scope only** — does not represent the current v5 fixed-backdrop build, whose G3 is FAIL (see `docs/internal/253`, `258`, `264`):
 
 - magic `0xDEADBEEF` written back to `0x1B000100` — payload really executed.
 - canvas `sha256 = a1be0ba7…0fca3`, RGB difference **0 / 298,422** vs. the host reference model

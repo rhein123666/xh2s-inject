@@ -4,6 +4,36 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.26-external-fix1-crosscheck — 2026-12-30（外部 12-29 Fix1 极性 / Fix2 否定结论与本地 v7.30 静态交叉核对，STATIC ONLY）
+
+- **新增证据**：同步 [`docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md`](docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md)（122 行），两份 `116` 追加对应证据行，`docs/internal/README.md` 55→56 份，`STATUS.md`/`docs/02-progress.md` 同步。纯只读 host 静态字节 + Capstone 反汇编（APP `86c8c9f0…764f`、OS `a32a90b7…06c16`）；假设补丁 SHA 仅在 RAM 复算，未写盘、未运行模拟器/CPU 重负载、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **VERIFIED（字节/反汇编/SHA）**：本地 APP `0x3448350..0x344837c` SHA `283b24402197c6ea27c4070b200329c5705d92135cfdb8f635511d9a9ab5d7aa`，`0x3448360 e0 00 00 54` = `b.eq #0x344837c`，NOP `0xd503201f` 内存替换后 APP SHA `9a356f3842bde54499ca171071b8a4648bee862415bf48837bfc987689e92f4e` 与外部一致；`b.eq` 落入侧须连过 `[ctx+0x3408]==0`、`u32[P+4]∈{0,7}`、`s16[Q+0x1c]>1`（或 defocus 分支）才进 `0x34483a8..0x34483f0` 5 点 `2`/`0x800` 写入，fall-through `0x3448364` 仅增 hold-counter，方向与 HEAD `patches.json`「NOP=CONSERVA 测量」一致、与旧 `FIX_SPEC_730.md` 矛盾，语义极性仍 INFERENCE / UNTESTED，`0x14000007` 禁用。
+- **Fix2 禁用与粒度订正**：五处 `#0x8ca0=36000` 全在 **OS stream_00**（`0x17021fc`/`0x1702394`/`0x17024a0`/`0x17024c0`/`0x1702888`，非 APP stream_01），伴 `0x7482296b asr#46` 模 36000 与 `levelsens` @`0x1c2f4c0`，属 `360.00°` 电子水平角，**禁止应用**；本地 `0x4940588` 四值消费 `cmp w0,#2/#3/#5/#4` 与外部二值简化有粒度差异，外部 `+0x149a0` 为笔误应 `+0x169a0`。**AF 效果/极性/归属/写者/真机 UNTESTED**；外部 Unicorn 7.30 pixel-identical 仅 CITED boot-safety、不建模 AF。
+
+---
+
+## v0.3.25-short-mid-long-roadmap — 2026-12-30（短期 / 中期 / 长期三层路线图整理，PLAN ONLY）
+
+- **新增文档**：同步 [`docs/internal/266_SHORT_MID_LONG_TERM_ROADMAP_2026-12-30.md`](docs/internal/266_SHORT_MID_LONG_TERM_ROADMAP_2026-12-30.md)（226 行），`docs/internal/README.md` 54→55 份，`STATUS.md`/`docs/02-progress.md` 同步。**计划文档不追加 `116_EVIDENCE_LEDGER_2026-12-23.md`**；纯只读整理，未跑模拟器/未触真机/原件/刷写路径。
+- **内容**：整合历史 docs/100/120/122 与当前 250–267，含 §1 短期 S1–S3（G3 run E 隔离条件、AF `0x4940588` 写者方向 A/B/C、每轮证据分级与同步）、§2 中期 M1–M4、§3 长期 L1–L5、§4 历史目标作废对照、§5 三层唯一下一步、§6 卡点→计划项→准出/转向决策表（卡点 1 G3、卡点 2 AF、卡点 3 SD 启动链路、卡点 4 G4 真机）。G3 仍 FAIL、AF 归属/写者未证、Fix2 禁止应用、G4 真机 BLOCKED；卡点 3/4 属外部条件门禁不排入自动执行；不得把静态/模拟器/`CITED` 写成真机可用或安全可刷。
+
+---
+
+## v0.3.24-fujifilm-tracking-1230 — 2026-12-30（Fujifilm 12-29→12-30 增量跟踪，离线只读）
+
+- **新增证据**：同步 [`docs/internal/265_FUJIFILM_TRACKING_2026-12-30.md`](docs/internal/265_FUJIFILM_TRACKING_2026-12-30.md)（75 行），两份 `116` 追加对应证据行，`docs/internal/README.md` 53→54 份，`STATUS.md`/`docs/02-progress.md` 同步。纯离线只读检索（08:51–08:53 +08:00）；未启动模拟器、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **5 条实质新增（2 个既有仓库）**：[`arrebolmedia/xh2s-cine-mod`](https://github.com/arrebolmedia/xh2s-cine-mod) HEAD `991dd91ce08d5f95e9ea1bf78f513ea847676ee2` + `b1020dff…` 将 Fix1 极性反转为「NOP=CONSERVA 测量」并否決 Fix2「36→32 ms」（`36000` = `levelsens` `360.00°` 电子水平角）；`be26656ccbdc36aafee3044357af22252c175de9` openfugaku/Unicorn 7.30 stock 与 +Fix1 截图 pixel-identical、8 frames nonblack、无崩溃，但模拟器不建模 AF；`38843a8b26425dd617283da30155de4dc21654c3` 放弃闭源 `FUJIMOD.BIN` 改开放 `sd-boot-v1-startup --ram-patches` 手工 recipe，`.DAT` 启动不验 SD 卡交付；`SaltyFish0309/OpenGateXT5` v0.4.0 400 Hz Gyroflow `.GCSV` 边车（X-T5 v4.32）；Color Chrome Video RE / 虚拟操作者防抖概念。官方 12-29/12-30 公告/固件无新增（仍 7.31 / 2026-11-10），`ocf-archive`/fujimod.com 无新增；同仓 `FIX_SPEC_730.md` 与 HEAD `mod/patches.json` 内部矛盾，**禁止依据前者应用 Fix2**。**全部外部成果对 X-H2S 真机未测 / 不可直接平移，G3 仍 FAIL，AF 归属未证。**
+
+---
+
+## v0.3.23-g3-throughput-diag — 2026-12-30（G3 run C→D 吞吐 2.66x 退化定位与 run E 条件评估，未启动）
+
+- **新增证据**：同步 [`docs/internal/264_G3_THROUGHPUT_DIAG_AND_RUN_E_2026-12-30.md`](docs/internal/264_G3_THROUGHPUT_DIAG_AND_RUN_E_2026-12-30.md)（67 行），两份 `116` 追加对应证据行，`docs/internal/README.md` 52→53 份，`STATUS.md`/`docs/02-progress.md` 同步。纯只读日志/算术与宿主 CPU 采样；未启动 `fujimod-emulator.exe`/CPU 重负载、未改 core/patch/bridge/camera JSON/DUMP/G3.1 门禁字节、未触真机/真实 SD 卡/原件/刷写路径。
+- **VERIFIED（日志算术 + 模拟器源码）**：`wall_seconds_per_guest_second` 定义在 `emu-src/crates/emulator/src/board/run_report.rs:139`（非分析脚本）：C `468.5013613 / 4.637 = 101.03544561138668` → D `698.6133843 / 2.601 = 268.5941500576701` host s/guest s（**2.6584x**）。`first_frame` wall 0.9508x、`shooting_screen`（guest 1.442 s）wall 0.9732x，退化全在 guest 1.442 s 后（后段 `118.070219 → 526.135837` = 4.4561x）；guest 总指令/guest s 0.9419x、`pl022` 0.8221x、`imaging-resize` 0.6422x，属宿主侧每 guest 秒代价上升；墙钟截断只解释进度不足（C 46.81% / D 79.13%，G3.1 `125b102f…` ≠ golden `1758d7ab…`），不解释速率比。基线 patch/core/bridge/camera/env/DUMP 一致、`7/9` dump SHA 一致、脚本仅 3 处替换。
+- **条件决策与边界**：CPU 08:49:07 `90%`、08:51:59 `11%`，`fujimod-emulator.exe=0`；第 1 次 >40% 且同宿主 08:31–08:36 曾 68/39/58% 震荡，**未启动 run E**，无新 dump/无悬挂进程。宿主争用归因为 INFERENCE，隔离恢复 ~101 与 `--seconds` 非线性为 UNTESTED。**G3 仍 FAIL；`EMULATOR ONLY`；真机 X-H2S NOT TESTED。** 唯一下一步：连续核验 CPU ≤40% 且无模拟器进程后仅以 `OUT` 为差异执行隔离 run E，核对吞吐与 G3.1/G3.5；不得盲跑或宣称 G3 PASS。
+
+---
+
 ## v0.3.22-g3-host-load-readiness — 2026-12-30（G3 宿主负载就绪评估，未启动 run E）
 
 - **新增证据**：同步 [`docs/internal/262_G3_ENV_READINESS_OR_RUN_E_2026-12-30.md`](docs/internal/262_G3_ENV_READINESS_OR_RUN_E_2026-12-30.md)（47 行 / 6,683 B），两份 `116` 追加 262 的 3 行证据表（项目版共 509 行 CRLF，仓库版 LF），`docs/internal/README.md` 51→52 份，`STATUS.md`/`docs/02-progress.md` 同步。纯离线宿主采样与文档同步；未启动模拟器/CPU 重负载、未改 core/patch/bridge/camera JSON/DUMP/G3.1 门禁字节、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
