@@ -4,6 +4,17 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.38-r28-descriptor-fnptr — 2026-12-30（第28轮：docs/299–300，描述符链 `+0x8` 写者与 `[0x28f59e8]`/`0x17edca0` 回调分派有界交叉取证）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/299_DESCRIPTOR_FNPTR_WRITERS_2026-12-30.md`（156 行 / 23,532 B）与 `docs/internal/300_RUNTIME_SOURCE_CROSS_BOUND_2026-12-30.md`（65 行 / 11,376 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/299–300 对应 2 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 87→89 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：APP `0x3adaf18` 15 节点 ×`0x18` B 静态链 `[0x3adaf18,0x3adb080)` 节点 `+0x8` VA=`0x3adaf20+i*0x18`（i=0..14），精确页仅 `0x3ada000`/`0x3adb000`（排除 mod-2MiB 别名）；四流精确页 ADRP 命中仅 APP 63 条（OS/LAZY/PARAM 均 0），精确 `ADRP+ADD` 仅 `0x33f7c68`→`0x3adaf18` 只读登记 1 处、0 条物化 `+0x8` VA；8 B qword 14 条全为链自身 `+0x10` 下一节点链接，精确 `ADR` 1 条落 `node[6]+0xe` 数据样区；链内直接 disp MEM 0、反向 store 驱动 0、节点 `+0x8` 写者 0（OS/APP/LAZY/PARAM 均 0），7 处初筛假阳性定点复核排除；15 个落盘 `+0x8` 全为 APP 代码指针，与 `0x32a0b70`/`0x33f4e14` 的 `w1` 路径无静态连接；不可覆盖为 `0x1803b64`（四流 qword `0x1803b64` 与 ADRP `#0x1803b000` 均 0）。
+- **VERIFIED 有界（docs/300）**：`[0x28f59e8]` 精确页 `0x28f5000` + mod-2MiB 别名 7 页 334 条 ADRP 窗内 8 B qword / 4 B word32 字面量 0、33 条访问全为 64 位 LDR（OS 1 / APP 32）、0 STR / 0 指针物化、同页 70 条静态 STR 0 命中 `T`、17 B ASCII `10位十六进制,4位十六进制,\0` 格式串 0 命中；`0x17edb98` 对 `id=0x5e` 计算槽 `0x2749c48`（`+8=0x2749c50` 回调指针、`+0x10=0x2749c58` 标志），该槽、分派表 `0x25c9678` 与导入目标 `0x4ceb8` 均不在四流地址范围，四流字面量 0 且 527 条 ADRP 后继窗 0 物化/0 LDR/STR；四流对 `0x4ceb8` 直接 BL 共 3 处（均 OS，`0x17edca0` 为 `w0=0x5e`、`x1=sp+0x40`），`0x1800f80` 注册结构 `[sp+0x40]=0x1800f80`、`[sp+0x48]=0x25516d0`。
+- **UNTESTED / INFERENCE / 门禁（docs/300）**：`B`/`C` 仅守卫 `1<=C<=0x20`、`B+C<=0x7e0000`，既含 `0x1fdd3/4` 可达解也含排他解，不可静态约束/排他/证达，具体运行时值 UNTESTED；`0x4ceb8` 回call 与 `x0`、`R2=[0x296a7e0]` 均无静态可证值 UNTESTED（首 qword 作 `x0` 则 `R2=0` 属 INFERENCE/UNTESTED）；CONFLICT 0。
+- **UNTESTED / INFERENCE / 门禁**：有界 0 命中 ≠ 不存在，BSS 运行期值与 `0x3a730b4` 所在数据样区 UNTESTED；docs/286 共享表/键 = NO 仍成立、CONFLICT 0，`P=P2` 与 AF 归属 INFERENCE，两份文档均维持 222 排他 / 1 有界未证达（`0x1803ba0`）、`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED、G3 FAIL、G4 BLOCKED；不输出补丁地址、不进 G2/G3/G4、不触真机/真实 SD/刷写路径，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30。
+
+
+---
+
 ## v0.3.37-r27-registry-reverse — 2026-12-30（第27轮：docs/298，`0x2f24928` 直接调用链与 `0x1800f80`→`0x4ceb8` 注册反向有界静态取证）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/298_REGISTRY_REVERSE_BOUND_2026-12-30.md`（86 行 / 12,577 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/298 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 86→87 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
