@@ -4,6 +4,12 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.44-r34-af-const-extended — 2026-12-30（第34轮：docs/321 常量 2/4 扩展源与索引 store 有界枚举同步，DOC SYNC ONLY / STATIC ONLY / VERIFIED（有界）/ CONFLICT 0 / UNTESTED）
+
+- **文档同步（A）**：新增前核对仓库 `docs/internal/` 无同名，逐字节复制项目版 `research-history/docs/321_AF_CONST_EXTENDED_WRITERS_2026-12-30.md`（67 行 / 8,771 B / UTF-8 无 BOM / LF / SHA `aec902d37d187e4b2d53f7dd0cd18658927f5f5943bc2eedab239a769aec817a`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 按实测不含 README 的 `.md` 计数 110→111 份并补 321 索引行；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 321 一行摘要，不改写旧结论；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`「最新回合」节；不等待或同步在产的 docs/320/324/325。
+- **有界取证（B，CONFLICT 0）**：承接 docs/318 §6，APP+OS+LAZY 共 40,706 个 ≤`0x400 B` 块 / 8,510,373 条指令，常量 2/4 源扩展至同块算术/位运算/移位/查表/寄存器合并并纳入 12,774 条索引 store，8,093 条候选；`MATCH_ABS=0`/`MATCH_P_169A0=0`/索引变体=0/`CONFLICT=0`（有界 0 命中≠不存在）；正对照 `0x3327754→0x3327824` 解析 `0x4940588` 与 docs/318 一致（VERIFIED）；最接近写 `0x3304668 str w1,[x0,#0x510]`⇒`0x4928510`（差 `0x18078`，窗 SHA `b48b4423…137a`）；OS `0x161a6dc`/`0x161a6f8` 两处 `#0x3468` ±`0x400 B` 常量候选 0，LAZY 0 处，两区 `0x4940000`/`0x4b13000` 页锚点 0；直接写者未闭合、AF 归属 UNTESTED、不命名 AF/追焦状态机；G3 FAIL、222 排他 / 1 有界未证达（`0x1803ba0`）、G4 BLOCKED、AF 补丁冻结与禁止刷写建议不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。
+- **唯一下一步（C）**：按 docs/321 §6 在 ≤`0x400 B` 有界、不建全局 CFG、不命名 AF 状态机前提下，从 OS 两处与 APP 36 处 `#0x3468` 位移出发对向 `P` 写入的指针做有界 2 级别名闭合，并枚举 `0x4940000..0x4941000` 页全部宽度 1/2/4/8 静态写（含 `[Xn,Xm,{shift}]`）；在直接写者及其业务锚点被证明前 AF 名称与补丁操作继续冻结。
+
 ## v0.3.43-r34-fujifilm-tracking — 2026-12-30（第34轮：docs/322 Fujifilm 外部进展增量跟踪 14:52–15:35 窗口同步，DOC SYNC ONLY / RESEARCH / DOC ONLY / CITED）
 
 - **文档同步（A）**：新增前核对仓库 `docs/internal/` 无同名，逐字节复制项目版 `research-history/docs/322_FUJIFILM_TRACKING_2026-12-30_R34.md`（74 行 / 13,350 B / UTF-8 无 BOM / LF / SHA `45c4748b0b87c9fcc0022ca30102567f1b6e611ab3d6c57f9d9a522b370a4124`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 按实测不含 README 的 `.md` 计数 109→110 份并补 322 索引行；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 322 一行摘要，不改写旧结论；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`「最新回合」节；不等待 docs/320/321/324。
