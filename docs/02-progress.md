@@ -1,3 +1,11 @@
+##  2026-12-30 第32轮 docs/317 富士胶片/X-H2S 外部跟踪晚窗口（DOC SYNC ONLY / CITED / 只读检索）
+
+- 新增前核对仓库同名不存在，逐字节复制项目版 `317_FUJIFILM_WATCH_2026-12-30_LATE.md`（69 行 / 9,741 B / UTF-8 无 BOM / LF / SHA `12f4a482…b0060`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 105→106 份并补 317 索引行；双版 `116` 各追加 317 一行摘要（项目版 CRLF、仓库版 LF），不改写旧结论。
+- 窗口 2026-12-30 14:00–14:52 +08:00（06:00–06:52Z）：在 docs/260/276/292/307 基线上**实质新增 2 条第三方仓库 PR**——N1 openfugaku-tools PR #1879（`prores::check_dimensions` 宽/高 16–8192 且宽偶数 + 6 回归测试，修正 `board/prores.rs:158–179` 尺寸校验前渲染致 16382×8191 ≈768 MiB 临时缓冲，补 X-M5 1.30 device-graph/checkpoint 测试）；N2 PR #1945（X-E4 2.01 catalog 补 `boot_rom` 32 KiB @ `0xfff00000`，SHA `2a8b6998…7b24a4`），均未跑真机。另记 1 条 X-H2S 相关社区请求（N3 issue #1672 新评论，无代码/补丁/测试结果，反证 7.31 firmware record 与 SD boot 仍缺，不计实质新增）。
+- 官方原文无实质新增（仍 Ver.7.31 / 2026-11-10）；fujimod.com、OpenGateXT5、Camera Firmware Hacks、Fuji Rumors 无窗口内新增；`arrebolmedia/xh2s-cine-mod` 与 `ocf-archive/fujifilm-x-h2s-firmware-tools` 因 atom 超时 + GitHub core 60/h 限流未取得，按基线不变。
+- **门禁**：全部外部地址/补丁/boot_rom/DAT/卡文件禁平移到 X-H2S 7.30，上游结果≠真机可用或安全可刷；真机 NOT TESTED，G1/G2/G3 FAIL、G4 BLOCKED 不变。
+- **唯一下一步**：配额恢复后仅补查两限流仓库 HEAD 是否越过 docs/307/docs/260 基线，并留意 openfugaku-tools 是否出现 X-H2S 7.31 firmware record / SD-boot 镜像（只读元数据）。
+
 ##  2026-12-30 第32轮定稿（docs/315 R4 + docs/316 事件 `0x17e6` 指针消费同步，DOC SYNC ONLY / STATIC ONLY / EMULATOR ONLY）
 
 - 先核对仓库同名不存在，逐字节复制项目版 315（44 行 / 12,231 B / SHA `0990cf157b05d64fb4ef47c749c9a2d046b7e5633c622ed1f7386363b76530f5`）与 316（86 行 / 12,143 B / SHA `e00045c32e19b4f9e1d2d2f941c54199372e3b43ddfbc6147d27449ea9905cae`）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 103→105 份并补 315/316 索引；双版 `116` 各追加 315/316 两行（项目版 CRLF、仓库版 LF），旧结论未改写；不等待或同步在产 docs/317。
