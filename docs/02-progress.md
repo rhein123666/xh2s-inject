@@ -1,4 +1,10 @@
-# 02 · 进度：已证实 / 未闭合 / 已证伪
+##  2026-12-30 第31轮（docs/304，G3 网格推进只读分诊）
+
+- 只读对比 B/C/D/E：cut 为终止瞬间单次未完成 `sample_wave_grid` 的相位，非多帧累计；guest 时间指令派生、宿主吞吐独立变化，二者非单调脱钩。
+- 完成全网格需一次不被打断的完整 Pass（298,422 px / `hist_sum=16,711,632`）+ 合成写回；线性外推 `39.6 guest s` 已否定；未解强约束仍需运行期调用/写回时序证据。
+- G3 仍 FAIL、EMULATOR ONLY、真机 NOT TESTED；未盲跑、未宣称 PASS、未外推真机或 SD 写路径；docs/internal 93 份。
+
+2 · 进度：已证实 / 未闭合 / 已证伪
 
 > 2026-12-30 第 30 轮第二批（docs/303，FFBOOT 全镜像四入口逐跳回溯与 R2/B/C 静态排他判定，`STATIC ONLY` / `VERIFIED` / `UNTESTED` / `INFERENCE` / `NOT VERIFIED`，真机 NOT TESTED）：新增 1 份内部文档 `docs/internal/303_FFBOOT_CALLER_TRACE_2026-12-30.md`（52 行 / 12,668 B，UTF-8 无 BOM / LF，README 91→92 份）：以完整 stock RAM 镜像 `ffboot.bin`（98,672,640 B / SHA `8e70038d…d1a32`）每跳 ≤`0x400 B` 有界回溯，H1 `0x1801414/18` 物化 `0x1800f80` 属注册点非调用点、H2→H2b→H2c→H2d 证实描述符 `+0x178` 落 `0x1800f80` 但调用边未闭合、H3/H4 非投放路径；`[0x28f59e8]` 33 LDR / 0 STR、动态写者 UNTESTED，161 条 `+0x178` LDR 后继 `BLR/BR` 0 命中 ⇒ `0x1800f80` 入参 `x0` 与 `R2` 无静态可证值；`B∈[0,0x7dffff]`、`C∈[1,0x20]` 同时含 `0x1fdd3/4` 与排他解 ⇒ 不可判定（UNTESTED），CONFLICT 0，维持 222 排他 / 1 有界未证达、G4 BLOCKED；双版 `116` 各追加 1 条证据行，`STATUS.md`、`CHANGELOG.md`（`v0.3.41-r30-ffboot-caller-trace`）与项目侧两份跟踪器同步；**不输出补丁地址或真机动作、不触真机/真实 SD/原件或刷写路径，真机 NOT TESTED。**
 

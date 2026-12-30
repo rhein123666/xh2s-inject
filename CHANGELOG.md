@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.42-r31-g3-grid-progress-triage — 2026-12-30（第31轮：docs/304，G3 网格推进与画布恢复触发条件只读分诊）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/304_G3_GRID_PROGRESS_TRIAGE_2026-12-30.md`（81 行 / 13,595 B，UTF-8 无 BOM / LF）至仓库；双版 `116` 各追加 1 行；`docs/internal/README.md` 92→93 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 同步。
+- **VERIFIED-RUN + VERIFIED**：B/C/D/E 四轮 `hist_sum/56` 精确等于 `cut_row*1062+cut_x+1`，cut 百分比 57.71%/46.81%/79.13%/20.19% 与 guest 秒数非单调；`sample_wave_grid` 每次调用清零、`wave_render_rgba` 入口先恢复快照，scratch 非全量值为单次未完成 Pass 相位现场；完成需一次完整 Pass + 合成写回（0.037–0.053 guest s 静态下界，INFERENCE）。
+- **门禁**：G3 仍 FAIL、真机 NOT TESTED；未解强约束为四轮 CPU0 指令量远超单次 Pass 却无一次最终帧写回；取得运行期调用/写回时序证据前不得盲跑、不得宣称 PASS、严禁外推真机或 SD 写路径。
+
+---
+
 ## v0.3.41-r30-ffboot-caller-trace — 2026-12-30（第30轮第二批：docs/303，FFBOOT 全镜像四入口逐跳回溯与 R2/B/C 不可判定证明）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/303_FFBOOT_CALLER_TRACE_2026-12-30.md`（52 行 / 12,668 B，UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/303 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 91→92 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
