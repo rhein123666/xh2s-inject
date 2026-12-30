@@ -67,6 +67,7 @@
 - **已证伪（`docs/120` §5、`docs/02-progress.md` §4、`STATUS.md` §4）**：`loader_image` + `run_to_rec=False` 绕 boot ROM（`open.rs:684-688` 硬拒 XP5，identity 门先于该分支）；运行时 `--patch` 改代码段（`patch.rs::apply()` 只写 RAM 无 I-cache/TB 失效，Unicorn TB 缓存阻断；`docs/100` §1、`docs/37`/`38`）；平移 GFX100 II / X100VI 地址。
 - **未测（`STATUS.md:31,80-86`、`docs/02-progress.md:85-99`、`docs/115` §7.2）**：
   - SD Slot2 启动、loader/CRC/watchdog 与回滚恢复；**+52,322,352 B**（`150,999,492 − 98,672,640 B`）的卡是否被接受（社区仅验过 stock 尺寸；`docs/163:39`、`docs/02-progress.md:98`）。
+  - 订正注记（2026-12-30，`docs/277` §3）：「社区只在 stock 尺寸上验过」应订正为「X-H2S 本体未验，跨机型（X100VI ~110 MB、X-E5 ~1.03 GB）与 1 GiB 上界已有据；本项目卡仍真机未测」。本地字段自洽（`@0x1fa10` 长度 / `@0x1fa18` CRC-32 / 10 段 64 KiB 零 run）不等于真机可启动/可刷。
   - 真机 boot manifest 与载荷映射冲突：`PR #1815` 记 X-H2S 7.30 boot manifest 声明 DRAM `0x80000000 + 0x70000000`，而载荷落点 `0x6000000`/`0x9000000`/`0x9001000` 不在声明区间，SD 启动链映射未核清；`PR #1781` 记绿灯后黑屏可超 1 min、勿断电。
   - G2 打包只证明声明/逐字节/区间/哈希，**不证明 loader/MMU/启动**（`STATUS.md:56`、`docs/266` §1）。
 - **证据等级**：`已证伪`（绕行路线）+ `CODE`（`open.rs`/`patch.rs`）+ `CITED`（PR #1815/#1781）+ `未测`（接受/回滚）。

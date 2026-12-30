@@ -1,5 +1,7 @@
 # 261 — AF 门控 `P+0x169a0` 事件 `0x17e6` 下游指针消费有界静态追踪（第 18 轮）
 
+> **勘误/作废注记（第21轮，依据 docs/270 与 docs/275，STATIC ONLY）**：本文 §1 表中 P3+`0x169a0`=`0x48ec1d0` 为算术笔误，已作废，正确值 `0x480c1d0`（`0x47f5830+0x169a0`）。
+> **勘误/作废注记（续）**：§6「P=P2（⇒`0x4940588`）仅为静态三候选之一（INFERENCE）」的「静态三候选/三选一」表述已作废——三个独立 caller 谁最后发 `0x17d1` 谁写 `u64[ctx+0x3468]`；P=P2 仍 INFERENCE，AF 补丁冻结。
 > 口径：**STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED**。只读字节与反汇编，未跑模拟器/未补丁/未打包/未触碰真机、真实 SD 卡、固件 DAT 原件或刷写路径，未提交/推送 GitHub。证据等级严格分 `VERIFIED`（静态字节 + 反汇编）、`INFERENCE`（静态指针链 + 运行时参数假设）、`UNTESTED`（真机未经证实）、`CITED`（引用既有文档）。
 > 前置：`research-history/docs/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md`（§3/§5/§6）与 `research-history/docs/257_AF_FIX1_GATE_FIELD_STATIC_2026-12-29.md`。
 

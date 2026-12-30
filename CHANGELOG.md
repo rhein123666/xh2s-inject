@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.30-r22-static-crosscheck — 2026-12-30（G3 吞吐源码成因、外部 RE/功能借鉴与 AF P 父上下文，docs/272–275）
+
+- **新增/同步证据**：同步 [`docs/internal/272_G3_THROUGHPUT_SOURCE_STATIC_2026-12-30.md`](docs/internal/272_G3_THROUGHPUT_SOURCE_STATIC_2026-12-30.md)（86 行）、[`docs/internal/273_ARREBOL_RE_AF_CROSSCHECK_2026-12-30.md`](docs/internal/273_ARREBOL_RE_AF_CROSSCHECK_2026-12-30.md)（76 行）、[`docs/internal/274_EXTERNAL_FEATURE_REUSE_SCOPE_2026-12-30.md`](docs/internal/274_EXTERNAL_FEATURE_REUSE_SCOPE_2026-12-30.md)（182 行）、[`docs/internal/275_AF_P_PARENT_CONTEXTS_STATIC_2026-12-30.md`](docs/internal/275_AF_P_PARENT_CONTEXTS_STATIC_2026-12-30.md)（69 行），均 UTF-8 无 BOM/LF；257/261/263 两版标题下各追加 2 行中文勘误（不删原文）；仓库版 268 补同步 `r21-sd-protocol` 的 `docs/277 §3` 订正行；两份 `116` 追加本批 VERIFIED/CITED 关键条目（≤15 行，含真机 NOT TESTED）；`docs/internal/README.md` 59→63 份，`STATUS.md`/`docs/02-progress.md` 同步；首页门禁 DO NOT USE / L4「永不自动刷写」/「实验卡≠可用」保持不变。未跑模拟器/未触真机、真实 SD 卡、固件 DAT 原件或刷写路径。
+- **VERIFIED / INFERENCE（STATIC ONLY / `EMULATOR ONLY`）**：docs/272 计时口径无缺陷；CPU 争用 INFERENCE、VEH 4 MiB/fault 与 5×128 MiB TCG 内存压力及 TB 失效放大机制 VERIFIED/触发 UNTESTED，排除日志/PNG/SD/spin/Dynarmic；三条宿主侧最小缓解候选不改 guest 语义与门禁。docs/273 12 条 VERIFIED 编码/局部流 + 1 条 CONFLICT（外部 `+0x149a0`→`+0x169a0`），Fix1 `0x3448360 e0 00 00 54` NOP 后落 `0x3448364` 绕过失效路径、外部旧 caveat 证伪、业务归属 INFERENCE/UNTESTED，`0x14000007` 禁用，外部 SD RAM 小补丁路线零可平移。
+- **CITED / VERIFIED / UNTESTED（STATIC ONLY / v7.30 / 真机 NOT TESTED）**：docs/274 9 项功能外部借鉴矩阵 CITED/禁平移，反挤压官方无内建且无公开 RE 锚点，订正外部 `0x1d1dd88` 为 X-T5 旧锚点、7.30 候选 `0x1f3eaa8`/count=4/chokepoint `0x169b750`，PLAN ONLY；docs/275 7 个父入口 BL=0/B=0/qword=1 分属 7 父函数与 T1/T2/T3 三不交簇，三路独立触发路径、有界窗口未发现单一分派器（UNTESTED），P=P2 仍 INFERENCE、AF 补丁冻结；旧「静态三选一」作废→三个独立 caller，P3 笔误→`0x480c1d0`。**G3 仍 FAIL、AF 补丁冻结、真机 X-H2S NOT TESTED；唯一下一步 ≤`0x400 B` 有界回溯表驱动派发器 + 隔离 run E 前置采样。**
+
+---
+
 ## v0.3.29-g3-checker-and-run-e-gate — 2026-12-30（只读 G3 准出校验器 + 隔离窗口 6 次采样未启动 run E，docs/269）
 
 - **新增证据与工具**：同步 [`docs/internal/269_G3_ISOLATED_RUN_E_2026-12-30.md`](docs/internal/269_G3_ISOLATED_RUN_E_2026-12-30.md)（44 行）与只读离线校验器 [`tools/check_g3_pass.py`](tools/check_g3_pass.py)（359 行，21 项，`python tools/check_g3_pass.py <run_dir>`，PASS=0/FAIL=1；`tools/README.md` 增用法行），两份 `116` 追加对应证据行，`docs/internal/README.md` 57→59 份，`STATUS.md`/`docs/02-progress.md`/`README.md` 同步。纯只读宿主采样与离线校验；未启动模拟器/CPU 重负载、未改门禁脚本或 core/patch/bridge 字节、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。

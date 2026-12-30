@@ -1,5 +1,7 @@
 # 263 · AF 目标字 0x4940588 的下游别名写者 / 常量作者反向回溯 / 事件 0x17de 接收端有界静态核对（2026-12-30）
 
+> **勘误/作废注记（第21轮，依据 docs/270 与 docs/275，STATIC ONLY）**：本文 §1 表中 P3+`0x169a0`=`0x48ec1d0` 为算术笔误，已作废，正确值 `0x480c1d0`（`0x47f5830+0x169a0`）。
+> **勘误/作废注记（续）**：§4/§5/§6「P 在静态上为三选一（INFERENCE）」及 §6 唯一下一步的「三选一」表述已作废——三个独立 caller（C1 `0x32e0a5c`/C2 `0x33275b8`/C3 `0x33f5e24`）谁最后发 `0x17d1` 谁写 `u64[ctx+0x3468]`；P=P2 仍 INFERENCE。
 > **口径**：STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED。未跑模拟器、未补丁、未打包、未触碰真机/真实 SD 卡/固件 DAT 原件/刷写路径、未提交或推送 GitHub、未改 `CONTINUOUS_TASKS.md`、`PROJECT_STATE.md` 或 116 证据表。不建全局 CFG；所有窗口上限、起点数、排除条件显式列出。
 > **证据等级**：`VERIFIED` = 本轮落盘字节/Capstone 5.0.7 反汇编可直接复查的静态事实；`INFERENCE` = 基于既有静态链与窗口的推断（含 P=P2）；`UNTESTED` = 需运行期/真机或未加载切片才能判定。
 > **承接**：`docs/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md` §6「替代有界方向」A/B/C；前置 `docs/257`、`docs/259`、`docs/245/246`。
