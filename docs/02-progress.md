@@ -1,3 +1,10 @@
+##  2026-12-30 第32轮补充（docs/313，ARTIFACT AUDIT ONLY / EMULATOR ONLY / DOC SYNC ONLY）
+
+- 逐字节同步 docs/313（97 行 / 16,267 B / SHA `23a6ec73…5ba1`，UTF-8 无 BOM / LF），双版 `116` 各追加 313 摘要行，`docs/internal/README.md` 100→101 份；不改写旧结论，不改 docs/306，不同步在产 docs/314。
+- VERIFIED：B/C/D/E 四轮画布 dump SHA 全同 dimmed 恢复快照 `125b102f…14bcc`（≠ C pass1 golden `1758d7ab…dc694`）；scratch `hist_sum`/cut 仅为末次 `sample_wave_grid` 单次未完成 Pass 相位，与 guest 秒、墙钟吞吐、CPU0 指令量非单调脱钩，吞吐差异不决定终态；写头后 26/52/19/108 次入口每次 `panel_snapshot(...,true)` 恢复快照覆盖前帧，末次均停在 `sample_wave_grid`，无独立提交路径。
+- **H1「从未完成一次 Pass」= CONFLICT（VERIFIED 反证）**：头仅由 `wave_render_rgba` 的 `matched=false && rc==0` 分支写入，`0x400069 = Luma` 唯一 `rc==0` 在 `lib.rs:894`（完整 Pass + 合成写回之后）⇒ 至少首入口完成过一次完整 Pass + 写回；**H2「完成但被下次入口恢复快照覆盖」= VERIFIED（机制与终态）/ UNTESTED（完成次数与紧邻末次前是否刚完成）**。
+- **门禁**：G3 FAIL（G3.1 FAIL、G3.5 `dump-1b000240` FAIL、其余 8 项 PASS）、222 排他 / 1 未证达（`0x1803ba0`）、G4 BLOCKED、真机 NOT TESTED 均不变；唯一下一步为 docs/305 §4 六见证 PC 最小只读取证（若获授权），不宣称 G3 PASS、不外推真机。
+
 ##  2026-12-30 第32轮更正（docs/312，DOC CORRECTION / DOC SYNC ONLY）
 
 - 按 `AGENTS.md:19`「先标作废再更新证据总表和任务清单」，以 docs/312 §2 旧原文片段定位完成 C1–C5 标作废并补新值（项目/仓库 `docs/304`、`CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`），5/5 旧片段实存落点；双版 `116` 各追加 312 摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 99→100 份；逐字节复制 docs/312（104 行 / 13,392 B / SHA `20596d67…769697`）至 `docs/internal/`。

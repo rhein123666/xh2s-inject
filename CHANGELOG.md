@@ -4,6 +4,15 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.37-r32-scratch-cut-compare — 2026-12-30（第32轮：docs/313，四轮 B/C/D/E scratch cut 与画布终态对照，ARTIFACT AUDIT ONLY / EMULATOR ONLY / DOC SYNC ONLY）
+
+- **新增/同步证据**：逐字节复制项目版 `research-history/docs/313_SCRATCH_CUT_CANVAS_COMPARE_2026-12-30.md`（97 行 / 16,267 B，SHA `23a6ec73db87f274a35c1a148666ff78ab3be04040abca1e63136063b2ee5ba1`，UTF-8 无 BOM / LF，新增前核对同名仓库文件不存在）至仓库 `docs/internal/`；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 313 一行摘要，不改写旧结论；`docs/internal/README.md` 100→101 份（实测 101 个不含 README 的 `.md`）；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」节。
+- **docs/313 VERIFIED / CONFLICT（H1 反证）/ UNTESTED（H2 次数）**：四轮 `dump-6100000.bin` 画布 SHA 全同 dimmed 恢复快照 `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc`（≠ C pass1 golden `1758d7ab…dc694`，差 11,365/298,422 px）；`hist_sum` 9,644,488 / 7,823,144 / 13,224,232 / 3,373,944（57.7112% / 46.8126% / 79.1319% / 20.1892%）为末次 `sample_wave_grid` 单次未完成 Pass 相位，与 guest 秒 3.0/4.637/2.601/8.0、墙钟 213.17/468.50/698.61/636.71 s、CPU0 指令 46.42/42.23/52.92/38.95M 非单调脱钩，**吞吐差异不决定终态**；写头后 26/52/19/108 次入口每次 `panel_snapshot(...,true)` 恢复快照覆盖前帧，四轮末次均停在 `sample_wave_grid`，`os_commit/frame` 桥 0 命中无独立提交路径。
+- **两假说判定**：**H1「从未完成一次 Pass」= CONFLICT（VERIFIED 反证）**——头 `WAV5/1062/281/0x400069` 唯一由 `wave_render_rgba` 的 `matched=false && rc==0` 分支写入，`0x400069 = Luma` 唯一 `rc==0` 路径在 `lib.rs:894`（位于 `:840` 完整 298,422 px Pass、`:847-892` 合成与 `:893 draw_label` 之后），故四轮至少各有一次（首入口）完整 Pass + 合成写回；**H2「完成但被下次入口恢复快照覆盖」= VERIFIED（机制与终态）/ UNTESTED（完成 Pass 具体次数、紧邻末次前是否刚完成一次）**，恢复动作抹掉前帧证据，不能把「末帧=dimmed」错读为「全程零完成」。
+- **门禁与边界**：G3 FAIL（G3.1 FAIL、G3.5 `dump-1b000240` FAIL、其余 8 项 PASS）、222 排他 / 1 未证达（`0x1803ba0`）、G4 BLOCKED、真机 NOT TESTED、历史 Pass 完成与否 UNTESTED 均不变；DOC SYNC ONLY，未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片；不等待或同步在产的 docs/314，不改 docs/306。唯一下一步：若获授权，按 docs/313 §5 做 docs/305 §4 六见证 PC 最小只读取证（`XT5_WATCH_ALL=1 --watch-pcs 0x60017a8,0x6000334,0x60009a4,0x6001a08,0x9000164,0x9000178`），不引入 `FUJIMOD_VERIFY_SETTLED` 变更、不重跑本对照、不宣称 G3 PASS、不外推真机。
+
+---
+
 ## v0.3.36-r32-counter-correction — 2026-12-30（第32轮更正：docs/312，标作废旧结论 + 同步证据，DOC CORRECTION / DOC SYNC ONLY）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/312_COMBO_COUNTER_CORRECTION_2026-12-30.md`（104 行 / 13,392 B，SHA `20596d67cd3fd5d7c9e18dacedf5b175779ace6069b3d19a8aadea02f8779697`，UTF-8 无 BOM / LF，同名不存在）至仓库；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/312 摘要行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 99→100 份（实测 101 个 `.md` 含 README）；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」节。
