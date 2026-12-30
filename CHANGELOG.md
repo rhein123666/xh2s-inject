@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.35-r25-os-bss-closure — 2026-12-30（第25轮：docs/295 两份，OS BSS 注册表闭包与 `0x1803b64` 间接注册链有界取证）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/295_OS_BSS_REGISTRY_CLOSURE_2026-12-30.md`（114 行 / 15,839 B）与 `docs/internal/295_INDIRECT_REGISTRY_1803B64_2026-12-30.md`（91 行 / 11,210 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 295 两份两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 82→84 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：295 OS BSS 登记表 `0x28ad9e0` 精确 21 条 ADRP 引用（OS 15 ADRP+ADD + 6 直接 `[x,#0x9e0]`、APP 0），核心区 `[0x17b50fc,0x17b5820)` 23 条表内 MEM，**无经 `+0x10` 指针回写 `[0x3adaf18]`**、**无 `+0xc` 传播到 `0x4c90d08`/`0x4a5cce8` 的 `w1`**，docs/286 共享表/键 = NO 仍成立、CONFLICT 0；295 间接注册链四流 8B qword / 精确 ADRP 页 `0x1803b000` / 精确 ADR 均 0，111 邻域 ≤0x400 B 窗无间接构造，**新发现 APP 两处直接 BL `#0x1803b64`**（`0x2d56c30` 排他 `B=0xa3,C=1`，`0x2f24d18` 实参 OS BSS `[0x29e3584]`/`[0x29e3588]` 有界未证达）。
+- **UNTESTED / INFERENCE / 门禁**：`0x17b516c blr x0` 间接析构目标、`0x17b5540` 的 `x20` 来源、二跳以上传播、`0x2f24d18` 运行时 BSS 值与三邻域 BLR 目标均 UNTESTED（有界 0 命中 ≠ 不存在）；`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED，维持 222 排他 / 1 有界未证达，兄弟 `0x1803aec` 唯一调用者 `0x162b508` CONFLICT 假设维持；`P=P2` 与 AF/「照片 LUT 两槽选择」归属 INFERENCE；G3 FAIL、G4 BLOCKED、AF 冻结，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30，不输出补丁地址、不进 G2/G3/G4、不触真机/真实 SD/刷写路径。
+
+---
+
 ## v0.3.34-r24-t3-lazy-lut-bound — 2026-12-30（第24轮：docs/292–294，T3 LAZY/PARAM/OS 入口边界与 LUT 14→1 有界收敛）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/292_T3_LAZY_OS_BOUNDARY_2026-12-30.md`（124 行 / 14,947 B）、`docs/internal/293_LUT_14_ENTRIES_BOUND_2026-12-30.md`（96 行 / 17,536 B）、`docs/internal/294_LUT_1803BA0_SOURCE_BOUND_2026-12-30.md`（120 行 / 17,608 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 292–294 四条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 79→82 份；`STATUS.md` 与 `docs/02-progress.md` 同步，项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 记录提交哈希与唯一下一步。
