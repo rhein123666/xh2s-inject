@@ -1,3 +1,15 @@
+## v0.3.46-r34-1803ba0-entry-closure — 2026-12-30（第34轮：docs/324 `0x1803ba0` 入口有界定点追查与命令码绑定同步，DOC SYNC ONLY / STATIC ONLY / VERIFIED_STATIC）
+
+- **文档同步（A）**：新增前核对仓库 `docs/internal/` 无同名，逐字节复制项目版 `research-history/docs/324_1803BA0_ENTRY_CLOSURE_2026-12-30.md`（60 行 / 10713 B / UTF-8 无 BOM / LF / SHA `526854bbf5940c27b2912cbee8e23c288d60def4f2ade521dd061060becff2d8`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 按实测不含 README 的 `.md` 计数 111→113 份并补 324 索引行；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 324 一行摘要（项目版 CRLF、仓库版 LF，不改旧结论）。
+- **有界结论（B，VERIFIED_STATIC / 条件见证）**：`0x1803ba0` 入口有界定点追查与命令码绑定（STATIC ONLY / X-H2S v7.30 / VERIFIED_STATIC / 真机 NOT TESTED）：第二道相等门 `0x2f24be0`（窗 SHA `714af7ccfabd8d6b2e0e5c1f8e6cb5d8f70ff74667ada3e5f9c1a5a7bebba7c4`）解析 `[0x28f59e8]` 字符串并强制相等门 `[0x29e3584]`(B)/`[0x29e3588]`(C)，确认 `0x1803ba0` 参数 `w0=[0x29e3584]+k (0<=k<C)`；`0x1803b64` 仅 2 处 BL（`0x2d56c30` 排他解、`0x2f24d18`），`0x2f24d18` 唯一直接调用者 `0x2f24be0`、后者唯一直接调用者 `0x2f2cdfc`（窗 SHA `53e2e8dcee91c244d0005f905c75f1935fcaaca9253d19504130ec331f6bb94c`）；跳表索引 432 ⇒ 命令码 `0xd1b1` 经 `[0x29dcbcc]` 分派至 `0x2f24be0`；条件见证：若运行时 `[0x28f59e8]` 为 `000001fdd3,0001,...` 且 `[0x29dcbcc]=0xd1b1` 触发，则 `0x1803ba0` 写 `[0x23dbc30]=0x1fdd3`（非运行时证明）；222 排他 / 1 有界未证达（`0x1803ba0`）、G3 FAIL / G4 BLOCKED / 真机 NOT TESTED 不变。 唯一下一步：在 APP 内对 `[0x29dcbcc]` 与 `[0x28f59e8]` 写者做 ≤`0x400 B` 有界定点追查（docs/326 已在产）。
+- **门禁与唯一下一步（C）**：DOC SYNC ONLY / STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED；222 排他 / 1 有界未证达（`0x1803ba0`）、G3 FAIL / G4 BLOCKED 不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。唯一下一步：追 `[0x29dcbcc]` 与 `[0x28f59e8]` 写者（docs/326 已在产）。
+
+## v0.3.45-r34-task5e-x0 — 2026-12-30（第34轮：docs/320 任务 `0x5e` `x0` 包装层同步，DOC SYNC ONLY / STATIC ONLY / VERIFIED / UNTESTED）
+
+- **文档同步（A）**：新增前核对仓库 `docs/internal/` 无同名，逐字节复制项目版 `research-history/docs/320_TASK5E_X0_BINDING_2026-12-30.md`（33 行 / 8326 B / UTF-8 无 BOM / LF / SHA `6112fd0fe53ff6e2a259b7a9491d7e6be861692445929ef47a6675d5056e9b84`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测计数 111→113 份并补 320 索引行；双版 `116` 各追加 320 一行摘要（项目版 CRLF、仓库版 LF，不改旧结论）。
+- **有界结论（B，CONFLICT 0）**：任务 `0x5e` 记录 `[+0x198]→[+0x178]` 线程启动包装层实参与 `x0` 最终绑定有界追踪（STATIC ONLY / X-H2S v7.30 / VERIFIED / UNTESTED / 真机 NOT TESTED）：包装层 VERIFIED 闭合——`0x560c0 ldr x1,[x19,#0x178]`、`0x560c4 ldr x0,[x19,#0x198]`、`0x560c8 blr x1`（窗 SHA `62cfa0d144a217...377`）；入口 `0x4ce78..0x4ce88` 传 `x20=0x74490+(id-1)*0x230`；`0x442a0` 存 `0x5609c` 与 `0x81000`，`0x45320` 经每 CPU `0x456b8` 当前对象 `blr x1`；**运行期对象恒等 `0x81000` 的 1 跳 UNTESTED**，故 `0x1800f80` 运行期 `x0` 最终绑定 NOT VERIFIED；CONFLICT 0，222 排他 / 1 有界未证达（`0x1803ba0`）与 G4 BLOCKED、真机 NOT TESTED 不变。 唯一下一步：追 `0x456b8` 每 CPU 当前对象槽一层静态写者与 `0x45320` 的函数指针来源。
+- **门禁与唯一下一步（C）**：DOC SYNC ONLY / STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED；222 排他 / 1 有界未证达、G4 BLOCKED 不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。唯一下一步：追 `0x456b8` 每 CPU 当前对象槽一层静态写者与 `0x45320` 的函数指针来源。
+
 # CHANGELOG
 
 本项目同时记录**版本**与**证据等级变更**。结论被推翻时**不删旧条目**，只加「已证伪 / 作废」注记 —— 这是刻意的：错过的路也是结果。
