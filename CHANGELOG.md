@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.34-r24-t3-lazy-lut-bound — 2026-12-30（第24轮：docs/292–294，T3 LAZY/PARAM/OS 入口边界与 LUT 14→1 有界收敛）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/292_T3_LAZY_OS_BOUNDARY_2026-12-30.md`（124 行 / 14,947 B）、`docs/internal/293_LUT_14_ENTRIES_BOUND_2026-12-30.md`（96 行 / 17,536 B）、`docs/internal/294_LUT_1803BA0_SOURCE_BOUND_2026-12-30.md`（120 行 / 17,608 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 292–294 四条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 79→82 份；`STATUS.md` 与 `docs/02-progress.md` 同步，项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 记录提交哈希与唯一下一步。
+- **VERIFIED 有界**：docs/292 LAZY/PARAM 22,131,168 B 三页 ADRP 0、6 qword 字面量 0；OS `0x185d974` 入口 ≤0x400 B 与直调 `0x17b52ac` ≤0x200 B 对 `[0x3adaf18]` 0 store，仅登记指针到 OS BSS 表 `0x28ad9e0`，docs/286 NO 未推翻、CONFLICT 0；docs/293 223 入口中 222 处静态排他 `0x1fdd3/4`（13 处表值 ∈ `[0x0074f05d,0x0075da60]` 与加数上界收敛），仅 `0x1803ba0` UNTESTED；docs/294 `0x1803b64` 入口 `x0={u32 base,u32 count,u8 *src}` VERIFIED、OS 全像 0 处 `bl/b #0x1803b64`。
+- **UNTESTED / INFERENCE / 门禁**：APP BSS `[0x3af2000,0x4ff7000)` 落盘无字节、OS BSS 表 `0x28ad9e0` 后续读者回写、12 处邻域 `blr` 运行时目标均 UNTESTED；`0x1803ba0` 仅可证 `C!=0`、`((B+C) mod 2^32)<=0x7e0000`，存在排他解也存在含两 id 的解 ⇒ 无法收敛排他；`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED、`P=P2` 与 AF/「照片 LUT 两槽选择」归属 INFERENCE；G3 FAIL、G4 BLOCKED、AF 冻结，真机 X-H2S NOT TESTED；不输出补丁地址、不进 G2/G3/G4、不触真机/真实 SD/刷写路径。
+
+---
+
 ## v0.3.33-r23-t3-writer-lut-bound — 2026-12-30（第22轮第三批增补：docs/290–291，T3 索引写者闭包与动态 id 上界回溯）
 
 - **新增/同步证据**：补同步 `docs/internal/290_T3_INDEX_WRITER_CLOSURE_2026-12-30.md`（84 行 / 14,532 B）与 `docs/internal/291_LUT_DYNAMIC_ID_UPPER_BOUND_2026-12-30.md`（109 行 / 16,398 B，SHA256 `7f21e8904cbc3da7639b4fdf8e66b6aa2c79f97f627a848e07529f9dea636862`），均 UTF-8 无 BOM/LF、与项目版字节级一致；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各再追加 290/291 两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 77→79 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 同步。
