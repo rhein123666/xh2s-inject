@@ -4,6 +4,29 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.29-g3-checker-and-run-e-gate — 2026-12-30（只读 G3 准出校验器 + 隔离窗口 6 次采样未启动 run E，docs/269）
+
+- **新增证据与工具**：同步 [`docs/internal/269_G3_ISOLATED_RUN_E_2026-12-30.md`](docs/internal/269_G3_ISOLATED_RUN_E_2026-12-30.md)（44 行）与只读离线校验器 [`tools/check_g3_pass.py`](tools/check_g3_pass.py)（359 行，21 项，`python tools/check_g3_pass.py <run_dir>`，PASS=0/FAIL=1；`tools/README.md` 增用法行），两份 `116` 追加对应证据行，`docs/internal/README.md` 57→59 份，`STATUS.md`/`docs/02-progress.md`/`README.md` 同步。纯只读宿主采样与离线校验；未启动模拟器/CPU 重负载、未改门禁脚本或 core/patch/bridge 字节、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **VERIFIED（HOST 采样 + 条件决策）**：08:58:51–09:04:12 CST 间隔 60 s 共 6 次 `Win32_Processor.LoadPercentage` = **76/57/25/56/74/49%**，6 次 `fujimod-emulator.exe` 均无；最大连续 ≤40% 计数仅 1，未达「连续 3 次 ≤40%」隔离条件，**严格未启动 run E**（无 `run_g3_v5core_e.sh`/目录、无新 dump/RESULT/SHA/吞吐/cut、无悬挂进程）。既有基线仍为 run D `RESULT=FAIL`（`wall-clock-limit`、268.5941500576701 host s/guest s、G3.1 `125b102f…14bcc` ≠ golden `1758d7ab…dc694`、G3.5 5/6、cut row 222/x=382、`hist_sum=13224232`）。
+- **只读校验器回归**：`check_g3_pass.py` 仅读取 run 目录 RESULT.md/stdout.log/timing.txt/dump-*.bin，按 docs/268 §3.4/docs/266 §6.1 精确值核对 G3.1–G3.5 与吞吐；run B/C/D 回归全 FAIL、无待确认 SHA；`EMULATOR ONLY`，PASS 不等于 G4 真机证据。**G3 仍 FAIL；真机 X-H2S NOT TESTED。**
+
+---
+
+## v0.3.28-gap-audit — 2026-12-30（「SD 卡注入固件」差距审计，docs/268，离线只读）
+
+- **新增文档**：同步 [`docs/internal/268_INJECTION_FIRMWARE_GAP_AUDIT_2026-12-30.md`](docs/internal/268_INJECTION_FIRMWARE_GAP_AUDIT_2026-12-30.md)（192 行，只读差距审计/综述，**不追加 116**），两份 `116` 追加核心审计结论行，`docs/internal/README.md` 56→57 份，`STATUS.md`/`docs/02-progress.md`/`README.md` 同步并修正首页过时「docs/268（进行中，未同步本批）」指针。未跑模拟器、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **核心口径**：前任「唯一可交付版本/可交付」（docs/214:10、217:19,44、219:32）仅对应 G1/G2 自检 + 模拟器 `boot --camera … --patch …` 运行时等价字节注入（附卡内不存在的 1,193,688 B 合成画布 seed），**不是** SD 启动 patched ffboot；当前只能称「**离线研究用 combo 实验卡 + G3 FAIL + AF 未证 + 真机未测**」，不构成可刷机包。v5 core 7,086 B `1681869f…c402`、v5 桥 `f0dcd7fe…500f`、补丁 `69052f04…e732`、V5.1..V5.10 静态门全 PASS，但 v5 G3 run B/C/D 全 FAIL；`card_out_r2` 标 SUPERSEDED；SD 启动接受/回滚、loader/CRC/watchdog、AF 效果与 G4 真机全部未测。§3.4 给出 G3.1–G3.5 精确准出数值口径。
+
+---
+
+## v0.3.27-af-state-alias-static — 2026-12-30（AF 目标字别名写者/常量作者/事件 `0x17de` 有界静态核对，docs/263）
+
+- **新增证据**：同步 [`docs/internal/263_AF_STATE_ALIAS_WRITERS_STATIC_2026-12-30.md`](docs/internal/263_AF_STATE_ALIAS_WRITERS_STATIC_2026-12-30.md)（67 行），两份 `116` 追加对应证据行，`docs/internal/README.md` 56 份计数更新与 3 行入口表之一，`STATUS.md`/`docs/02-progress.md`/`README.md` 同步。`STATIC ONLY` / X-H2S v7.30 / 真机 NOT TESTED；未跑模拟器、未补丁/打包、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **VERIFIED（有界静态负结果）**：方向 A `0x344e734..0x344fc8c` 四分支体 83 条 store 与一级被调对 `T=P+0x169a0` 派生 store 0 命中（写 2 归 Q+0：`0x344e9b0`、`0x344af18`、`0x344c158`）；方向 B 1,328 个常量作者候选 0 命中；方向 C 事件 `0x17de`（`0x3447280..0x344729c` SHA `8f983632…47f3`）→ OS `0x17eecb8..0x17eed7c` 未见回写 P 字段（OS 接收原语 `0x4ff80` 在切片外），全 OS/APP `ADRP+ADD` 指向 P+0x169a0 绝对候选 0 命中。**有界 0 命中 ≠ 无写者**（无全局 CFG、未追二级/三级被调、Q/R 跨消息别名、LAZY/PARAM/DMA/运行期回调）。
+- **P 选择收敛**：P=`u64[ctx+0x3468]` 来自事件 `0x17d1` 的 x2，静态三选一（P1=`0x4bb7e08`、P2=`0x4929be8`、P3=`0x47f5830`），**P=P2（`0x4940588`）仍 INFERENCE**；唯一下一步有界核对 `0x345aeec` 三处调用点 `0x32e0e70`/`0x3327a9c`/`0x33f6250` 的上级触发条件，判定运行时哪一路被选中。AF 归属未证、无补丁/无刷写建议、真机 NOT TESTED。
+
+---
+
 ## v0.3.26-external-fix1-crosscheck — 2026-12-30（外部 12-29 Fix1 极性 / Fix2 否定结论与本地 v7.30 静态交叉核对，STATIC ONLY）
 
 - **新增证据**：同步 [`docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md`](docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md)（122 行），两份 `116` 追加对应证据行，`docs/internal/README.md` 55→56 份，`STATUS.md`/`docs/02-progress.md` 同步。纯只读 host 静态字节 + Capstone 反汇编（APP `86c8c9f0…764f`、OS `a32a90b7…06c16`）；假设补丁 SHA 仅在 RAM 复算，未写盘、未运行模拟器/CPU 重负载、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。

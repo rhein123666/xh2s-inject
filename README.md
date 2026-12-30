@@ -21,8 +21,8 @@
 **阅读顺序**：`WARNING.md`（能不能用）→ [`STATUS.md`](STATUS.md)（活状态板，一眼看现在到哪）→ [`docs/01-overview.md`](docs/01-overview.md)（是什么）→ [`docs/02-progress.md`](docs/02-progress.md)（详细进度）→ [`docs/03-architecture.md`](docs/03-architecture.md)（怎么做的）→ [`docs/08-faq.md`](docs/08-faq.md)（常见疑问）。
 >
 > **当前状态（2026-12-30）：v5 固定底图 G3 模拟器 run B/C/D 全 FAIL（G3.1 画布停在恢复 dimmed 快照 `125b102f…14bcc` ≠ golden `1758d7ab…dc694`；run C→D 吞吐退化 2.66x）；隔离 run E 等待宿主 CPU 连续 ≤40% 条件、本批未启动；真机一次未上机 —— 未测。**
-> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF 门控字段 `0x4940588`（`u32[P+0x169a0]`）的写者与事件 `0x17e6`/`0x17d1` 下游有界静态追踪见 [docs/257](docs/internal/257_AF_FIX1_GATE_FIELD_STATIC_2026-12-29.md)、[docs/259](docs/internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md)、[docs/261](docs/internal/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md)，外部结论本地交叉核对见 [docs/267](docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md)。**0 命中 ≠ 无写者，四值（2/3/5/4）业务归属与 AF 效果/极性未证；外部 Fix1 极性方向与旧 `FIX_SPEC_730.md` 矛盾、Fix2（`36000`=`levelsens` 360.00° 电子水平角）禁止应用；尚无 AF 改善证据或可上机候选。**
-> G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证；注入固件与 SD 启动链路的差距审计见 docs/268（进行中，未同步本批）。当前三层短/中/长期计划与卡点决策见 [docs/266](docs/internal/266_SHORT_MID_LONG_TERM_ROADMAP_2026-12-30.md)，实况见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md)；**本项目不宣称「已在真机显示波形」。**
+> 用户 m01671 的当前主线是**波形图 + 对焦/追焦优化**；AF 门控字段 `0x4940588`（`u32[P+0x169a0]`）的写者与事件 `0x17e6`/`0x17d1` 下游有界静态追踪见 [docs/257](docs/internal/257_AF_FIX1_GATE_FIELD_STATIC_2026-12-29.md)、[docs/259](docs/internal/259_AF_GATE_FIELD_WRITERS_STATIC_2026-12-29.md)、[docs/261](docs/internal/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md)、[docs/263](docs/internal/263_AF_STATE_ALIAS_WRITERS_STATIC_2026-12-30.md)，外部结论本地交叉核对见 [docs/267](docs/internal/267_EXTERNAL_FIX1_POLARITY_CROSSCHECK_2026-12-30.md)。**0 命中 ≠ 无写者，四值（2/3/5/4）业务归属与 AF 效果/极性未证；外部 Fix1 极性方向与旧 `FIX_SPEC_730.md` 矛盾、Fix2（`36000`=`levelsens` 360.00° 电子水平角）禁止应用；尚无 AF 改善证据或可上机候选。**
+> G3 的 `--patch` 是运行时等价字节注入，**不是** SD 卡启动验证；注入固件与 SD 启动链路的差距审计见 [docs/268](docs/internal/268_INJECTION_FIRMWARE_GAP_AUDIT_2026-12-30.md)（前任「唯一可交付」仅是 G1/G2 自检 + `--patch` 运行时等价注入，不是 SD 启动 patched ffboot；当前只能称离线研究用 combo 实验卡 + G3 FAIL + AF 未证 + 真机未测）。隔离窗口判定见 [docs/269](docs/internal/269_G3_ISOLATED_RUN_E_2026-12-30.md)（宿主 6 次 CPU 76/57/25/56/74/49%，未达连续 3 次 ≤40%，严格未启动 run E）。当前三层短/中/长期计划与卡点决策见 [docs/266](docs/internal/266_SHORT_MID_LONG_TERM_ROADMAP_2026-12-30.md)，实况见 [STATUS.md](STATUS.md) 和 [docs/02-progress.md](docs/02-progress.md)；**本项目不宣称「已在真机显示波形」。**
 
 ---
 
@@ -189,7 +189,7 @@ X-H2S 原厂**没有**波形图（Waveform）监看功能（同代 GFX100 II 有
 │   ├── 09-wave-limits.md      # 波形线还剩什么：8 件离线可做 + 7 件必须等真机
 │   ├── 10-af-roadmap.md       # 对焦线：真实强度、缺口、12 条"没想到"、栈/槽冲突
 │   ├── 11-slot-map.md         # 结果槽分配表：谁写哪 4 字节、magic 分离、冲突清单
-│   └── internal/              # 原始研究日志归档（56 份，含失败记录，见其 README）
+│   └── internal/              # 原始研究日志归档（59 份，含失败记录，见其 README）
 ├── src/
 │   ├── payloads/              # 可公开的小载荷源码（no_std AArch64）
 │   │   ├── control_dump.rs    # 48 B：只读 OSD control 字（探针）
@@ -220,6 +220,8 @@ G1 静态（反汇编 + 常量逐字解码 + 内存预算）
         └─► G3 模拟器（magic 写回 + 画布 sha 对比 host 参考模型；≥8 guest s 完整预算，当前 v5 固定底图 FAIL）
               └─► G4 真机（唯一判据：OSD 帧里真的出现波形像素）
 ```
+
+G3 离线只读准出校验器：`python tools/check_g3_pass.py <run_dir>`（21 项只读校验，PASS=0 / FAIL=1；`EMULATOR ONLY`，不改门禁脚本或核心字节、不触真机/SD/固件 DAT，详见 [tools/README.md](tools/README.md)）。
 
 任一阶段不过，不得进入下一阶段；**G1/G2 的 PASS 不能外推为「卡能上机工作」**。
 

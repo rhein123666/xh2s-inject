@@ -13,6 +13,7 @@
 | `check_dump.py` | G3 | 按**包布局**解析结果槽（`+0` magic，`+4` 可能是 rc 也可能是 ctrl0） | 槽语义随 payload 变，盲读 `+4` 必错 |
 | `wave_pixel_formats_v2.py` | 设计 | format 0 的三种互斥编码必须显式命名；format 2/3 一律拒绝；输出强制标 `REAL-DEVICE-GATED` | 默认值会让人以为"已经知道真机格式" |
 | `disasm_check.py` | G1 | 逐条反汇编：0 FP/SIMD、0 重定位、保存/恢复闭合 | 前导区在保存块之前覆写寄存器，是最隐蔽的一类缺陷 |
+| `check_g3_pass.py` | G3 准出（离线只读） | 用法 `python tools/check_g3_pass.py <run_dir>`（只读、PASS=0/FAIL=1）：21 项核对 RESULT.md/stdout.log/timing.txt/dump-*.bin | 只读、不启动模拟器、不触真机/SD/固件 DAT；PASS 仅 `EMULATOR ONLY`，非 G4 真机证据 |
 
 ## 2. 差异工具
 
