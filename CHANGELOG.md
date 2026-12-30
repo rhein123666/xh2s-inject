@@ -4,6 +4,15 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.36-r26-os-indirect-calls — 2026-12-30（第26轮：docs/296–297，OS 间接边界与 `0x2f24d18` 实参写者链有界静态核查）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/296_2F24D18_ARG_WRITERS_2026-12-30.md`（63 行 / 9,335 B）与 `docs/internal/297_OS_INDIRECT_CALLS_BOUND_2026-12-30.md`（126 行 / 13,168 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 296–297 两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 84→86 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：docs/296 四槽 `B/C/R1/R2` 四流 qword/word 字面量 0、APP 计算基址 `0x29e3100` 7 条访问；`B`/`C` 唯一静态写者 `0x2f249e0`/`0x2f249e4` 守卫 `1<=C<=0x20`、`(B+C) mod 2^32<=0x7e0000`，`R1=[0x25516e8]` 唯一静态 STR `0x1802124` 调用者 `0x2d0f0cc` 传 `0x31b8680`→`0x31b7f50` ≠ `0x1803b64`（VERIFIED / CONFLICT 对指向 `0x1803b64` 假设），`0x1803ba0` 的 `x0` 收敛为 `B+k (0<=k<C)`；docs/297 `0x17b516c blr x0` 一跳目标为 APP `0x3adaf18` 15×`0x18` B 静态描述符链节点 `+0x8` 静态函数指针（`w0==0` 可达 7 个，首个 `0x33f7bb0` 仅传整数 `w0=#0x74,w1=0` 至 OS `0x185b230`），非登记表 `+0x8` 占用整数、非有界证据支持的运行时回调（OS 精确 ADRP 页 `0x3ada000` 0、四流 qword `0x3adaf18` 0、APP 精确 `ADRP+ADD` 仅 `0x33f7c64` 只读登记 1 处）；核心区 41 条 `str` 无经该链回写 `[0x3adaf18]` 或节点 `+0x8`；`0x17b5540` getter `mov x20,x1` + `str x0,[x20]` 仅复制登记表 `+0x10` 指针，不涉及 `+0xc` 与 `w1`；无 `+0xc`→`w1`（`0x32a0b70`/`0x33f4e14`）传播，docs/286 NO 仍成立、CONFLICT 0。
+- **UNTESTED / INFERENCE / 门禁**：docs/296 `B`/`C` 运行时输入与写者 `0x2f24940` 触发者、`R2=[0x296a7e0]` 写者 `0x1800ff4` 的 `[x20]` 来源均 UNTESTED，上界含 `0x1fdd3/4` 亦含排他解 ⇒ 静态无法排他/证达、维持 222 排他 / 1 有界未证达与 G4 BLOCKED；docs/297 `0x17b5540` 输出槽 `x20`（`x1`）来源四流 0 直接 BL/ADR/精确物化命中 → UNTESTED；动态运行时经未覆盖路径改写节点 `+0x8` 仍 UNTESTED（有界 0 命中 ≠ 不存在）；`P=P2` 与 AF 归属继续 INFERENCE，维持 222 排他 / 1 有界未证达与 G4 BLOCKED，G3 FAIL；不输出补丁地址、不进 G2/G3/G4、不触真机/真实 SD/刷写路径，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30。
+
+
+---
+
 ## v0.3.35-r25-os-bss-closure — 2026-12-30（第25轮：docs/295 两份，OS BSS 注册表闭包与 `0x1803b64` 间接注册链有界取证）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/295_OS_BSS_REGISTRY_CLOSURE_2026-12-30.md`（114 行 / 15,839 B）与 `docs/internal/295_INDIRECT_REGISTRY_1803B64_2026-12-30.md`（91 行 / 11,210 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 295 两份两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 82→84 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
