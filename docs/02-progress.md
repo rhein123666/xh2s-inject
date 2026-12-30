@@ -1,3 +1,11 @@
+##  2026-12-30 第32轮补充（docs/310/314 标作废旧结论 + 最终文档同步，DOC CORRECTION / DOC SYNC ONLY / STATIC ONLY）
+
+- **A 标作废 docs/306 §2 D2**：项目版与仓库版均按旧原文片段命中并替换第 28 行「均 0 命中」整行；联动第 13 行 `CONFLICT **1**（…）`、第 40/47 行 0 命中表述及第 41 行计数，保留其余原文与 LF。
+- **B 勘误 docs/310**：4 处 `0x2d7b1cc` 标注「勘误：应为 `0x29dcbcc`，见 docs/314 §1」，补 28 个调用者 `mov w0,#1` 与 17 B ASCII 字面量 0 的有界事实。
+- **C 同步**：逐字节复制项目版 310/314 至仓库 `docs/internal/`（复制前核对同名不存在）；README 101→103 份并补索引；双版 116 各追加 310/314（项目版 CRLF、仓库版 LF）。
+- **D 门禁**：**222 排他 / 1 有界未证达（`0x1803ba0`）**、`0x1fdd3/0x1fdd4` 运行时写入 NOT VERIFIED、业务命名 INFERENCE、G3 FAIL（G3.1 FAIL、G3.5 `dump-1b000240` FAIL、其余 8 项 PASS）、G4 BLOCKED、真机 NOT TESTED；新增 CONFLICT 2（docs/306 §2 D2 广义「均 0 命中」被证伪、docs/310 命令码槽 `0x2d7b1cc`→`0x29dcbcc`）仅更正旧有界否定结论、未新增排他项。
+- **唯一下一步**：docs/314 §6 ① 同步批次应用 §4 标作废与 docs/310 §1 勘误（本批已完成）；② 对 `0x29dcbcc` 非 ADRP 路径与 `[0x28f59e8]` 运行期写者做定点有界检索；③ 对 `0x55f68`/`0x4d054` 间接表回溯上游一层；④ 对 `0x1800f80` 入参 `x0` 来源做有界追踪。
+
 ##  2026-12-30 第32轮补充（docs/313，ARTIFACT AUDIT ONLY / EMULATOR ONLY / DOC SYNC ONLY）
 
 - 逐字节同步 docs/313（97 行 / 16,267 B / SHA `23a6ec73…5ba1`，UTF-8 无 BOM / LF），双版 `116` 各追加 313 摘要行，`docs/internal/README.md` 100→101 份；不改写旧结论，不改 docs/306，不同步在产 docs/314。

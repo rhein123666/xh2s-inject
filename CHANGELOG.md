@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.38-r32-dynamic-writers-r3 — 2026-12-30（第32轮：docs/310/314 标作废旧结论 + 最终文档同步，DOC CORRECTION / DOC SYNC ONLY / STATIC ONLY）
+
+- **标作废旧结论（A）**：按 docs/314 §4 精确文案，以旧原文片段在**项目版与仓库版** `research-history/docs/306_FFBOOT_DYNAMIC_WRITERS_2026-12-30.md`（两版均 LF）命中并替换第 28 行 §2 D2「均 0 命中」整行，联动更正第 13 行 `CONFLICT 全程 **0**`→`CONFLICT **1**（…）`、第 40 行「无 `BLR/BR`」0 命中表述、第 47 行「0 命中」表述（共 4 处按片段命中），并同步第 41 行 `CONFLICT **0**`→`CONFLICT **1**` 避免内部计数矛盾；其余原文与 LF 行尾保留。
+- **勘误与有界事实（B）**：项目版 `research-history/docs/310_FFBOOT_DYNAMIC_WRITERS_R2_2026-12-30.md` 顶部新增 docs/314 §1 勘误块，4 处旧命令码槽 `0x2d7b1cc` 全部按片段标注「勘误：应为 `0x29dcbcc`，见 docs/314 §1」，补 28 个 `0x2f2c260` 直接 BL 调用者逐处前 4 条内均有 `20008052 mov w0,#1`（25 紧邻、3 隔 1 条）、28 窗写者 0 命中、全镜像 17 B ASCII 字面量 0 的有界事实；未删改其余结论。
+- **文档同步（C）**：逐字节复制项目版 `docs/310_...`（SHA `c74a49f972a7896eb7945125834e7847f232cc2d568f7be536f5b0ad626d4a35`）与 `docs/314_...`（73 行 / 21882 B / SHA `1b4a05e18e2b615e2f1e03b5b400a737e9aced48802dc5b0188adb1805cc88f0`）至仓库 `docs/internal/`（复制前核对仓库 310/314 均不存在）；`docs/internal/README.md` 份数按实测不含 README 的 `.md` 文件数 101→103 并补 314/310 索引行；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 310、314 两行摘要；同步 `STATUS.md`、`docs/02-progress.md`、项目 `CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`「最新回合」节。
+- **门禁与计数口径（D）**：**222 排他 / 1 有界未证达（`0x1803ba0`）**、`0x1fdd3/0x1fdd4` 运行时写入 NOT VERIFIED、业务命名 INFERENCE、G3 FAIL（G3.1 FAIL、G3.5 `dump-1b000240` FAIL、其余 8 项 PASS）、G4 BLOCKED、真机 NOT TESTED；新增 CONFLICT 2（docs/306 §2 D2 广义「均 0 命中」被证伪、docs/310 命令码槽 `0x2d7b1cc`→`0x29dcbcc`）仅更正旧有界否定结论、未新增排他项。
+- **唯一下一步**：docs/314 §6 ① 同步批次应用 §4 标作废与 docs/310 §1 勘误（本批已完成）；② 对 `0x29dcbcc` 非 ADRP 路径与 `[0x28f59e8]` 运行期写者做定点有界检索；③ 对 `0x55f68`/`0x4d054` 间接表回溯上游一层；④ 对 `0x1800f80` 入参 `x0` 来源做有界追踪。
+
 ## v0.3.37-r32-scratch-cut-compare — 2026-12-30（第32轮：docs/313，四轮 B/C/D/E scratch cut 与画布终态对照，ARTIFACT AUDIT ONLY / EMULATOR ONLY / DOC SYNC ONLY）
 
 - **新增/同步证据**：逐字节复制项目版 `research-history/docs/313_SCRATCH_CUT_CANVAS_COMPARE_2026-12-30.md`（97 行 / 16,267 B，SHA `23a6ec73db87f274a35c1a148666ff78ab3be04040abca1e63136063b2ee5ba1`，UTF-8 无 BOM / LF，新增前核对同名仓库文件不存在）至仓库 `docs/internal/`；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 313 一行摘要，不改写旧结论；`docs/internal/README.md` 100→101 份（实测 101 个不含 README 的 `.md`）；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」节。
