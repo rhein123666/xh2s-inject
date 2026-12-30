@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.33-r23-t3-writer-lut-bound — 2026-12-30（第22轮第三批增补：docs/290–291，T3 索引写者闭包与动态 id 上界回溯）
+
+- **新增/同步证据**：补同步 `docs/internal/290_T3_INDEX_WRITER_CLOSURE_2026-12-30.md`（84 行 / 14,532 B）与 `docs/internal/291_LUT_DYNAMIC_ID_UPPER_BOUND_2026-12-30.md`（109 行 / 16,398 B，SHA256 `7f21e8904cbc3da7639b4fdf8e66b6aa2c79f97f627a848e07529f9dea636862`），均 UTF-8 无 BOM/LF、与项目版字节级一致；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各再追加 290/291 两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 77→79 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md` 同步。
+- **VERIFIED 有界**：docs/290 `0x4c90d08` 精确 3 写者值域 `{0,1}`（不可能 >2）、`0x4a5cce8` 有界 0 写者、docs/286 共享表/键 = NO 未推翻、CONFLICT 0；docs/291 223 处动态 `add/sub` id 入口中 209 处静态区间下界 `>0x1fdd4`、223 窗内 `0x001fdd3/4` 字面量 0 命中、CONFLICT 0。
+- **UNTESTED / INFERENCE / 门禁**：`0x4a5cce8` BSS 运行期未加载切片写入 UNTESTED（「全局绝不可能 >2」未证）；docs/291 14 处有界未证达（E/F 组），`0x1fdd3/4` 运行时写入与持久化仍 **NOT VERIFIED**，G4 维持 **BLOCKED**；`P=P2` 与 AF/LUT 菜单归属继续 INFERENCE；STATIC ONLY / v7.30，真机 X-H2S NOT TESTED，不输出补丁地址、不进 G2/G3/G4、不触真机/刷写路径。
+
+---
+
 ## v0.3.32-r22-upstream-viewer-dynamic — 2026-12-30
 
 - **新增/同步证据**：`docs/internal/284`–`289` 六份（FujiMod 上游 GitHub 对照、官方 `--actions` 语义与探针/查看器增量设计、T3 目录表交集、LUT 缓存写者检索、上游 GUI 前端范围、动态风景实时波形通路）逐字节同步至 `docs/internal/`（71→77 份）；新增 `tools/viewer/` 仅文本源码（`fuji_shell.html` 1108 行、`server.py` 464 行含 `/fuji`、`/classic`、`/dynamic`、`/api/actions-controls` 与 `RUN_LOCK=RLock` 死锁修复，以及简短 `README.md`），不含 assets/dynamic 帧/runs/golden/JSON/TOML/模拟器二进制；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 284–289 六条证据行；`STATUS.md`、`docs/02-progress.md` 同步。
