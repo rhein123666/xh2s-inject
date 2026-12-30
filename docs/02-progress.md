@@ -1,3 +1,12 @@
+##  2026-12-30 第33轮 docs/318 + docs/319 同步与 docs/315 勘误标注（DOC SYNC ONLY / DOC CORRECTION / STATIC ONLY）
+
+- 新增前核对仓库同名不存在，逐字节复制项目版 318（58 行 / 8,018 B / SHA `adeef339…d69d`，`cmp` 通过）与 319（41 行 / 10,402 B / SHA `e72123bb…e852`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 106→108 份并补 318/319 索引行；双版 `116` 各追加 318/319 两行摘要（项目版 CRLF、仓库版 LF），不改写旧结论。
+- **勘误标注**：项目版与仓库版 `docs/315` §3.1、§5 两处 `0x1800ee0c` 按原文片段加注「**勘误：应为 `0x1800eec`，见 docs/319**」，保留其余原文与 LF（标注后 SHA `8e29859a…a477b`）。
+- docs/318（CONFLICT 0）：APP 全段 14,496 个 ≤`0x400 B` 窗 / 3,710,976 条指令、19,005 条常量 2/4 定义、4,045 条 store 候选，≤2 级基址回溯 `MATCH_ABS=0`/`MATCH_P_169A0=0`/`CONFLICT=0`（有界 0 命中≠不存在）；检测器正对照校准 VERIFIED（`0x3327828` 链命中 `0x4940588`，`0x3447ab8` 后虚拟链命中 `0x169a0`）；消费者四分支 5 组常量→store 均非目标字；AF/追焦归属仍 UNTESTED、拒绝命名。
+- docs/319（语义 CONFLICT 0）：`0x18013c0` 唯一 BL 调用者实为 `0x1800eec`、`0x1800ee4` 纯直通；`0x180228c mov x0,#0`→`0x1802290 bl 0x1800ee4`⇒`0x25516d0` 写入 0（上游 x0 保存槽，非已证业务对象）；`0x1800f80` 的 x0 是读指针、解引用写 R2 `[0x296a7e0]`，非 `desc=0x81000`/`[desc+0x178]` 派发；68 窗一层写者核验仅 1 命中即已知 `0x1801428→0x25516d0`。
+- **事实备注**：本回合已按用户要求用老海岸风景帧产出 7 张 HOST PREVIEW / WEB MOCKUP 截图于 `E:/AIWorkspace/cache/tmp/wave_gui_v5/screenshots_20261230/`（仅 host / WEB MOCKUP 产物，非模拟器帧、非真机画面）；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成新图片。
+- **门禁**：STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED；G3 FAIL、222 排他 / 1 有界未证达（`0x1803ba0`）、G4 BLOCKED、AF/追焦归属未证（拒绝命名、AF 补丁冻结）；唯一下一步：按 docs/319 §4 在同等 STATIC ONLY / ≤`0x400 B` 有界口径下追踪 `0x74490+(0x5e-1)*0x230` 任务记录 `[+0x198]`（`#0x25516d0` 指针）与 `[+0x178]`（`0x1800f80` 入口）到线程启动/`BLR` 的实参传递，以闭合 `0x1800f80` 的 `x0` 最终绑定；备选 docs/318 §6 将常量 2/4 源扩展到同基本块算术/查表/寄存器合并并纳入索引 store 有界枚举、覆盖 OS/LAZY 相邻初始化流；在找到直接写者及业务锚点前 AF 名称与补丁操作继续冻结。
+
 ##  2026-12-30 第32轮 docs/317 富士胶片/X-H2S 外部跟踪晚窗口（DOC SYNC ONLY / CITED / 只读检索）
 
 - 新增前核对仓库同名不存在，逐字节复制项目版 `317_FUJIFILM_WATCH_2026-12-30_LATE.md`（69 行 / 9,741 B / UTF-8 无 BOM / LF / SHA `12f4a482…b0060`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 105→106 份并补 317 索引行；双版 `116` 各追加 317 一行摘要（项目版 CRLF、仓库版 LF），不改写旧结论。
