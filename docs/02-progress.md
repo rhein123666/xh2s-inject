@@ -1,3 +1,9 @@
+##  2026-12-30 第32轮更正（docs/312，DOC CORRECTION / DOC SYNC ONLY）
+
+- 按 `AGENTS.md:19`「先标作废再更新证据总表和任务清单」，以 docs/312 §2 旧原文片段定位完成 C1–C5 标作废并补新值（项目/仓库 `docs/304`、`CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`），5/5 旧片段实存落点；双版 `116` 各追加 312 摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 99→100 份；逐字节复制 docs/312（104 行 / 13,392 B / SHA `20596d67…769697`）至 `docs/internal/`。
+- docs/312 VERIFIED / CONFLICT 0：桥 `+0x2c..+0x34` 无条件 `[0x1b000240]+=1`、`+0x68..+0x78` `[0x1b000244]+=1`；B/C/D/E = 27/53/20/109 且 `0x240==0x244`，C/D/E 12 词仅前 2 词与 v4 的 27 不同、后 10 词全同；四轮 `magic=0xdeadbeef, rc=0`、画布均 dimmed 快照 `125b102f…14bcc`，排除「初值」解释；旧「== 初值 ≠ v4 combo G3 期望」解读作废（被 docs/312 推翻）。
+- **门禁**：G3 FAIL、222 排他 / 1 未证达（`0x1803ba0`）、G4 BLOCKED、真机 NOT TESTED、历史 Pass 完成与否 NOT VERIFIED 均不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片；docs/306 未修改，docs/313/314 未等待或同步。
+
 ##  2026-12-30 第32轮补充（docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY）
 
 - 逐字节同步 3 份已定稿新证据文档至 `docs/internal/`，双版 `116` 各追加 305/309/311 三条证据摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 96→99 份；不改写旧结论，不登记 `0x1b000240` 语义更正（留待 docs/312）。
@@ -19,6 +25,8 @@
 - 只读对比 B/C/D/E：cut 为终止瞬间单次未完成 `sample_wave_grid` 的相位，非多帧累计；guest 时间指令派生、宿主吞吐独立变化，二者非单调脱钩。
 - 完成全网格需一次不被打断的完整 Pass（298,422 px / `hist_sum=16,711,632`）+ 合成写回；线性外推 `39.6 guest s` 已否定；未解强约束仍需运行期调用/写回时序证据。
 - G3 仍 FAIL、EMULATOR ONLY、真机 NOT TESTED；未盲跑、未宣称 PASS、未外推真机或 SD 写路径；docs/internal 93 份。
+
+> 2026-12-30 第 32 轮更正（docs/312，DOC CORRECTION / DOC SYNC ONLY / `VERIFIED` / `CONFLICT 0`，v7.30 / 真机 NOT TESTED）：新增 `docs/internal/312_COMBO_COUNTER_CORRECTION_2026-12-30.md`（104 行 / 13,392 B，README 99→100 份）——旧「== 初值 ≠ v4 combo G3 期望」解读标作废（被 docs/312 推翻），C1–C5 按旧原文片段落点；新解读 `0x1b000240` 为 combo 桥无条件 +1 调用计数、`0x1b000244` geometry-zero 同值，B/C/D/E = 27/53/20/109，仅前 2 个 u32 与 v4 的 27 不同、后 10 词全同，四轮 `magic=0xdeadbeef, rc=0`、画布均 dimmed 快照 `125b102f…14bcc`。维持 G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED。
 
 > 2026-12-30 第 32 轮补充（docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY / `VERIFIED` / `UNTESTED` / `INFERENCE` / `CONFLICT 0`，v7.30 / 真机 NOT TESTED）：新增 3 份内部文档 `docs/internal/305_G3_RUNTIME_TIMING_EVIDENCE_2026-12-30.md`（129 行 / 16,445 B）、`docs/internal/309_ANAMORPHIC_CONSUMERS_2026-12-30.md`（62 行 / 13,224 B）、`docs/internal/311_VERIFY_COST_LOCAL_CROSSCHECK_2026-12-30.md`（72 行 / 13,302 B，README 96→99 份）——305 VERIFIED 既有产物 `0x1b000240` = 27/53/20/109 与终止态无最终帧写回、状态行双触发非指令级 trace，历史 Pass 完成与否 NOT VERIFIED，六见证 PC 最小只读方案待批准；309 VERIFIED 几何表消费者有界未进入 HDMI/LCDC 监看缩放、仅与 AF 阈值共享通用 helper，维持「无反挤压锚点」并终止该分支；311 VERIFIED 源码机制存在但 release exe 未启用，G3 host CPU 饱和与 PR #1942 每指令深比较**不同构**（INFERENCE 强），PR 数值 UNTESTED。维持 G3 FAIL、222 排他 / 1 未证达、G4 BLOCKED、真机 NOT TESTED、外部项目不可平移；不写真机可用/可刷、不宣称 G3 PASS；305 中 `0x1b000240` 语义更正留待 docs/312。
 

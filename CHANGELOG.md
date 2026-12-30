@@ -4,6 +4,15 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.36-r32-counter-correction — 2026-12-30（第32轮更正：docs/312，标作废旧结论 + 同步证据，DOC CORRECTION / DOC SYNC ONLY）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/312_COMBO_COUNTER_CORRECTION_2026-12-30.md`（104 行 / 13,392 B，SHA `20596d67cd3fd5d7c9e18dacedf5b175779ace6069b3d19a8aadea02f8779697`，UTF-8 无 BOM / LF，同名不存在）至仓库；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/312 摘要行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 99→100 份（实测 101 个 `.md` 含 README）；同步 `STATUS.md`、`docs/02-progress.md` 与项目 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」节。
+- **AGENTS.md:19 更正秩序**：按 docs/312 §2 精确更正清单 C1–C5 以**旧原文片段**（非漂移行号）在项目与仓库版 `docs/304`、`CONTINUOUS_TASKS.md`、`PROJECT_STATE.md` 原处标**作废（被 docs/312 推翻）**并补新值：C1 `docs/304` `dump-1b000240.bin` SHA256 行（原「== v4 combo G3，6/6」与 C/D/E「5/6」）；C2 `CONTINUOUS_TASKS.md` run E「== 初值 ≠ v4 combo G3 期望」；C3 `PROJECT_STATE.md` run E 同句；C4 run D「开头 `1400000014000000...`」；C5 run C「开头 `35000000...` vs v4 `1b000000...`」。5 条旧片段均实存，全部落点；保留其余原文与 CRLF/LF 原样。
+- **docs/312 VERIFIED / CONFLICT 0（STATIC / ARTIFACT AUDIT ONLY / EMULATOR ONLY / v7.30 / 真机 NOT TESTED）**：`bridge_v5_combo_core.bin` 468 B / SHA `f0dcd7fea3d68a2b2ce47da65f5175e1ef97c8b73c3150ca6b4889c215d0050f` 反汇编证实 `+0x2c..+0x34` 每次进入 combo 桥无条件 `[0x1b000240]+=1`、`+0x68..+0x78` geometry-zero 条件 `[0x1b000244]+=1`，四轮 B/C/D/E = 27/53/20/109 且 `0x240==0x244`；C/D/E 12 个 u32 仅前 2 词与 v4 combo G3 的 27 不同、后 10 词全同（B 与 v4 12/12 全同 `73142309…3da904`）；四轮 `dump-1b000100.bin` 均 `magic=0xdeadbeef, rc=0`、`0x120`/`0x180` 全零、画布均 dimmed 快照 `125b102f…14bcc`，排除「初值」解释；字面 SHA 比对 6/6、5/6 与 G3.5 5/6 PASS 事实不变。
+- **门禁与边界**：G3 FAIL（G3.1 画布独立成立）、222 排他 / 1 有界未证达（`0x1803ba0`）、G4 BLOCKED、真机 NOT TESTED、历史 Pass 完成与否 NOT VERIFIED 均不变；DOC CORRECTION / DOC SYNC ONLY，未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片；不同步或等待在产的 docs/313/314、不修改 docs/306。唯一下一步：由总控按 docs/314 清单执行 docs/306 §2 D2 标作废，再决定是否批准 docs/305 §4 一次最小只读 `XT5_WATCH_ALL=1 --watch-pcs` 六见证 PC 观测跑计数 `0x6001a08`。
+
+---
+
 ## v0.3.35-r32-runtime-intel — 2026-12-30（第32轮补充：docs/305/309/311，EMULATOR ONLY / STATIC ONLY / DOC SYNC ONLY）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/305_G3_RUNTIME_TIMING_EVIDENCE_2026-12-30.md`（129 行 / 16,445 B，SHA `b676855a4e459f5d6fd1f7d23e98bc88b7fd363f7f5f916daaf3330f5672951b`）、`docs/internal/309_ANAMORPHIC_CONSUMERS_2026-12-30.md`（62 行 / 13,224 B，SHA `9fd007fbe98c9731037e5778ebc9e894396b84d6df3574150b4c903aed9b4123`）、`docs/internal/311_VERIFY_COST_LOCAL_CROSSCHECK_2026-12-30.md`（72 行 / 13,302 B，SHA `a8dd62009bdee5add73052d51a58f769dbc60ad00b9fc8a5bd38c26aac60c272`）；双版 `116` 各追加 305/309/311 三条摘要行（项目版 CRLF、仓库版 LF），`docs/internal/README.md` 96→99 份；不改写旧结论；本批仅如实登记 305 既有结论，`0x1b000240` 计数器语义更正留待下一批 docs/312。
