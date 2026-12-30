@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.40-r30-g3-run-e-isolation — 2026-12-30（第30轮：docs/301，G3 隔离 run E 监护与 FAIL 归因）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/301_G3_RUN_E_ISOLATION_2026-12-30.md`（82 行 / 10,052 B，UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/301 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 90→91 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED-RUN / VERIFIED**：隔离 run E `run_20261230_105218_9484`（PID `12448`、`exit=0`、`elapsed_s=651.4`、`stop_reason="guest-time-limit"`、`wall_seconds=636.7117031`、**79.5889628875 host s/guest s**，较 run D 268.5941500576701 加速 3.37×，优于 run C 101.0354，墙钟余约 83.3 s）；G3 仍 FAIL——G3.1 `dump-6100000.bin` SHA `125b102fbf9129355c2145847cc1e6cc60c9cf1961be6dfdd48b3cfdcaa14bcc` == run B/C/D dimmed 恢复快照 ≠ C pass1 golden `1758d7ab14952d5a7820f651acb32b3b40346ab9fd10c19d712a4a812c6dc694`（差 11365/298422 px、`first_diff_byte=776028`），G3.5 `dump-1b000240.bin` SHA `34f650cb5bab9e88af802d24b1a416c46ffbe9f7785b6ae29bf5f16b4d37f582`（`6d0000006d000000…` 初值）≠ v4 combo G3 期望；G3.2/3/4 PASS、G3.5 5/6 PASS；面板区裁剪 SHA `137b6d09…f8129` == `dump-63aefa4.bin[16:]` 快照 payload；scratch `hist_sum=3,373,944/16,711,632`=20.19%（cut row 56/x=776，host_parity 增量 L1=0）。
+- **UNTESTED / INFERENCE / 口径**：网格进度与 guest 秒数非单调脱钩的具体机制 UNTESTED/待定位（run D 2.601 s 曾到 79.13%、row 222/x=382）；FAIL 新根因不是 wall 预算不足也不是已知 2.66× 吞吐退化复发，隔离与扩大墙钟预算均不足以解决 G3.1；维持 G3 FAIL、G4 BLOCKED、P=P2 与 AF 归属 INFERENCE；不写真机可用/可刷、不给补丁地址或真机动作，真机 X-H2S NOT TESTED；EMULATOR ONLY / STATIC ONLY / v7.30。唯一下一步：只读 host 侧对比 run E 与 run B/C/D 的 scratch cut 与 `sample_wave_grid` 推进/画布恢复触发条件，算出完成全网格 `hist_sum=16,711,632` 所需 guest 时间后再决定是否做单次受控重跑，不得盲跑。
+
+---
+
 ## v0.3.39-r29-external-stream-bound — 2026-12-30（第29轮：docs/302，完整 stock RAM 镜像与四流之外外部流有界来源核查）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/302_EXTERNAL_STREAM_BOUND_2026-12-30.md`（73 行 / 11,461 B，SHA `8e70038d529322143d5d4446e84df974f1cbf9509d03a572ac02b03a663d1a32` 为源 FFBOOT 镜像 SHA，文档源文件 UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/302 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 89→90 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
