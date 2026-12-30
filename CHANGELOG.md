@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.39-r29-external-stream-bound — 2026-12-30（第29轮：docs/302，完整 stock RAM 镜像与四流之外外部流有界来源核查）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/302_EXTERNAL_STREAM_BOUND_2026-12-30.md`（73 行 / 11,461 B，SHA `8e70038d529322143d5d4446e84df974f1cbf9509d03a572ac02b03a663d1a32` 为源 FFBOOT 镜像 SHA，文档源文件 UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/302 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 89→90 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：v7.30 catalog `FWUP0027-730catalog.DAT` 仅 4 个 method4 流、原四流外无第 5 流；但发现完整 stock RAM 镜像 `E:/AIWorkspace/out/sdtest/xh2s-build/ffboot.bin`（98,672,640 B / `0x5e1a000`，SHA `8e70038d529322143d5d4446e84df974f1cbf9509d03a572ac02b03a663d1a32`，`load_address=0`，文件偏移==VA，`0x1705344` 字 `60164079` = `0x79401660`），与 F12_OS/APP/LAZY/PARAM 四流逐字节相等，可建 VA 基址；≤`0x400 B` 有界窗内 `0x2749c48/50/58`、`0x28f59e8`、`0x98dd8` 落盘全零，五目标 8 B qword / 4 B word32 字面量 0 / 0，`0x28f59e8` 33 条 64 位 LDR / 0 STR、17 B ASCII 格式串 0 命中，`0x4ceb8` 窗 `0x1801414/18` 物化与直接 BL 3 处，CONFLICT 0。
+- **UNTESTED / INFERENCE / 门禁**：`0x4cd20..0x4ceb8` 为运行态动态分配链（`0x55e44`/`0x442a0` 分配并回写描述符），回调 `0x1800f80` 入参 `x0` 与 `R2=[0x296a7e0]` 无静态可证值；`B`/`C` 与 `R2` 均未收敛（NOT VERIFIED / UNTESTED，CONFLICT 0），`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED、业务命名 INFERENCE；维持 222 排他 / 1 有界未证达（`0x1803ba0`）、G3 FAIL、G4 BLOCKED、P=P2 与 AF 归属 INFERENCE；不输出补丁地址或真机动作、不进 G2/G3/G4、不触真机/真实 SD/原件或刷写路径，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30。
+
+---
+
 ## v0.3.38-r28-descriptor-fnptr — 2026-12-30（第28轮：docs/299–300，描述符链 `+0x8` 写者与 `[0x28f59e8]`/`0x17edca0` 回调分派有界交叉取证）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/299_DESCRIPTOR_FNPTR_WRITERS_2026-12-30.md`（156 行 / 23,532 B）与 `docs/internal/300_RUNTIME_SOURCE_CROSS_BOUND_2026-12-30.md`（65 行 / 11,376 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/299–300 对应 2 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 87→89 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
