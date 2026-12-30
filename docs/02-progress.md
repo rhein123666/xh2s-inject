@@ -1,3 +1,15 @@
+##  2026-12-30 第34轮 docs/322 Fujifilm 外部进展增量跟踪同步（DOC SYNC ONLY / RESEARCH / DOC ONLY / CITED）
+
+- 新增前核对仓库同名不存在，逐字节复制项目版 322（74 行 / 13,350 B / UTF-8 无 BOM / LF / SHA `45c4748b0b87c9fcc0022ca30102567f1b6e611ab3d6c57f9d9a522b370a4124`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 109→110 份并补 322 索引行；双版 `116` 各追加 322 一行摘要（项目版 CRLF、仓库版 LF），不改写旧结论；不等待 docs/320/321/324。
+- 窗口 2026-12-30 14:52–15:35 +08:00（06:52–07:35Z），RESEARCH / DOC ONLY / 纯离线只读检索：**实质新增 1 条**——`openfugaku/openfugaku-tools#1526` 新评论 `issuecomment-8213020971`（`2026-12-30T07:01:31Z`，维护者 `teiermobi`）：X-E5 1.12 第二台未写入机身首次安装并 survives automatic power off、`FUREZ.BIN` 载荷名称字段列入安装程序待办、下一版本 `1.1.10` 处于最后一轮测试、**卸载/移除仍只在模拟器跑过**、要求保留 SD boot v1 卡作为回退路径；证据等级 `未测`（社区一手自述、本项目未复现），**不可平移、真机未测**。官方一手直连 15:30 HTTP 200 确认 Fujifilm X-H2S 固件页 `Version: 7.31 Last Updated: 11.10.2026`、`FWUP0027.DAT`（补齐 docs/317:38 与 docs/265:63 的 403 缺口），官方无实质新增；Fuji Rumors RSS 无 X-H2S 条目；`arrebolmedia/xh2s-cine-mod` HEAD `991dd91ce08d`、`ocf-archive/fujifilm-x-h2s-firmware-tools` HEAD `810db318cac4`、OpenGateXT5 `9bbf0c789ef1`、openfugaku-tools main `744c01989259` 与 release `build-744c0198925932332749d2ec50581b05a22de1e5`、fujimod.com / camerafirmwarehacks.com 均基线不变（补齐 docs/317 两限流仓库核对）。门禁 G1/G2/G3 FAIL、G4 BLOCKED 不变，外部地址/补丁/boot_rom/DAT/卡文件禁平移；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。
+- **门禁**：G1/G2/G3 FAIL、G4 BLOCKED 不变；**唯一下一步**：继续只读元数据跟踪 `openfugaku/openfugaku-tools#1526` 中 `1.1.10` 是否正式发布及移除/回滚路径是否由模拟器推进到真机验证；不下载、不构建、不平移任何 X-E5 地址或 `FUREZ.BIN` 到 X-H2S v7.30。
+
+##  2026-12-30 第34轮 docs/323 宿主资源门禁结构性不可能判定同步（DOC SYNC ONLY / VERIFICATION / HOST MEASUREMENT ONLY）
+
+- 新增前核对仓库同名不存在，逐字节复制项目版 323（43 行 / 3,671 B / UTF-8 无 BOM / LF / SHA `c8a34fc032b8c1cf7b036df1d6d6a8298b511d8c4384d219614c636f8ba9f5a1`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 108→109 份并补 323 索引行；双版 `116` 各追加 323 一行摘要（项目版 CRLF、仓库版 LF），不改写旧结论；不等待或同步在产的 docs/320–322。
+- 2026-12-30 15:26:19 / 15:26:49 / 15:27:19 三次只读宿主采样（间隔 30 s）：CPU `LoadPercentage` 91%/70%/71%（PerfCounter 总利用率 69.5%/38.42% 口径不同，均不改变结论）、`Win32_OperatingSystem.TotalVisibleMemorySize` 总可见物理内存 **7.85 GiB**、空闲物理内存 1.451/0.748/1.818 GiB、模拟器进程 0（排除命令自身文本误报）；本地查看器 `server.py --port 49773` 持续监听（PID `15044`，`127.0.0.1:49773`；属本地查看服务，非模拟器进程，不计入门禁）。用户门禁 `CPU 连续 3 次 ≤40% ∧ 无模拟器进程 ∧ 空闲内存 ≥10 GiB`：CPU FAIL、无模拟器进程 PASS、空闲内存 ≥10 GiB **FAIL（结构性不可能）**——物理总量 7.85 GiB < 10 GiB，理论上限比阈值至少低 2.15 GiB，即使 CPU 完全空闲、零进程占用也无法满足，非暂时负载波动。未自行放宽或改写阈值；G3 FAIL、G4 BLOCKED、真机 NOT TESTED 不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。后续不再以「等待内存回升」轮询本机动态门禁，改以静态有界取证为主；若确需动态验证，须先向用户报告此结构性限制，由用户决定更换更高内存宿主或显式修订判据后再评估。
+- **门禁**：G3 FAIL、G4 BLOCKED、真机 NOT TESTED 不变，阈值未放宽；**唯一下一步**：不再以「等待内存回升」轮询本机动态门禁，改以静态有界取证推进；若确需动态验证，先向用户报告物理总量 7.85 GiB 下「空闲内存 ≥10 GiB」结构性不可满足，由用户决定更换更高内存宿主或显式修订判据后再评估。
+
 ##  2026-12-30 第33轮 docs/318 + docs/319 同步与 docs/315 勘误标注（DOC SYNC ONLY / DOC CORRECTION / STATIC ONLY）
 
 - 新增前核对仓库同名不存在，逐字节复制项目版 318（58 行 / 8,018 B / SHA `adeef339…d69d`，`cmp` 通过）与 319（41 行 / 10,402 B / SHA `e72123bb…e852`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README 的 `.md` 106→108 份并补 318/319 索引行；双版 `116` 各追加 318/319 两行摘要（项目版 CRLF、仓库版 LF），不改写旧结论。
