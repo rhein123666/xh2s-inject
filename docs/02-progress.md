@@ -1,5 +1,7 @@
 # 02 · 进度：已证实 / 未闭合 / 已证伪
 
+> 2026-12-30 第 22 轮第三批（docs/284–289 + `tools/viewer/` 文本源码，STATIC/DOC SYNC ONLY / CITED / VERIFIED / CONFLICT / INFERENCE / UNTESTED / HOST ALGORITHM PREVIEW，真机 NOT TESTED）：新增 6 份内部文档 `docs/internal/284`–`289`（README 71→77 份）——284 FujiMod 上游 GitHub 对照（本机 exe/CLI/controls.json 与 `openfugaku/openfugaku-tools` 同源强证据、上游公开 GUI 前端源码但远端逐字节 SHA/Releases 资产/GUI 二进制下载未取得）；285 官方 `--actions` 固件逻辑键名与查看器蛇形 id CONFLICT、7.30 映射 VERIFIED、仅文本探针与增量设计（09:42 宿主门槛 FAIL 未启动）；286 T3 目录表交集 = NO 有界 VERIFIED 并派生订正 docs/278 §4；287 `0x17baba4` 756 调用窗无 `0x1fdd3/4` 复合量、缓存→非易失同步链有界未检出、写入/持久化 NOT VERIFIED；288 上游 GUI 源码公开≠本机官方 GUI（本机 `/fuji` 为 WEB MOCKUP，合并 docs/84 路线 A）；289 官方 `picture`/`FUJIMOD_WAVEFORM=1` 源码 VERIFIED + 24 帧 HOST ALGORITHM PREVIEW（非模拟器帧）。`tools/viewer/` 仅同步 `fuji_shell.html`（1108 行）、`server.py`（464 行，含 `/fuji`、`/classic`、`/dynamic`、`/api/actions-controls` 与 `RUN_LOCK=RLock` 死锁修复）与简短 README，不含 assets/dynamic 帧/runs/golden/JSON/TOML/模拟器二进制。双版 `116` 各追加 284–289 六条证据行，`STATUS.md`、`CHANGELOG.md`（`v0.3.32-r22-upstream-viewer-dynamic`）同步；**仅同步证据与文本源码，不改证据结论、不进 G1/G2/G3/G4 或真机/刷写路径，真机 NOT TESTED。**
+
 > 所有条目带**证据等级**与**作用域**。作用域只有四种：`真机 X-H2S` / `模拟器 fujimod` / `host` / `社区他机`。
 
 > **2026-12-30 第 22 轮第二批（docs/276–283，离线同步，`STATIC ONLY` / `DOC ONLY` / `CITED` / `VERIFIED` / `INFERENCE` / `UNTESTED`，真机 NOT TESTED）**：

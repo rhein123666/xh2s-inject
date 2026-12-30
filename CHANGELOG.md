@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.32-r22-upstream-viewer-dynamic — 2026-12-30
+
+- **新增/同步证据**：`docs/internal/284`–`289` 六份（FujiMod 上游 GitHub 对照、官方 `--actions` 语义与探针/查看器增量设计、T3 目录表交集、LUT 缓存写者检索、上游 GUI 前端范围、动态风景实时波形通路）逐字节同步至 `docs/internal/`（71→77 份）；新增 `tools/viewer/` 仅文本源码（`fuji_shell.html` 1108 行、`server.py` 464 行含 `/fuji`、`/classic`、`/dynamic`、`/api/actions-controls` 与 `RUN_LOCK=RLock` 死锁修复，以及简短 `README.md`），不含 assets/dynamic 帧/runs/golden/JSON/TOML/模拟器二进制；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 284–289 六条证据行；`STATUS.md`、`docs/02-progress.md` 同步。
+- **VERIFIED / CITED**：`docs/284`/`288` 上游 `openfugaku/openfugaku-tools` 身份、CLI/controls.json 同源强证据与 GUI 前端源码公开均 CITED（远端逐字节 SHA、Releases 资产、GUI 二进制下载未取得）；`docs/285` 官方 `--actions` schema/7.30 键名映射 VERIFIED、查看器蛇形 id CONFLICT；`docs/286` T3 共享表/键 = NO 有界 VERIFIED 并派生订正 docs/278 §4；`docs/287` `0x17baba4` 756 调用窗无 `0x1fdd3/4` 复合量有界 VERIFIED；`docs/289` 官方 `picture`/`FUJIMOD_WAVEFORM=1` 源码 VERIFIED + 24 帧 HOST ALGORITHM PREVIEW。
+- **INFERENCE / UNTESTED / 门禁**：`P=P2` 与 AF/LUT 菜单归属继续 INFERENCE，`0x1fdd3/4` 写入/持久化 NOT VERIFIED；真按键探针、上游 GUI 构建、动态 `picture` 冒烟均未执行（宿主门槛未达），真机 X-H2S NOT TESTED；`/fuji` 是 WEB MOCKUP、`/dynamic` 是 HOST ALGORITHM PREVIEW，禁止当官方 GUI、G3 PASS、模拟器帧或真机证据；不平移外部项目地址/补丁，不改证据结论，不进 G2/G3/G4 或真机/刷写路径。
+
+---
+
 ## v0.3.31-r22-evidence-276-283 — 2026-12-30（第22轮第二批：外部跟踪、SD 启动本地协议核对、静态锚点与接受判据，docs/276–283）
 
 - **新增/同步证据**：同步 [`docs/internal/276_FUJIFILM_GITHUB_TRACKING_2026-12-30.md`](docs/internal/276_FUJIFILM_GITHUB_TRACKING_2026-12-30.md)（137 行）、[`docs/internal/277_SD_BOOT_PROTOCOL_LOCAL_CHECK_2026-12-30.md`](docs/internal/277_SD_BOOT_PROTOCOL_LOCAL_CHECK_2026-12-30.md)（88 行）、[`docs/internal/278_TABLE_DISPATCHER_STATIC_2026-12-30.md`](docs/internal/278_TABLE_DISPATCHER_STATIC_2026-12-30.md)（72 行）、[`docs/internal/279_PHOTO_LUT_FILMSIM_ANCHORS_STATIC_2026-12-30.md`](docs/internal/279_PHOTO_LUT_FILMSIM_ANCHORS_STATIC_2026-12-30.md)（128 行）、[`docs/internal/280_52MB_ACCEPTANCE_FALSIFIABLE_CRITERIA_2026-12-30.md`](docs/internal/280_52MB_ACCEPTANCE_FALSIFIABLE_CRITERIA_2026-12-30.md)（64 行）、[`docs/internal/281_LUT_MONITOR_ANCHOR_CROSSCHECK_2026-12-30.md`](docs/internal/281_LUT_MONITOR_ANCHOR_CROSSCHECK_2026-12-30.md)（283 行）、[`docs/internal/282_FOCUS_SPEED_STABILIZER_ANCHORS_2026-12-30.md`](docs/internal/282_FOCUS_SPEED_STABILIZER_ANCHORS_2026-12-30.md)（89 行）、[`docs/internal/283_PHOTO_LUT_SLOT_PERSISTENCE_STATIC_2026-12-30.md`](docs/internal/283_PHOTO_LUT_SLOT_PERSISTENCE_STATIC_2026-12-30.md)（112 行），均 UTF-8 无 BOM/LF；项目版与仓库版 `116_EVIDENCE_LEDGER_2026-12-23.md` 按原顺序各追加 8 条 276–283 证据行并去重一致（项目 CRLF、仓库 LF，均 UTF-8 无 BOM）；`docs/internal/README.md` 63→71 份（不含 README）；`STATUS.md`/`docs/02-progress.md` 同步；仓库版 268 第 70 行订正核对已在、未重复/覆盖。
