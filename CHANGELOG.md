@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.39-r32-r4-af-event17e6 — 2026-12-30（第32轮：定稿 docs/315 R4 + docs/316 事件 `0x17e6` 指针消费同步，DOC SYNC ONLY / STATIC ONLY / EMULATOR ONLY）
+
+- **文档同步（A）**：先核对仓库 `docs/internal/` 无同名，再逐字节复制项目版 `research-history/docs/315_FFBOOT_DYNAMIC_WRITERS_R4_2026-12-30.md`（44 行 / 12,231 B / SHA `0990cf157b05d64fb4ef47c749c9a2d046b7e5633c622ed1f7386363b76530f5`）与 `research-history/docs/316_AF_EVENT17E6_POINTER_CONSUMPTION_2026-12-30.md`（86 行 / 12,143 B / SHA `e00045c32e19b4f9e1d2d2f941c54199372e3b43ddfbc6147d27449ea9905cae`）至 `docs/internal/`；不等待或同步在产 docs/317。`docs/internal/README.md` 按实测不含 README 的 `.md` 计数 103→105 份并补 315/316 索引行；项目版（CRLF）与仓库版（LF）`116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 315、316 两行摘要，不改写旧结论；同步 `STATUS.md`、`docs/02-progress.md`、项目 `CONTINUOUS_TASKS.md`、`PROJECT_STATE.md`「最新回合」节。
+- **docs/315 取证（B，CONFLICT 0）**：`0x1800f80` 入参 `x0` **VERIFIED** 指向任务 `0x5e` 描述符上下文 `0x25516d0`（经 `0x1801414/18`→`0x17edb98`→`0x4ceb8`→`0x4cd20`），非 `desc=0x81000` 或 `[desc+0x178]` 派发；`0x29dcbcc`/`[0x28f59e8]` 非 ADRP 写者 557 窗命中 0、17 B ASCII 字面量 0，均 **UNTESTED**（有界 0 命中≠不存在）；`0x55f68`/`0x4d054` 上游到 R2/两槽可达性 UNTESTED；R3 `ADRP #0x29db000` 页号精确化为 `#0x29dc000`（结论不变）。
+- **docs/316 取证（C）**：事件 `0x17e6` 下游搬运链 **VERIFIED**（`0x3447abc`→`0x3447ae0`→`0x34498b0`→`0x3448ab0`→`0x344e734`），接收侧 6 块/6 被调直接写 0；`0x4940588` 同读于 Fix1==2、caller2==4、消费者四值 2/3/5/4（P=P2 ⇒ INFERENCE）；AF/追焦业务归属仍 INFERENCE/UNTESTED、拒绝强行命名，AF 补丁冻结/真机 NOT TESTED 不变。
+- **门禁与口径（D）**：STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED；G3 FAIL（G3.1 FAIL、G3.5 `dump-1b000240` FAIL、其余 8 项 PASS）、222 排他 / 1 有界未证达（`0x1803ba0`）、G4 BLOCKED、AF 归属 INFERENCE/UNTESTED（未证）；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。
+- **唯一下一步**：docs/315 §5 追 `0x1800ee0c` 上游入参与 `0x25516d0` 内容 / `0x4cd20`、`0x43240` 写者核验 / `0x2f290f0` 17 B 串生成逻辑；或 docs/316 §6 作者侧写 2/4 常量回溯（≤2 级基址、≤`0x400 B`）与 `0x344e734` 四状态分支体 Q/R/P 别名写 2/4 有界符号追踪（同一事件 `0x17e6` 下游方向已穷尽，无新唯一下一步）。
+
 ## v0.3.38-r32-dynamic-writers-r3 — 2026-12-30（第32轮：docs/310/314 标作废旧结论 + 最终文档同步，DOC CORRECTION / DOC SYNC ONLY / STATIC ONLY）
 
 - **标作废旧结论（A）**：按 docs/314 §4 精确文案，以旧原文片段在**项目版与仓库版** `research-history/docs/306_FFBOOT_DYNAMIC_WRITERS_2026-12-30.md`（两版均 LF）命中并替换第 28 行 §2 D2「均 0 命中」整行，联动更正第 13 行 `CONFLICT 全程 **0**`→`CONFLICT **1**（…）`、第 40 行「无 `BLR/BR`」0 命中表述、第 47 行「0 命中」表述（共 4 处按片段命中），并同步第 41 行 `CONFLICT **0**`→`CONFLICT **1**` 避免内部计数矛盾；其余原文与 LF 行尾保留。
