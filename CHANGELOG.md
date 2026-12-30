@@ -4,6 +4,14 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.41-r30-ffboot-caller-trace — 2026-12-30（第30轮第二批：docs/303，FFBOOT 全镜像四入口逐跳回溯与 R2/B/C 不可判定证明）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/303_FFBOOT_CALLER_TRACE_2026-12-30.md`（52 行 / 12,668 B，UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/303 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 91→92 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：以完整 stock RAM 镜像 `ffboot.bin`（98,672,640 B / `0x5e1a000`，SHA `8e70038d529322143d5d4446e84df974f1cbf9509d03a572ac02b03a663d1a32`，`load_address=0`）做四入口逐跳 ≤`0x400 B` 回溯（CONFLICT 0）：H1 `0x1801414/18` 物化回调 `0x1800f80` 并写注册结构 `[sp+0x40]`（回调注册点非调用点），`0x1800eec` 为其唯一直接 BL 调用者且全 FFBOOT 无直接调用方；H2 `0x17edca0 bl #0x4ceb8`→H2b/H2c `0x4cd20` 构造描述符 `+0x178=0x1800f80`（E1 路径），H2d `0x442a0` 窗内无回调 `blr`，H3/H4 非投放路径；`[0x28f59e8]` 全镜像 256 条 ADRP 命中 33 条 64 位 LDR / 0 STR / 0 qword / 0 17 B ASCII 格式串；`0x1800f80` 直接 BL/B 0、字面量 0、161 条 `LDR Xt,[Xn,#0x178]` 后继 ≤`0x280 B` 的 `BLR/BR` 0 命中。
+- **UNTESTED / INFERENCE / 门禁**：`[0x28f59e8]` 动态写者、`0x2f24940` 间接触发者、`0x1800f80` 实际调用边与入参 `x0`、`R2=[0x296a7e0]` 均 UNTESTED（有界 0 命中 ≠ 不存在）；`B∈[0,0x7dffff]`、`C∈[1,0x20]`（守卫 `1<=C<=0x20`、`(B+C) mod 2^32<=0x7e0000`）同时含 `0x1fdd3/4` 与大量排他解 ⇒ `B`/`C` 与 `R2` 静态排他**不可判定（UNTESTED）**；维持 222 排他 / 1 有界未证达（`0x1803ba0`）无变化、`0x1fdd3/4` 运行时写入与持久化/菜单归属 NOT VERIFIED、业务命名 INFERENCE、G3 FAIL、G4 BLOCKED、P=P2 与 AF 归属 INFERENCE；不输出补丁地址或真机动作、不进 G2/G3/G4、不触真机/真实 SD/原件或刷写路径，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30。唯一下一步（静态线，若需闭合）：针对 `[0x28f59e8]` 动态写者与 `0x2f24940` 间接触发者、描述符 `[desc+0x178]` 调用点与 `x0`、`0x55e44`/`0x442a0` 分配链及 `0x98dd8`/`0x2749c50` 槽做同等 ≤`0x400 B` 定点有界取证；G3 主线保持 docs/301 §6 只读 host 侧 run E vs B/C/D scratch cut 对照。
+
+---
+
 ## v0.3.40-r30-g3-run-e-isolation — 2026-12-30（第30轮：docs/301，G3 隔离 run E 监护与 FAIL 归因）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/301_G3_RUN_E_ISOLATION_2026-12-30.md`（82 行 / 10,052 B，UTF-8 无 BOM / LF）至仓库（与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/301 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 90→91 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
