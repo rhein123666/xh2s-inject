@@ -1,3 +1,11 @@
+##  2026-12-30 第35轮 docs/325/326/327 同步与 docs/314 片段标作废（DOC SYNC ONLY / STATIC ONLY / CONFLICT +1）
+
+- 核对仓库 `docs/internal/` 同名不存在后逐字节复制项目版 325（54 行 / 8266 B / SHA `12f16864ea2eaf5ad99e76facc5f772fef8ced7ed787b91418994148c5244bf7`）、326（34 行 / 7442 B / SHA `0a43951aedc3a75276f4e1480b125879e110e11c49e8198c76fd84ddb0806b30`）、327（30 行 / 6568 B / SHA `8c4a5a2827aea4e293ff97e38dfb5d9ef7d3ffa471f13e0b44a3e51d07bce3b0`）（UTF-8 无 BOM / LF，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README `.md` 计数 113→116 份并补 325/326/327 索引行；项目版（CRLF）与仓库版（LF）`116` 各追加 325/326/327 三行摘要（326 注明 CONFLICT +1）；双版 `314_FFBOOT_DYNAMIC_WRITERS_R3_2026-12-30.md` 对 `[0x29dcbcc]`「0 命中/未见写者」片段加标作废注记（保留原行尾、不改其余结论）。
+- **docs/326（VERIFIED_STATIC / CONFLICT +1）**：`[0x29dcbcc]` 经非 ADRP 多步链（`0x29c3000`→`+#0x100`→`+#0x18,lsl#12`→`+#0x1acc`）定位 6 处 STRH 写者 `0x2f0baa8/0x2f0baf8/0x2f0bad0/0x2f0bb14/0x2f2b388/0x2f2b364`，推翻旧「命令码槽写者有界 0 命中」范围性表述（CONFLICT +1，不改旧文档）；`0xd1b1` 字面量 0 命中、`0x29dcc70` 半字表全 0；`[0x28f59e8]` 123 窗 STR/STP 0、17 B ASCII 字面量 0、UNTESTED。
+- **docs/327（VERIFIED / NOT VERIFIED / UNTESTED）**：`0x456b8` 实为字面量池 `0x5f458`，每 CPU 当前对象槽 `[0x5f458+cpu*8]` 唯一写者 `0x451d8/0x451dc str x0,[x1,x20,lsl #3]`，上游 `[0x5f498+idx*8]` 写者 `0x461fc/0x4660c`；`0x45320` 经 `0x45e00` 写线程栈帧与 `eret`/`elr_el1`；`0x81000` 恒等 NOT VERIFIED / UNTESTED。
+- **docs/325（VERIFIED / INFERENCE / UNTESTED）**：38 处 `#0x3468` = 3 store + 35 load，P 槽静态写者 `0x3447cf0 stp x2,x3,[x24,#0x68]` 源自 `0x3447cec ldp x2,x3,[x19,#0x10]` ⇒ `P=u64[ctx+0x10]=u64[0x4b13630]`，4 区 61,318 窗/12,371,182 指令/608,819 store/13,241 索引 store 对 `0x4940000..0x4941000` 0 命中（有界 0 ≠ 不存在；两处全零区间未解码），`P=P2` 仍 INFERENCE、AF 不命名。
+- **门禁与边界**：DOC SYNC ONLY / STATIC ONLY / X-H2S v7.30 / 真机 NOT TESTED；**222 排他 / 1 有界未证达（`0x1803ba0`）、G3 FAIL / G4 BLOCKED** 不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片。
+
 ##  2026-12-30 第34轮 docs/324 `0x1803ba0` 入口有界定点追查命令码绑定 + docs/320 任务 `0x5e` `x0` 包装层同步（DOC SYNC ONLY / STATIC ONLY）
 
 - 新增前核对仓库同名不存在，逐字节复制项目版 324（60 行 / 10713 B / SHA `526854bbf5940c27b2912cbee8e23c288d60def4f2ade521dd061060becff2d8`）与 320（33 行 / 8326 B / SHA `6112fd0fe53ff6e2a259b7a9491d7e6be861692445929ef47a6675d5056e9b84`）至 `docs/internal/`（`cmp` 通过）；`docs/internal/README.md` 实测不含 README 的 `.md` 计数 111→113 份并补 320/324 索引行；项目版（CRLF）与仓库版（LF）`116` 各追加 320、324 各一行摘要，不改旧结论。
