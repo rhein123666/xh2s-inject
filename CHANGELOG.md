@@ -4,6 +4,22 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.22-g3-host-load-readiness — 2026-12-30（G3 宿主负载就绪评估，未启动 run E）
+
+- **新增证据**：同步 [`docs/internal/262_G3_ENV_READINESS_OR_RUN_E_2026-12-30.md`](docs/internal/262_G3_ENV_READINESS_OR_RUN_E_2026-12-30.md)（47 行 / 6,683 B），两份 `116` 追加 262 的 3 行证据表（项目版共 509 行 CRLF，仓库版 LF），`docs/internal/README.md` 51→52 份，`STATUS.md`/`docs/02-progress.md` 同步。纯离线宿主采样与文档同步；未启动模拟器/CPU 重负载、未改 core/patch/bridge/camera JSON/DUMP/G3.1 门禁字节、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
+- **VERIFIED（HOST 采样 + 条件决策）**：G5400 2 核/4 逻辑宿主三次 CPU 采样 08:31 `68%`、08:33:57 `39%`、08:36:02 `58%`（均值约 55%，DSH NEXT 多进程/dwm/Intel 服务/msedge/火绒 HipsDaemon，非本项目；`fujimod-emulator.exe` 0）。因第 3 次 `58% > 40%` 阈值，**未启动 run E**，避免再次污染吞吐（run C 101.04 vs run D 268.5942 host s/guest s，2.66x）；无新 dump/RESULT/SHA/吞吐/cut。
+- **既有 G3 基线（VERIFIED-RUN / `EMULATOR ONLY`，真机 NOT TESTED）**：`run_g3_v5core_d` `RESULT=FAIL`（`wall-clock-limit`、`elapsed_s=729`、`guest_seconds=2.601`、`268.5941500576701` host s/guest s；G3.1 dimmed 快照 `125b102f…14bcc` ≠ C pass1 golden `1758d7ab…dc694`；G3.5 5/6；cut row 222/x=382、`hist_sum=13224232` vs host `16711632`）。**G3 仍 FAIL**；唯一下一步：隔离宿主 CPU 争用并连续核验 ≤40% 且无模拟器进程后，仅以 `OUT` 为差异执行完整预算 run E（`timeout 780`、`--seconds 8 --wall-seconds 720`，`tools/analyze_v5_g3.py run_g3_v5core_e`）；若吞吐仍 >~101 host s/guest s 先定位退化来源。
+
+---
+
+## v0.3.21-af-event17e6-downstream-static — 2026-12-30（事件 `0x17e6` 下游 `P+0x169a0` 指针消费有界静态追踪，STATIC ONLY）
+
+- **新增证据**：同步 [`docs/internal/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md`](docs/internal/261_AF_GATE_EVENT17E6_DOWNSTREAM_STATIC_2026-12-30.md)（132 行），两份 `116` 追加 261 的 4 行证据表，`docs/internal/README.md` 50→51 份。只读字节与 Capstone 反汇编（v7.30 APP SHA `86c8c9f0…764f`）；未改固件/DAT、未运行模拟器、未触真机/真实 SD 卡/刷写路径。
+- **VERIFIED（静态字节/反汇编）+ INFERENCE（P=P2）**：精确事件 `0x17e6` 全 APP/OS/LAZY 仅 `0x34498d8`（发射）与 `0x3448ab0`（分派）2 处。`[sp,#0x58]` 窗口 `0x3447abc..0x3447ebc`（0x400 B，SHA `9ad09fbe…`）仅 2 处写、0 处直接 reload、0 处以 reload 为 store 基址；`0x3447ae0` 按地址传 `0x34498b0`，发送/接收链 `0x34498b0..0x34498e4`（`78bd53f8…`）、`0x344958c..0x34495ec`（`65f43564…`）及 OS/APP 段仅搬运指针值。消费者 `0x344e734`：`0x344e760 740240f9 ldr x20,[x19]`（`x20=payload+8=P+0x169a0`）→ `0x344e764 800240b9 ldr w0,[x20]` → `cmp w0,#2/#3/#5/#4`（`0x344e768/0x344e770/0x344e778/0x344e780`，SHA `42bdc75c…e816`），与 Fix1 `cmp w1,#2`、caller2 `cmp w0,#4` 同字，为四值状态消费端。
+- **有界负结果与边界**：`0x344e734..0x344fc8c`（0x1558 B，SHA `9fd3c7ad…`）1366 条指令/147 条 store 以 `x20=T` 符号追踪 0 条派生写，6 个一参被调 0 条；对 `0x4940588` 间接写 **0 命中**；假阳性排除 `0x344e9ac mov w0,#2` + `0x344e9b0 str w0,[x21]`（写常量 2 到 Q 而非目标，SHA `af70ae7f…`）及 `0x344eee54/0x344eee7c` 写 3/4 到 `0x4d307b4`。**0 命中≠无写者**（无全局 CFG、未追二级被调/运行期回调/Q/R 跨消息别名/PARAM）；docs/259 §6 唯一下一步已按界穷尽且为负结果，替代方向 A/B/C 见 docs/261 §6。**AF 归属未证、真机 NOT TESTED**。
+
+---
+
 ## v0.3.20-fujifilm-tracking-20261229 — 2026-12-29（Fujifilm 破解网络情报增量跟踪，离线只读）
 
 - **新增证据**：同步 [`docs/internal/260_FUJIFILM_TRACKING_2026-12-29.md`](docs/internal/260_FUJIFILM_TRACKING_2026-12-29.md)，两份 `116` 追加 4 条外部情报表行，`docs/internal/README.md` 49→50 份，`STATUS.md`/`docs/02-progress.md` 同步。纯离线只读检索；未启动模拟器、未触真机/真实 SD 卡/固件 DAT 原件/刷写路径。
