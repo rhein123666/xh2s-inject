@@ -4,6 +4,15 @@
 
 格式：`版本 · 日期 · 变更 · 证据等级 · 作用域`
 
+## v0.3.37-r27-registry-reverse — 2026-12-30（第27轮：docs/298，`0x2f24928` 直接调用链与 `0x1800f80`→`0x4ceb8` 注册反向有界静态取证）
+
+- **新增/同步证据**：逐字节复制 `docs/internal/298_REGISTRY_REVERSE_BOUND_2026-12-30.md`（86 行 / 12,577 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 docs/298 对应 1 条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 86→87 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
+- **VERIFIED 有界**：四流对 `{0x2f24928,0x2f24940,0x1800f80,0x1800ff4}` 精确扫描合计 2 命中（ADR/qword/word32 均 0）——APP `0x2f2cdf0 bl #0x2f24928` 为 `0x2f24928` 唯一直接 BL（`0x2f24928` 为函数入口、`0x2f24940` 为函数内第 4 条指令），`0x2f2c260` 有 28 个直接 BL 调用者、间接函数指针注册 0；OS `0x1801414`/`0x1801418` ADRP+ADD 唯一物化 `0x1800f80`（直接 BL 0）；`B`/`C` 仅来自运行时字符串 `[0x28f59e8]`（四流 33 处 64 位 LDR、0 STR、0 qword）经 `0x2f08f3c`→`0x2f0df94` 解析并仅守卫 `1<=C<=0x20`、`(B+C) mod 2^32<=0x7e0000`；`[0x296a7e0]` 唯一静态 STR `0x1800ff4` 复制 `[x20]`，非静态表/常量初始化；四流 qword `0x1803b64` 与 `ADRP #0x1803b000` 均 0。
+- **UNTESTED / INFERENCE / 门禁**：`B`/`C` 具体运行时值与写者 `0x2f24940` 触发者 UNTESTED（守卫上界含 `0x1fdd3/4` 亦含排他解，静态不可排他亦不可证达）；`0x1800f80` 一跳注册链 `0x1801434 bl #0x17edb98`→`0x17edca0 w0=0x5e` 交四流外导入目标 `0x4ceb8`，其回call 与 `x0` 及 `[0x296a7e0]` 运行时值 UNTESTED（「`x0` 恰为 `0x25516d0`」属 INFERENCE/UNTESTED）；对「经 `R1`/`R2` 静态构造 `0x1803b64`」假设 CONFLICT；维持 222 排他 / 1 有界未证达（`0x1803ba0`）、`0x1fdd3/4` 写入与持久化/菜单归属 NOT VERIFIED、业务命名 INFERENCE、G4 BLOCKED、G3 FAIL、P=P2 与 AF 归属 INFERENCE；不输出补丁地址、不进 G2/G3/G4、不触真机/真实 SD/刷写路径，真机 X-H2S NOT TESTED；STATIC ONLY / v7.30。
+
+
+---
+
 ## v0.3.36-r26-os-indirect-calls — 2026-12-30（第26轮：docs/296–297，OS 间接边界与 `0x2f24d18` 实参写者链有界静态核查）
 
 - **新增/同步证据**：逐字节复制 `docs/internal/296_2F24D18_ARG_WRITERS_2026-12-30.md`（63 行 / 9,335 B）与 `docs/internal/297_OS_INDIRECT_CALLS_BOUND_2026-12-30.md`（126 行 / 13,168 B）至仓库（UTF-8 无 BOM / LF，与项目版字节级一致）；双版 `116_EVIDENCE_LEDGER_2026-12-23.md` 各追加 296–297 两条证据行（项目版 CRLF、仓库版 LF）；`docs/internal/README.md` 84→86 份；`STATUS.md`、`docs/02-progress.md` 与项目侧 `CONTINUOUS_TASKS.md`/`PROJECT_STATE.md`「最新回合」同步提交哈希与唯一下一步。
