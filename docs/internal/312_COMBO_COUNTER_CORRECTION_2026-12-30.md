@@ -79,7 +79,7 @@
 `AGENTS.md:19` 要求「新证据推翻旧结论时，在原文档标作废，再更新证据总表和本任务清单」。执行顺序（待并行同步结束后由总控统一执行；本轮只列清单）：
 
 1. 在原结论所在文档标作废并替换（C1 `docs/304:34`；另见扩展 `docs/301:18,26`、`docs/304:68` 未知量 6 可标注已解）。
-2. 更新证据总表 `research-history/docs/116_EVIDENCE_LEDGER_2026-12-23.md`（项目版 CRLF）与 `E:/AIWorkspace/github/xh2s-inject/docs/internal/116_EVIDENCE_LEDGER_2026-12-23.md`（仓库版 LF）中把 `dump-1b000240.bin` 差异解释为「初值/≠ v4 期望」的行：项目版 `:440`（run C，开头 `35000000...` vs v4 `1b000000...`）、`:468`（run D，开头 `14000000...`）、`:605`（run E，`6d0000006d000000… == 初值`）；仓库版对应 `:439`、`:467`、`:604`。追加一行 docs/305 + docs/312 的反汇编/逐词对照证据（VERIFIED，EMULATOR ONLY）。注：`docs/116:387` 关于 v4 27 次 enter 与 26 次 parity 差 1 的旧「未证」条目属历史诚实边界，不直接受本轮推翻，仅需加注 docs/305 §1.2 新语义，不标作废。
+2. 更新证据总表 `research-history/docs/116_EVIDENCE_LEDGER_2026-12-23.md`（项目版 CRLF）与 `E:/AIWorkspace/github/xh2s-inject/docs/internal/116_EVIDENCE_LEDGER_2026-12-23.md`（仓库版 LF）中把 `dump-1b000240.bin` 差异解释为「初值/≠ v4 期望」的行：项目版 `:439`（run C，开头 `35000000...` vs v4 `1b000000...`）、`:467`（run D，开头 `14000000...`）、`:604`（run E，`6d0000006d000000… == 初值`）；仓库版对应 `:439`、`:467`、`:604`（双版实测一致，原 `:440/:468/:605` 行号笔误已更正）。追加一行 docs/305 + docs/312 的反汇编/逐词对照证据（VERIFIED，EMULATOR ONLY）。注：`docs/116:387` 关于 v4 27 次 enter 与 26 次 parity 差 1 的旧「未证」条目属历史诚实边界，不直接受本轮推翻，仅需加注 docs/305 §1.2 新语义，不标作废。
 3. 更新 `CONTINUOUS_TASKS.md`（C2，14:22:15 实际 :28）与 `PROJECT_STATE.md`（C3–C5，14:22:15 实际 :23/:115/:126；按旧原文片段检索定位），同步 docs/305:43 中失效的旧行号引用为 docs/312 清单口径。
 
 ## 4. 门禁影响评估（不构成变化）
