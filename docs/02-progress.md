@@ -1,3 +1,10 @@
+##  2026-12-31 第37轮 docs/328/329/330 同步与 docs/327 双版精准勘误（DOC SYNC ONLY / STATIC ONLY / CONFLICT +2）
+
+- 核对仓库 `docs/internal/` 同名不存在后逐字节复制项目版 328（52 行 / 10,225 B / SHA `bf7ce1f34a849f8b14448a6db4664618bfea2a3347dd325ee1375597dbb7f489`）、329（27 行 / 6,609 B / SHA `403effa2d87be78bfcf4df80e6e91c667deb729ae56f4ec766c48011cb0fc9c6`）、330（67 行 / 9,697 B / SHA `49b639fa4a32049725ae57df143093f76de85fcf9578da39424b5f242ddbadc5`）（UTF-8 无 BOM / LF，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README `.md` 计数 117→120 份并补三行索引；双版 `116` 各追加 328/329/330 三行（项目版 CRLF、仓库版 LF，不改旧行）。
+- **docs/327 勘误**：按 `AGENTS.md` 对双版 327 §1.2、§1.3、§2 共 3 处唯一旧原文片段精准标作废（双版合计 6 处命中，保留原行尾），附上 `[0x5f498+idx*8]` 多写者列表与 `0x4ce84 x0=x20=0x740490+(w0-1)*0x230` 更正，§2 同步「唯一写者/已闭合」口径；CONFLICT +2 仅更正旧有界结论、未新增排他项。
+- **核心口径**：docs/328 `0xd1b1` 有界 0 命中、`[0x28f59e8]` 与 17 B 串写者 UNTESTED；docs/329 `0x81000` 不可静态闭合；docs/330 `x19=0x4b13620`、`P=u64[0x4b13630]`、间接写链 `0x17eeee8→0x17f20c8`、扩展枚举 8108 候选 `MATCH_ABS=0`、AF 归属未闭合。
+- **门禁与边界**：DOC SYNC ONLY / STATIC ONLY / 真机 NOT TESTED；222 排他 / 1 有界未证达（`0x1803ba0`）、G3 FAIL / G4 BLOCKED 不变；未跑模拟器、未触真机/真实 SD/固件 DAT 原件/刷写路径、未生成图片；不等待 docs/332–334。
+
 ##  2026-12-31 第36轮 docs/331 Fujifilm / X-H2S 外部跟踪同步（DOC SYNC ONLY / WEB RESEARCH / DOC ONLY / CITED）
 
 - 核对仓库 `docs/internal/` 同名不存在后逐字节复制项目版 331（103 行 / 17,503 B / UTF-8 无 BOM / LF / SHA `f7d6036b6b334c9c32d10a9834433030fd949c8f35e79c19c81635eb8297198a`，`cmp` 通过）至 `docs/internal/`；`docs/internal/README.md` 实测不含 README `.md` 计数 116→117 份并补 331 索引行；双版 `116` 各追加 331 一行摘要（项目版 CRLF、仓库版 LF，不改旧结论）。
