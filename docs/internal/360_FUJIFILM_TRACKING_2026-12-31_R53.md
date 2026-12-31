@@ -50,3 +50,4 @@
 ## §4 唯一下一步
 
 仅以只读元数据继续跟踪 `openfugaku/openfugaku-tools` 中 **PR #1961（X-H2S 7.31 `stock_selector` 恢复配方新提交 `6cd6f5ae6110`）与 PR #1952 / #1679 是否合并或出现新评论/新提交**，并留意官方 X-H2S 固件页是否越过 Ver.7.31；不下载、不构建、不运行模拟器，不平移任何外部地址、补丁或卡文件，不改变 G1/G2/G3 FAIL 与 G4 BLOCKED 门禁，真机 X-H2S 始终 `NOT TESTED`。
+> **docs/363 N1–N3 补充限制（2026-12-31）**：公开 CLI `plan()` 将 `xh2s-730/731` 的 `sd-card-start` 钉为 `Stage::BootRom` 拒绝；PR #1961 的 7.31 模拟器结果系绕过 `plan()` 的 Python API `Board.from_inputs` 且因无 X-H2S boot ROM 而使用 X100VI boot ROM，仅说明 loader 与 7.31 更新在模拟器中协同，不说明 X-H2S 自身 boot ROM，未上机；不可平移地址/补丁/DAT、真机 NOT TESTED。
